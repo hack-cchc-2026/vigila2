@@ -32,6 +32,7 @@ Sigue cada restricción del lookahead hasta liberarla. **Registra, recuerda e in
 - **En riesgo** = problema conocido a ≤ 5 días hábiles, o fecha requerida vencida. Se recalcula en cada reunión y en `revisar_vencimientos`.
 - **Responsable**: solo roles del catálogo (`reglas.ts`), nunca nombres.
 - No supone datos: sin reservas, plazo o actividad, pregunta (tabla `preguntas`).
+- Propuestas de liberación: llevan evidencia documental y no se repiten mientras esperan firma (marca `propuesta:<fecha>`, se quita si la rechazan).
 - La fecha "hoy" es `contexto.fecha` o, si no viene, el corte del Gantt (15-dic-2027).
 - Emite `restriccion_creada`, `restriccion_en_riesgo` y `restriccion_liberada` en `eventos`.
 

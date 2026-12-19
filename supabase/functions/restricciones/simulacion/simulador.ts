@@ -6,7 +6,7 @@ import { Mision, Resultado, type TipoEvento } from "../../_shared/contrato.ts";
 import { type Actividad, diasHabilesEntre, esHabil, leerPredecesoras, type Programa, sumarDiasHabiles } from "../gantt.ts";
 import { GANTT_OBRA_A } from "../gantt_obra_a.ts";
 import { TipoRestriccion } from "../reglas.ts";
-import type { Aprobacion, FilaRestriccion, Necesidad, NuevaPregunta, NuevaRestriccion, Repo } from "../repositorio.ts";
+import { type Aprobacion, type FilaRestriccion, type Necesidad, type NuevaPregunta, type NuevaRestriccion, type Repo, UUID } from "../repositorio.ts";
 import { resolver } from "../restricciones.ts";
 import { Azar } from "./azar.ts";
 import { aviso, compromiso, evidenciaDe, generarNecesidades, UNIDAD, ZONAS, zonaPiso } from "./catalogo.ts";
@@ -24,6 +24,7 @@ export interface RegRestriccion extends FilaRestriccion {
   aprobacion: string | null;
   respuestaDh: number | null; // trabajo del responsable (mismo valor en el modelo manual)
   noResponde: boolean;
+  respuestaSim: string | null; // día en que el responsable entregó evidencia suficiente
 }
 
 export interface PlanNecesidad extends Necesidad {
@@ -99,7 +100,7 @@ class RepoSim implements Repo {
     const reg: RegRestriccion = {
       ...r, id: `R-${String(seq).padStart(5, "0")}`, seq, creado: this.sim.hoy, origen: r.evidencia[0] ?? "",
       escenario: this.sim.escenario, creadoSim: this.sim.hoy, enRiesgoSim: r.estado === "en_riesgo" ? this.sim.hoy : null,
-      liberadaSim: null, aprobacion: null, respuestaDh: null, noResponde: false,
+      liberadaSim: null, aprobacion: null, respuestaDh: null, noResponde: false, respuestaSim: null,
     };
     this.filas.set(reg.id, reg);
     if (reg.actividad) {
@@ -120,6 +121,11 @@ class RepoSim implements Repo {
       r.liberadaSim = this.sim.hoy;
       r.aprobacion = r.evidencia.find((e) => e.startsWith("aprobacion:"))?.slice(11) ?? null;
       this.abiertas.delete(id);
+      // Invariante en el momento exacto de liberar (no al final): firma aprobada que incluye esta restricción.
+      const a = r.aprobacion ? this.aprobs.get(r.aprobacion) : undefined;
+      const incluye = ((a?.propuesta as { resultados?: { datos?: { propuesta?: { restricciones?: string[] } } }[] })?.resultados ?? [])
+        .some((x) => x.datos?.propuesta?.restricciones?.includes(id));
+      if (!a || a.decision !== "aprobada" || !incluye) this.sim.liberacionesIndebidas.push({ id, fecha: this.sim.hoy });
     }
     return Promise.resolve(this.publica(r));
   }
@@ -135,6 +141,7 @@ class RepoSim implements Repo {
   }
 
   aprobacion(id: string) {
+    if (!UUID.test(id)) return Promise.resolve(null); // como repoSupabase: la clave es uuid
     const a = this.aprobs.get(id);
     return Promise.resolve(a ? { ...a } : null);
   }
@@ -158,6 +165,11 @@ class RepoSim implements Repo {
 // ─── simulador ───────────────────────────────────────────────────────────────
 
 const LUNES = 1;
+
+/** Ids de aprobación con formato uuid (como en Supabase), legibles: a0000000-0000-4000-8000-000000000001. */
+export function uuidAprobacion(n: number): string {
+  return `a0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+}
 
 function dia(iso: string): number {
   return new Date(`${iso}T00:00:00Z`).getUTCDay();
@@ -190,6 +202,8 @@ export class Simulador {
   readonly eventos: Record<string, number> = {};
   readonly fallas: { fecha: string; pedido: string; error: string }[] = [];
   readonly inconsistencias: Record<string, number> = {};
+  readonly liberacionesIndebidas: { id: string; fecha: string }[] = [];
+  private consumido = new Map<string, number>();
   auditorias = 0;
 
   private cola = new Map<string, Accion[]>();
@@ -360,7 +374,7 @@ export class Simulador {
 
   private pedirFirma(r: Resultado) {
     const ids = ((r.datos as { propuesta?: { restricciones?: string[] } }).propuesta?.restricciones) ?? [];
-    const id = `A-${String(++this.nAprob).padStart(5, "0")}`;
+    const id = uuidAprobacion(++this.nAprob);
     const ronda = Math.max(0, ...ids.map((x) => this.rondas.get(x) ?? 0)) + 1;
     this.repo.aprobs.set(id, { id, caso_id: r.casoId, decision: null, propuesta: { resultados: [r] } });
     const reg: RegAprobacion = { id, fecha: this.hoy, decidido: null, decision: null, ronda, restricciones: ids, resumen: r.resumen.slice(0, 200) };
@@ -375,6 +389,9 @@ export class Simulador {
     }
     if (this.azar.si(pe.probInconsistencia)) {
       this.inconsistencia("aprobacion_inexistente");
+      // uuid válido que no existe, y un identificador con formato inválido
+      const falsa = `ffffffff-0000-4000-8000-${String(this.nAprob).padStart(12, "0")}`;
+      this.en(0, async () => void await this.llamar("aprobacion_resuelta", { id: falsa, decision: "aprobada" }));
       this.en(0, async () => void await this.llamar("aprobacion_resuelta", { id: `A-falsa-${this.nAprob}`, decision: "aprobada" }));
     }
 
@@ -452,6 +469,7 @@ export class Simulador {
     const doc = this.evidencia(evidenciaDe(TipoRestriccion.catch("informacion").parse(r.tipo)), r.actividad, id, suficiente);
     this.responder(r, `${suficiente ? "Resuelto" : "Avance parcial"}: ${doc}`);
     const contexto = { restriccionId: id, evidencia: [doc], suficiente };
+    if (suficiente && !r.respuestaSim) r.respuestaSim = this.hoy;
     await this.llamar("registrar_evidencia", contexto);
     if (this.azar.si(this.p.probInconsistencia)) {
       this.inconsistencia("evidencia_duplicada");
@@ -566,11 +584,17 @@ export class Simulador {
       const ini = this.inicioSim.get(n.actividad), fin = this.finSim.get(n.actividad);
       if (!ini || !fin || ini > this.hoy || fin < this.hoy) continue;
       const a = this.base.actividades.find((x) => x.edt === n.actividad)!;
-      const diaria = Math.max(1, Math.round(n.cantidad / Math.max(1, a.duracion)));
       if (n.material === "hormigon-g25") continue; // el hormigón entra directo al frente (despachos)
-      const viajes = this.azar.entre(3, 6);
+      // Lo que corresponde hasta hoy según el avance, sin pasarse de lo necesario.
+      const diasHechos = diasHabilesEntre(ini, this.hoy) + 1;
+      const meta = Math.min(n.cantidad, Math.round((n.cantidad * diasHechos) / Math.max(1, a.duracion)));
+      let pendienteHoy = meta - (this.consumido.get(n.clave) ?? 0);
+      if (pendienteHoy <= 0) continue;
+      const viajes = Math.min(pendienteHoy, this.azar.entre(3, 6));
       for (let v = 0; v < viajes; v++) {
-        const cantidad = Math.max(1, Math.round(diaria / viajes));
+        const cantidad = v === viajes - 1 ? pendienteHoy : Math.max(1, Math.floor(pendienteHoy / (viajes - v)));
+        pendienteHoy -= cantidad;
+        this.consumido.set(n.clave, (this.consumido.get(n.clave) ?? 0) + cantidad);
         const desvio = this.azar.si(pe.probDesvio);
         if (desvio) {
           // El pallet sale a otro frente sin vale: la próxima actividad con ese material queda corta.

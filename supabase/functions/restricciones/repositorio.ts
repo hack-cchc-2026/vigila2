@@ -55,6 +55,9 @@ export interface Repo {
   auditar(casoId: string, accion: string, datos: Record<string, unknown>, porque: string): Promise<void>;
 }
 
+/** Las claves de `restricciones` y `aprobaciones` son uuid: otro formato haría fallar la consulta. */
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function ok<T>(r: { data: T | null; error: unknown }): T {
   if (r.error) throw r.error;
   return r.data as T;
@@ -65,7 +68,11 @@ export function repoSupabase(): Repo {
   return {
     async restricciones(f = {}) {
       let q = sb.from("restricciones").select("*");
-      if (f.ids) q = q.in("id", f.ids);
+      if (f.ids) {
+        const ids = f.ids.filter((id) => UUID.test(id));
+        if (!ids.length) return [];
+        q = q.in("id", ids);
+      }
       if (f.actividades) q = q.in("actividad", f.actividades);
       if (f.abiertas) q = q.neq("estado", "liberada");
       return ok(await q.order("creado"));
@@ -86,6 +93,7 @@ export function repoSupabase(): Repo {
       return new Set((ok(await sb.from("zonas").select("id")) as { id: string }[]).map((z) => z.id));
     },
     async aprobacion(id) {
+      if (!UUID.test(id)) return null;
       return ok(await sb.from("aprobaciones").select("id, caso_id, decision, propuesta").eq("id", id).maybeSingle());
     },
     async preguntar(p) {

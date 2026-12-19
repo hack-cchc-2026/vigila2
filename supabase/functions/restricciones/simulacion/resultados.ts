@@ -2,6 +2,7 @@
 // La comparación es un MODELO con los supuestos de parametros.ts, no una medición de obra.
 import { diasHabilesEntre, sumarDiasHabiles } from "../gantt.ts";
 import { ROLES } from "../reglas.ts";
+import { evidenciaExterna } from "../restricciones.ts";
 import { Azar } from "./azar.ts";
 import { CONFIG_POR_DEFECTO, DISTRIBUCION_TIPOS, ESCENARIOS, MANUAL, MEZCLA_SEMANAS } from "./parametros.ts";
 import type { RegRestriccion, Simulador } from "./simulador.ts";
@@ -19,11 +20,13 @@ function claseOrigen(origen: string): string {
 
 export function validar(sim: Simulador) {
   const filas = [...sim.repo.filas.values()];
-  const liberadasSinFirma = filas.filter((r) => {
+  // Firma: se verifica en cada transición a «liberada» (RepoSim.actualizar) y otra vez al final.
+  const alFinal = filas.filter((r) => {
     if (r.estado !== "liberada") return false;
     const a = r.aprobacion ? sim.repo.aprobs.get(r.aprobacion) : undefined;
     return !a || a.decision !== "aprobada" || !idsPropuesta(a.propuesta).includes(r.id);
   }).map((r) => r.id);
+  const liberadasSinFirma = [...new Set([...sim.liberacionesIndebidas.map((x) => x.id), ...alFinal])];
 
   const grupos = new Map<string, number>();
   for (const r of filas) {
@@ -32,18 +35,34 @@ export function validar(sim: Simulador) {
     grupos.set(k, (grupos.get(k) ?? 0) + 1);
   }
   const duplicadasAbiertas = [...grupos.values()].filter((n) => n > 1).length;
+
+  // Propuestas duplicadas: una restricción con dos firmas pendientes a la vez.
+  const porRestr = new Map<string, { fecha: string; decidido: string | null }[]>();
+  for (const a of sim.aprobaciones) {
+    for (const id of a.restricciones) {
+      if (!porRestr.has(id)) porRestr.set(id, []);
+      porRestr.get(id)!.push({ fecha: a.fecha, decidido: a.decidido });
+    }
+  }
+  let propuestasDuplicadas = 0;
+  for (const xs of porRestr.values()) {
+    xs.sort((x, y) => x.fecha.localeCompare(y.fecha));
+    for (let i = 1; i < xs.length; i++) if (!xs[i - 1].decidido || xs[i].fecha < xs[i - 1].decidido!) propuestasDuplicadas++;
+  }
+
   const rolesFueraDeCatalogo = filas.filter((r) => !r.responsable || !ROLES.has(r.responsable)).length;
   const estadosInvalidos = filas.filter((r) => !["abierta", "en_riesgo", "liberada"].includes(r.estado)).length;
   const propuestasSinEvidencia = [...sim.repo.aprobs.values()].filter((a) =>
-    ((a.propuesta as { resultados?: { evidencia?: string[] }[] }).resultados ?? []).some((r) => !r.evidencia?.length)
+    ((a.propuesta as { resultados?: { evidencia?: string[] }[] }).resultados ?? []).some((r) => !evidenciaExterna(r.evidencia ?? []).length)
   ).length;
   const llamadas = [...sim.llamadas.values()];
   const checks = [
-    { regla: "Ninguna restricción se libera sin una aprobación firmada que la incluya", valor: liberadasSinFirma.length, esperado: 0 },
+    { regla: "Ninguna restricción se libera sin una aprobación firmada que la incluya (revisado al liberar)", valor: liberadasSinFirma.length, esperado: 0 },
     { regla: "No hay restricciones abiertas duplicadas (tipo + actividad + origen)", valor: duplicadasAbiertas, esperado: 0 },
+    { regla: "No se piden dos firmas a la vez para la misma restricción", valor: propuestasDuplicadas, esperado: 0 },
     { regla: "Responsables solo por rol del catálogo (sin nombres)", valor: rolesFueraDeCatalogo, esperado: 0 },
     { regla: "Estados válidos (abierta, en_riesgo, liberada)", valor: estadosInvalidos, esperado: 0 },
-    { regla: "Toda propuesta de liberación lleva evidencia", valor: propuestasSinEvidencia, esperado: 0 },
+    { regla: "Toda propuesta de liberación trae evidencia documental (no solo referencias internas)", valor: propuestasSinEvidencia, esperado: 0 },
     { regla: "El agente no lanza errores", valor: sim.fallas.length, esperado: 0 },
   ].map((c) => ({ ...c, ok: c.valor === c.esperado }));
   return {
@@ -57,17 +76,22 @@ export function validar(sim: Simulador) {
 }
 
 // ─── manual vs Vigila2 ───────────────────────────────────────────────────────
+// Reglas para que la comparación sea justa:
+// - mismas restricciones, mismo trabajo del responsable y mismo tiempo de firma (el observado en Vigila2);
+// - el mismo corte al final de la simulación para los dos modelos;
+// - material: se evalúa contra el día en que se necesita (inicio de la actividad), en ambos modelos.
 
 export interface Comparada {
   id: string;
-  semana: string; // lunes de la fecha requerida
+  semana: string; // lunes de la fecha evaluada
   modelo: "material" | "responsable" | "igual";
+  fecha: string; // fecha contra la que se evalúa
   liberaAuto: string | null;
   liberaManual: string | null;
   vencidaAuto: boolean;
   vencidaManual: boolean;
-  detencionAuto: number;
-  detencionManual: number;
+  atrasoAuto: number; // días hábiles después de la fecha evaluada (por restricción)
+  atrasoManual: number;
   anticipacionAuto: number;
   anticipacionManual: number;
 }
@@ -75,77 +99,102 @@ export interface Comparada {
 export function comparar(sim: Simulador) {
   const azar = new Azar(sim.cfg.semilla + 1);
   const finSim = sumarDiasHabiles(sim.hasta, 1);
+  const corte = (x: string | null) => (x && x <= sim.hasta ? x : null);
+  const firmaDh = (desde: string | null, hasta: string | null) =>
+    desde && hasta ? Math.max(0, diasHabilesEntre(desde, hasta)) : 1;
+  const semanasSinSeguimiento = (r: RegRestriccion) => {
+    let n = 0;
+    while (!azar.si(MANUAL.probSeguimientoSemanal) && n < 12) n++;
+    return n + (r.noResponde ? 1 : 0);
+  };
   const porId = new Map<string, Comparada>();
+  const cierreAuto: number[] = [], cierreManual: number[] = [];
 
   for (const r of sim.repo.filas.values()) {
-    const f = r.fecha_requerida;
-    if (!f || f < sim.desde || f > sim.hasta) continue;
     const clase = claseOrigen(r.origen);
-    // Los avisos son imprevistos de frentes en curso (fecha = hoy): no entran al PCR; se miden por tiempo de cierre.
-    if (clase === "aviso") continue;
     const la = r.liberadaSim;
+
+    // Avisos: imprevistos de frentes en curso; se miden por tiempo de cierre, no entran al PCR.
+    if (clase === "aviso") {
+      const lm = sumarDiasHabiles(r.creadoSim, semanasSinSeguimiento(r) * 5 + (r.respuestaDh ?? 0) + firmaDh(r.respuestaSim, la));
+      cierreAuto.push(diasHabilesEntre(r.creadoSim, la ?? finSim));
+      cierreManual.push(diasHabilesEntre(r.creadoSim, lm < finSim ? lm : finSim));
+      continue;
+    }
+
+    let f = r.fecha_requerida;
     let lm: string | null = la;
     let modelo: Comparada["modelo"] = "igual";
-    let anticipacionManual = Math.max(0, diasHabilesEntre(r.creadoSim, f));
+    let anticipacionManual = f ? Math.max(0, diasHabilesEntre(r.creadoSim, f)) : 0;
 
     if (clase === "necesidades") {
       modelo = "material";
       const plan = sim.necesidades.find((n) => `necesidades:${n.clave}` === r.origen);
-      const faltan = plan ? plan.faltante + plan.desviado : 0;
-      // Sin seguimiento, el faltante se detecta el día en que se necesita (proceso manual #4).
-      anticipacionManual = 0;
-      lm = faltan > 0 && plan ? sumarDiasHabiles(f, plan.plazoDh + plan.atrasoDh + (plan.parcial ? 2 : 0) + 1) : f;
+      if (plan) {
+        f = plan.fecha; // día en que se necesita
+        const faltan = plan.faltante + plan.desviado;
+        anticipacionManual = 0; // sin seguimiento, el faltante se ve el día en que se necesita (proceso #4)
+        lm = faltan > 0
+          ? sumarDiasHabiles(f, plan.plazoDh + plan.atrasoDh + (plan.parcial ? 2 : 0) + firmaDh(plan.completaSim, la))
+          : f; // cubierto: está disponible el día en que se necesita
+      }
     } else if (clase === "reunion") {
       modelo = "responsable";
-      // Sin seguimiento entre reuniones: cada semana alguien la retoma con probabilidad p.
-      let semanas = 0;
-      while (!azar.si(MANUAL.probSeguimientoSemanal) && semanas < 12) semanas++;
-      if (r.noResponde) semanas++;
-      lm = sumarDiasHabiles(r.creadoSim, semanas * 5 + (r.respuestaDh ?? 0) + 1);
+      lm = sumarDiasHabiles(r.creadoSim, semanasSinSeguimiento(r) * 5 + (r.respuestaDh ?? 0) + firmaDh(r.respuestaSim, la));
     }
+    if (!f || f < sim.desde || f > sim.hasta) continue;
 
-    const efA = la ?? finSim, efM = lm ?? finSim;
+    const efA = la ?? finSim;
+    const efM = corte(lm) ?? finSim;
     porId.set(r.id, {
       id: r.id,
       semana: sim.lunesDe(f),
       modelo,
+      fecha: f,
       liberaAuto: la,
-      liberaManual: lm,
+      liberaManual: corte(lm),
       vencidaAuto: efA > f,
       vencidaManual: efM > f,
-      detencionAuto: Math.max(0, diasHabilesEntre(f, efA)),
-      detencionManual: Math.max(0, diasHabilesEntre(f, efM)),
+      atrasoAuto: Math.max(0, diasHabilesEntre(f, efA)),
+      atrasoManual: Math.max(0, diasHabilesEntre(f, efM)),
       anticipacionAuto: Math.max(0, diasHabilesEntre(r.creadoSim, f)),
       anticipacionManual,
     });
   }
 
-  // PPC simulado: una actividad que parte en la semana está «lista» si todas sus restricciones
-  // con fecha hasta su inicio estaban liberadas ese día.
-  const restrPorAct = new Map<string, RegRestriccion[]>();
-  for (const r of sim.repo.filas.values()) {
-    if (!r.actividad) continue;
-    if (!restrPorAct.has(r.actividad)) restrPorAct.set(r.actividad, []);
-    restrPorAct.get(r.actividad)!.push(r);
+  // Por actividad que parte en el periodo: PPC (lista al partir) y días de detención (espera real, sin sumar
+  // restricciones simultáneas). Cuentan las restricciones del lookahead exigibles al inicio (fecha ≤ inicio).
+  const restrPorAct = new Map<string, Comparada[]>();
+  for (const c of porId.values()) {
+    const act = sim.repo.filas.get(c.id)?.actividad;
+    if (!act) continue;
+    if (!restrPorAct.has(act)) restrPorAct.set(act, []);
+    restrPorAct.get(act)!.push(c);
   }
-  const ppc = new Map<string, { total: number; auto: number; manual: number }>();
+  const porSemana = new Map<string, { total: number; auto: number; manual: number; detA: number; detM: number }>();
   for (const a of sim.base.actividades) {
     const ini = sim.inicioSim.get(a.edt);
     if (!ini || a.duracion === 0 || ini < sim.desde || ini > sim.hasta) continue;
+    const cs = (restrPorAct.get(a.edt) ?? []).filter((c) => c.fecha <= ini);
+    const espera = (k: "liberaAuto" | "liberaManual") =>
+      Math.max(0, ...cs.map((c) => diasHabilesEntre(ini, c[k] ?? finSim)));
     const s = sim.lunesDe(ini);
-    const fila = ppc.get(s) ?? { total: 0, auto: 0, manual: 0 };
-    const rs = (restrPorAct.get(a.edt) ?? []).filter((r) => r.creadoSim <= ini);
-    fila.total++;
-    if (rs.every((r) => (porId.get(r.id)?.liberaAuto ?? r.liberadaSim ?? "9999") <= ini)) fila.auto++;
-    if (rs.every((r) => (porId.get(r.id)?.liberaManual ?? r.liberadaSim ?? "9999") <= ini)) fila.manual++;
-    ppc.set(s, fila);
+    const w = porSemana.get(s) ?? { total: 0, auto: 0, manual: 0, detA: 0, detM: 0 };
+    const eA = espera("liberaAuto"), eM = espera("liberaManual");
+    w.total++;
+    if (eA === 0) w.auto++;
+    if (eM === 0) w.manual++;
+    w.detA += eA;
+    w.detM += eM;
+    porSemana.set(s, w);
   }
 
-  const semanas = [...new Set([...sim.escenarioSemana.keys()])].sort().map((lunes, i) => {
+  const r1 = (x: number) => Math.round(x * 10) / 10;
+  const semanas = [...sim.escenarioSemana.keys()].sort().map((lunes, i) => {
     const cs = [...porId.values()].filter((c) => c.semana === lunes);
     const n = cs.length;
-    const pct = (x: number) => (n ? Math.round((x / n) * 1000) / 10 : null);
-    const p = ppc.get(lunes);
+    const pct = (x: number) => (n ? r1((x / n) * 100) : null);
+    const p = porSemana.get(lunes);
     return {
       semana: i + 1,
       lunes,
@@ -155,44 +204,39 @@ export function comparar(sim: Simulador) {
       pcrManual: pct(cs.filter((c) => !c.vencidaManual).length),
       vencidasAuto: cs.filter((c) => c.vencidaAuto).length,
       vencidasManual: cs.filter((c) => c.vencidaManual).length,
-      detencionAuto: cs.reduce((s, c) => s + c.detencionAuto, 0),
-      detencionManual: cs.reduce((s, c) => s + c.detencionManual, 0),
+      detencionAuto: p?.detA ?? 0,
+      detencionManual: p?.detM ?? 0,
       actividades: p?.total ?? 0,
-      ppcAuto: p?.total ? Math.round((p.auto / p.total) * 1000) / 10 : null,
-      ppcManual: p?.total ? Math.round((p.manual / p.total) * 1000) / 10 : null,
+      ppcAuto: p?.total ? r1((p.auto / p.total) * 100) : null,
+      ppcManual: p?.total ? r1((p.manual / p.total) * 100) : null,
     };
   });
 
-  // Avisos: días hábiles desde el aviso hasta liberar, con el mismo modelo de seguimiento.
-  const cierreAuto: number[] = [], cierreManual: number[] = [];
-  for (const r of sim.repo.filas.values()) {
-    if (claseOrigen(r.origen) !== "aviso") continue;
-    let semanas = 0;
-    while (!azar.si(MANUAL.probSeguimientoSemanal) && semanas < 12) semanas++;
-    if (r.noResponde) semanas++;
-    cierreManual.push(semanas * 5 + (r.respuestaDh ?? 0) + 1);
-    cierreAuto.push(diasHabilesEntre(r.creadoSim, r.liberadaSim ?? finSim));
-  }
-
   const todas = [...porId.values()];
-  const media = (xs: number[]) => (xs.length ? Math.round((xs.reduce((s, x) => s + x, 0) / xs.length) * 10) / 10 : 0);
+  const media = (xs: number[]) => (xs.length ? r1(xs.reduce((s, x) => s + x, 0) / xs.length) : 0);
   const tot = (k: "vencidaAuto" | "vencidaManual") => todas.filter((c) => c[k]).length;
-  const ppcTot = [...ppc.values()].reduce((s, p) => ({ total: s.total + p.total, auto: s.auto + p.auto, manual: s.manual + p.manual }), { total: 0, auto: 0, manual: 0 });
+  const acts = [...porSemana.values()].reduce(
+    (s, p) => ({ total: s.total + p.total, auto: s.auto + p.auto, manual: s.manual + p.manual, detA: s.detA + p.detA, detM: s.detM + p.detM }),
+    { total: 0, auto: 0, manual: 0, detA: 0, detM: 0 },
+  );
   return {
     porId,
     semanas,
     total: {
       requeridas: todas.length,
-      pcrAuto: todas.length ? Math.round(((todas.length - tot("vencidaAuto")) / todas.length) * 1000) / 10 : null,
-      pcrManual: todas.length ? Math.round(((todas.length - tot("vencidaManual")) / todas.length) * 1000) / 10 : null,
+      pcrAuto: todas.length ? r1(((todas.length - tot("vencidaAuto")) / todas.length) * 100) : null,
+      pcrManual: todas.length ? r1(((todas.length - tot("vencidaManual")) / todas.length) * 100) : null,
       vencidasAuto: tot("vencidaAuto"),
       vencidasManual: tot("vencidaManual"),
-      detencionAuto: todas.reduce((s, c) => s + c.detencionAuto, 0),
-      detencionManual: todas.reduce((s, c) => s + c.detencionManual, 0),
+      atrasoAuto: todas.reduce((s, c) => s + c.atrasoAuto, 0),
+      atrasoManual: todas.reduce((s, c) => s + c.atrasoManual, 0),
+      actividades: acts.total,
+      detencionAuto: acts.detA,
+      detencionManual: acts.detM,
       anticipacionAuto: media(todas.map((c) => c.anticipacionAuto)),
       anticipacionManual: media(todas.map((c) => c.anticipacionManual)),
-      ppcAuto: ppcTot.total ? Math.round((ppcTot.auto / ppcTot.total) * 1000) / 10 : null,
-      ppcManual: ppcTot.total ? Math.round((ppcTot.manual / ppcTot.total) * 1000) / 10 : null,
+      ppcAuto: acts.total ? r1((acts.auto / acts.total) * 100) : null,
+      ppcManual: acts.total ? r1((acts.manual / acts.total) * 100) : null,
       avisos: cierreAuto.length,
       cierreAvisoAuto: media(cierreAuto),
       cierreAvisoManual: media(cierreManual),
@@ -217,7 +261,7 @@ export function exportar(sim: Simulador, msTotal: number) {
       escenario: r.escenario, creado: r.creadoSim, fecha_requerida: r.fecha_requerida, en_riesgo_desde: r.enRiesgoSim,
       liberada: r.liberadaSim, aprobacion: r.aprobacion, estado: r.estado, evidencias: r.evidencia.length,
       vencida_auto: c ? c.vencidaAuto : null, libera_manual: c?.liberaManual ?? null, vencida_manual: c ? c.vencidaManual : null,
-      detencion_auto: c?.detencionAuto ?? null, detencion_manual: c?.detencionManual ?? null,
+      atraso_auto: c?.atrasoAuto ?? null, atraso_manual: c?.atrasoManual ?? null,
     };
   });
 
@@ -310,12 +354,14 @@ export function resumenMd(x: Exportacion): string {
     fila("Restricciones con fecha en el periodo", t.requeridas, t.requeridas),
     fila("PCR (% liberadas a tiempo)", t.pcrManual, t.pcrAuto),
     fila("Restricciones vencidas", t.vencidasManual, t.vencidasAuto),
-    fila("Días hábiles de detención", t.detencionManual, t.detencionAuto),
+    fila("Días-restricción de atraso (suma por restricción)", t.atrasoManual, t.atrasoAuto),
+    fila(`Días hábiles de detención (espera de ${t.actividades} actividades al partir)`, t.detencionManual, t.detencionAuto),
     fila("Anticipación media del aviso (dh)", t.anticipacionManual, t.anticipacionAuto),
     fila("PPC simulado (% actividades listas al partir)", t.ppcManual, t.ppcAuto),
     fila(`Cierre medio de avisos de terreno (dh, ${t.avisos} avisos)`, t.cierreAvisoManual, t.cierreAvisoAuto),
     "",
-    "PCR y PPC cuentan restricciones del lookahead (reunión, material y actividad previa); los avisos se miden aparte.",
+    "PCR, PPC y detención cuentan restricciones del lookahead (reunión, material y actividad previa); los avisos se miden aparte.",
+    "Material se evalúa contra el día en que se necesita. Mismo tiempo de firma y mismo corte final en los dos modelos.",
     "",
   ].join("\n");
 }

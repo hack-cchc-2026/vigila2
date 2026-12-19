@@ -62,7 +62,7 @@ COLUMNAS = {
         ("Liberada", "liberada", FECHA, 11), ("Aprobación", "aprobacion", None, 10), ("Estado final", "estado", None, 11),
         ("N° evidencias", "evidencias", None, 11), ("Vencida (Vigila2)", lambda r: si_no(r["vencida_auto"]), None, 14),
         ("Liberaría (manual)", "libera_manual", FECHA, 15), ("Vencida (manual)", lambda r: si_no(r["vencida_manual"]), None, 14),
-        ("Detención Vigila2 (dh)", "detencion_auto", None, 13), ("Detención manual (dh)", "detencion_manual", None, 13),
+        ("Atraso Vigila2 (dh)", "atraso_auto", None, 12), ("Atraso manual (dh)", "atraso_manual", None, 12),
     ],
     "Reuniones": [
         ("Semana", "semana", None, 8), ("Fecha", "fecha", FECHA, 11), ("Escenario", "escenario", None, 13),
@@ -101,15 +101,15 @@ COLUMNAS = {
         ("Semana", "semana", None, 8), ("Lunes", "lunes", FECHA, 11), ("Escenario", "escenario", None, 13),
         ("Restricciones con fecha", "requeridas", None, 12), ("PCR Vigila2", lambda r: pct(r["pcrAuto"]), PCT, 11),
         ("PCR manual", lambda r: pct(r["pcrManual"]), PCT, 11), ("Vencidas Vigila2", "vencidasAuto", None, 11),
-        ("Vencidas manual", "vencidasManual", None, 11), ("Detención Vigila2 (dh)", "detencionAuto", None, 12),
-        ("Detención manual (dh)", "detencionManual", None, 12), ("Actividades que parten", "actividades", None, 12),
+        ("Vencidas manual", "vencidasManual", None, 11), ("Detención Vigila2 (dh, por actividad)", "detencionAuto", None, 13),
+        ("Detención manual (dh, por actividad)", "detencionManual", None, 13), ("Actividades que parten", "actividades", None, 12),
         ("PPC Vigila2", lambda r: pct(r["ppcAuto"]), PCT, 11), ("PPC manual", lambda r: pct(r["ppcManual"]), PCT, 11),
     ],
 }
 
 
-def cabecera(ws, fila, titulos):
-    for c, t in enumerate(titulos, 1):
+def cabecera(ws, fila, titulos, col=1):
+    for c, t in enumerate(titulos, col):
         cell = ws.cell(fila, c, t)
         cell.font, cell.fill = F_CAB, R_CAB
         cell.alignment = Alignment(wrap_text=True, vertical="center")
@@ -160,10 +160,10 @@ def dashboard(wb, d, realista):
         ("Liberadas con firma", f'=COUNTIF({R("Estado final")},"liberada")', None),
         ("Abiertas al cierre", f'=COUNTIF({R("Estado final")},"abierta")+COUNTIF({R("Estado final")},"en_riesgo")', None),
         ("Pasaron por «en riesgo»", f"=COUNT({R('En riesgo desde')})", None),
-        ("PCR Vigila2 (liberadas a tiempo)", f'=COUNTIF({R("Vencida (Vigila2)")},"No")/COUNTA({R("Vencida (Vigila2)")})', PCT),
-        ("PCR manual (modelo)", f'=COUNTIF({R("Vencida (manual)")},"No")/COUNTA({R("Vencida (manual)")})', PCT),
-        ("Detención Vigila2 (días hábiles)", f"=SUM({R('Detención Vigila2 (dh)')})", "#,##0"),
-        ("Detención manual (días hábiles)", f"=SUM({R('Detención manual (dh)')})", "#,##0"),
+        ("PCR Vigila2 (liberadas a tiempo)", f'=IFERROR(COUNTIF({R("Vencida (Vigila2)")},"No")/COUNTA({R("Vencida (Vigila2)")}),"")', PCT),
+        ("PCR manual (modelo)", f'=IFERROR(COUNTIF({R("Vencida (manual)")},"No")/COUNTA({R("Vencida (manual)")}),"")', PCT),
+        ("Días-restricción de atraso Vigila2", f"=SUM({R('Atraso Vigila2 (dh)')})", "#,##0"),
+        ("Días-restricción de atraso manual", f"=SUM({R('Atraso manual (dh)')})", "#,##0"),
     ]
     for i, (t, f, fmt) in enumerate(kpis, 6):
         ws.cell(i, 1, t).font = F_NORMAL
@@ -199,9 +199,10 @@ def dashboard(wb, d, realista):
 
     t = d["comparacion"]["total"]
     ws["G27"], ws["G27"].font = "Manual vs Vigila2 (modelo experimental, no medición)", F_NEGRITA
-    cabecera(ws, 28, ["Indicador", "Manual", "Vigila2"])
+    cabecera(ws, 28, ["Indicador", "Manual", "Vigila2"], col=7)
     filas = [
         ("PPC simulado", pct(t["ppcManual"]), pct(t["ppcAuto"]), PCT),
+        ("Días de detención (por actividad)", t["detencionManual"], t["detencionAuto"], "#,##0"),
         ("Anticipación media del aviso (dh)", t["anticipacionManual"], t["anticipacionAuto"], "0.0"),
         ("Restricciones vencidas", t["vencidasManual"], t["vencidasAuto"], "#,##0"),
         ("Cierre medio de avisos (dh)", t["cierreAvisoManual"], t["cierreAvisoAuto"], "0.0"),
@@ -214,7 +215,7 @@ def dashboard(wb, d, realista):
     ws.cell(29, 7).comment = Comment("Calculado por el simulador (resultados.ts). Supuestos en la hoja Parámetros.", "Vigila2")
 
     if realista:
-        ws["G34"], ws["G34"].font = "Perfiles de volumen (ver hoja Perfiles)", F_NEGRITA
+        ws["G36"], ws["G36"].font = "Perfiles de volumen (ver hoja Perfiles)", F_NEGRITA
 
     # Gráficos desde la hoja Comparación
     comp = wb["Comparación"]
@@ -231,7 +232,7 @@ def dashboard(wb, d, realista):
     linea.title.overlay = False
     linea.x_axis.delete = False
     linea.y_axis.delete = False
-    ws.add_chart(linea, "A31")
+    ws.add_chart(linea, "A38")
 
     barras = BarChart()
     barras.title = "Restricciones por tipo"
@@ -243,7 +244,7 @@ def dashboard(wb, d, realista):
     barras.title.overlay = False
     barras.x_axis.delete = False
     barras.y_axis.delete = False
-    ws.add_chart(barras, "K31")
+    ws.add_chart(barras, "G38")
 
     for col, w in (("A", 36), ("B", 14), ("C", 12), ("D", 16), ("E", 16), ("G", 62), ("H", 14), ("I", 12)):
         ws.column_dimensions[col].width = w
@@ -257,8 +258,8 @@ def comparacion_totales(wb, d):
     for j in (4, 7, 8, 9, 10, 11):
         l = get_column_letter(j)
         ws.cell(fila, j, f"=SUM({l}5:{l}{n + 4})").font = F_NEGRITA
-    ws.cell(fila, 5, f"=1-G{fila}/D{fila}").number_format = PCT
-    ws.cell(fila, 6, f"=1-H{fila}/D{fila}").number_format = PCT
+    ws.cell(fila, 5, f'=IFERROR(1-G{fila}/D{fila},"")').number_format = PCT
+    ws.cell(fila, 6, f'=IFERROR(1-H{fila}/D{fila},"")').number_format = PCT
     ws.cell(fila + 2, 1, "Modelo experimental: mismas restricciones y tiempos de respuesta; en el manual el faltante se detecta el día en que "
                          "se necesita y lo pendiente se retoma cada semana con la probabilidad de Parámetros. No es una medición.").font = F_SUB
 
@@ -354,7 +355,7 @@ def perfiles(wb, d, r):
     cabecera(ws, 4, ["Indicador", "Masivo", "Realista"])
     filas = [(f"Volumen · {k}", d["volumen"][k], r["volumen"][k], "#,##0") for k in d["volumen"]]
     for k, fmt in (("pcrManual", PCT), ("pcrAuto", PCT), ("vencidasManual", "#,##0"), ("vencidasAuto", "#,##0"),
-                   ("detencionManual", "#,##0"), ("detencionAuto", "#,##0"), ("ppcManual", PCT), ("ppcAuto", PCT),
+                   ("atrasoManual", "#,##0"), ("atrasoAuto", "#,##0"), ("detencionManual", "#,##0"), ("detencionAuto", "#,##0"), ("ppcManual", PCT), ("ppcAuto", PCT),
                    ("cierreAvisoManual", "0.0"), ("cierreAvisoAuto", "0.0")):
         a, b = d["comparacion"]["total"][k], r["comparacion"]["total"][k]
         if fmt == PCT:

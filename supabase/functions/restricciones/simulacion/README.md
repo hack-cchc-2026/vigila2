@@ -42,15 +42,16 @@ Si falla una invariante, termina con código 1.
 
 ## Qué se valida
 
-1. Ninguna restricción se libera sin una aprobación firmada (leída de `aprobaciones`) que la incluya.
+1. Ninguna restricción se libera sin una aprobación firmada (leída de `aprobaciones`) que la incluya. Se revisa en el momento de liberar, no solo al final.
 2. No hay restricciones abiertas duplicadas.
-3. Los responsables son siempre un rol del catálogo, nunca un nombre.
-4. Los estados son válidos.
-5. Toda propuesta de liberación trae evidencia.
-6. El agente no lanza errores.
+3. No se piden dos firmas a la vez para la misma restricción.
+4. Los responsables son siempre un rol del catálogo, nunca un nombre.
+5. Los estados son válidos.
+6. Toda propuesta de liberación trae evidencia documental, no solo referencias internas.
+7. El agente no lanza errores.
 
 Además se inyectan inconsistencias:
-- aprobaciones falsas o sin decisión;
+- aprobaciones falsas (uuid inexistente o formato inválido) o sin decisión;
 - eventos duplicados;
 - compromisos inválidos o con nombres de personas;
 - faltantes sin reservas;
@@ -62,8 +63,22 @@ Es un **modelo experimental, no una medición**. Las dos versiones usan las mism
 - el faltante se detecta el día en que se necesita (proceso manual #4);
 - una restricción pendiente se retoma cada semana con probabilidad 0,5.
 
-PCR y PPC cuentan solo las restricciones del lookahead; los avisos de terreno se miden por tiempo de cierre.
+Las dos versiones también usan el mismo tiempo de firma (el que se observa en Vigila2) y el mismo corte al final de la simulación. El material se evalúa contra el día en que se necesita.
 
-## Hallazgo
+| Indicador | Cómo se cuenta |
+|---|---|
+| PCR | Restricciones del lookahead liberadas a tiempo |
+| PPC | Actividades sin restricciones exigibles pendientes al partir (fecha ≤ inicio) |
+| Detención | Espera de cada actividad al partir, sin sumar restricciones simultáneas |
+| Días-restricción de atraso | Suma de los atrasos por restricción |
 
-La simulación destapó un error del agente. Con traslapo (`41FC-5`), la restricción «espera a la predecesora» vencía en el inicio de la actividad, cuando la predecesora puede terminar hasta 4 días hábiles después. Ahora la fecha requerida es `WORKDAY(Inicio, −(1 + desfase))`, igual que en la Carta Gantt.
+Los avisos de terreno se miden aparte, por tiempo de cierre.
+
+## Hallazgos
+
+La simulación y su revisión destaparon y corrigieron estos problemas en el agente:
+
+- **Fecha de la actividad previa.** Con traslapo (`41FC-5`), la restricción «espera a la predecesora» vencía en el inicio de la actividad, cuando la predecesora puede terminar hasta 4 días hábiles después. Ahora la fecha requerida es `WORKDAY(Inicio, −(1 + desfase))`, igual que en la Carta Gantt, y al reimportar se corrigen las fechas ya registradas.
+- **Firmas duplicadas.** Una evidencia repetida pedía dos firmas. Ahora una restricción con propuesta pendiente no se vuelve a proponer hasta que haya una decisión, o hasta 3 días hábiles si nadie creó la aprobación.
+- **Propuestas sin respaldo.** Antes se proponía liberar con referencias internas (`restricciones:<id>`). Ahora se exige evidencia documental.
+- **Ids sin formato uuid.** Con un id que no es uuid, `repoSupabase` habría fallado. Ahora lo trata como inexistente.
