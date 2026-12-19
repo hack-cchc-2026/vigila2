@@ -25,15 +25,35 @@ El responsable coordina la función. Los demás aportan datos, consultan resulta
 
 ## 2. Qué le toca a cada integrante
 
-| Agente | Responsable | Lidera | Participa también en |
-|---|---|---|---|
-| Vigía | Exequiel | Mapa y preguntas (1, 7) | 2, 3, 6, 8, 9, 10 |
-| Bodega | Cristofer | Inventario, movimientos y faltantes (2, 3, 4) | 1, 5, 7, 8, 9, 10 |
-| Restricciones | Mauricio | Gantt y compromisos (5) | 1, 3, 4, 6, 8, 9, 10 |
-| Escaneo | Mauricio | Documentos, QR, planos y avance (3, 4) | 1, 5, 10 |
-| Aviso a tiempo | Matías | Avisos de terreno (6) | 1, 5, 8, 10 |
-| WhatsApp | Matías | Comunicaciones y reportes (8) | 1, 3, 4, 5, 6, 7, 9, 10 |
-| Orquestador | Todo el equipo | Propuestas, aprobaciones y seguimiento del caso (9, 10) | 1, 2, 4, 5, 8 |
+Cada agente lidera algunos módulos y participa en otros. Los nombres de los módulos son los de la sección 1.
+
+### Vigía · Exequiel
+- **Lidera:** Mapa y frentes; Preguntas del acopio.
+- **Participa en:** Inventario y reservas; Movimientos y recepciones; Avisos de terreno; Comunicaciones y reportes; Propuestas y aprobaciones; Casos, evidencia y auditoría.
+
+### Bodega · Cristofer
+- **Lidera:** Inventario y reservas; Movimientos y recepciones; Necesidades y faltantes.
+- **Participa en:** Mapa y frentes; Preguntas del acopio; Gantt y restricciones; Comunicaciones y reportes; Propuestas y aprobaciones; Casos, evidencia y auditoría.
+
+### Restricciones · Mauricio
+- **Lidera:** Gantt y restricciones.
+- **Participa en:** Mapa y frentes; Movimientos y recepciones; Necesidades y faltantes; Avisos de terreno; Comunicaciones y reportes; Propuestas y aprobaciones; Casos, evidencia y auditoría.
+
+### Escaneo · Mauricio
+- **Lidera:** nada; es la fuente de datos de guías, vales, QR, planos y avances.
+- **Participa en:** Mapa y frentes; Movimientos y recepciones; Necesidades y faltantes; Gantt y restricciones; Casos, evidencia y auditoría.
+
+### Aviso a tiempo · Matías
+- **Lidera:** Avisos de terreno.
+- **Participa en:** Mapa y frentes; Gantt y restricciones; Comunicaciones y reportes; Casos, evidencia y auditoría.
+
+### WhatsApp · Matías
+- **Lidera:** Comunicaciones y reportes.
+- **Participa en:** Avisos de terreno; Preguntas del acopio; Propuestas y aprobaciones; Casos, evidencia y auditoría.
+
+### Orquestador · todo el equipo
+- **Lidera:** Propuestas y aprobaciones; Casos, evidencia y auditoría.
+- **Participa en:** Mapa y frentes; Inventario y reservas; Necesidades y faltantes; Gantt y restricciones.
 
 Diego lleva la presentación, el guion y la demo. No es dueño de un agente de esta lista.
 
