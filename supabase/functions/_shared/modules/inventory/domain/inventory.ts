@@ -22,11 +22,12 @@ export function disponibleNeto(filas: Existencia[], movimientos: Movimiento[]) {
 
   const saldos = [];
   for (const fila of filas) {
-    const ajustes = movimientosPosteriores(
+    const revision = movimientosPosteriores(
       movimientos.filter((m) => m.zone_id === fila.zone_id),
       fila.actualizado,
     );
-    if (!ajustes) return { duda: "Revisa los movimientos con documentos repetidos." } as const;
+    if (!revision.ok) return { duda: revision.duda } as const;
+    const ajustes = revision.movimientos;
     const ajuste = ajustes.reduce((suma, m) => suma + m.cantidad, 0);
     const disponible = fila.stock - fila.reservado + ajuste;
     if (disponible < 0) return { duda: "Concilia las salidas y las reservas con el stock." } as const;

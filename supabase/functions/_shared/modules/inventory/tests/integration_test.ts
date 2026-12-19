@@ -1,11 +1,11 @@
-import { deepEqual, equal } from "node:assert/strict";
+import { deepEqual, equal, rejects } from "node:assert/strict";
 import { resolve } from "../application/resolve.ts";
 import { demo } from "../infrastructure/demo.ts";
 import { readInventory } from "../infrastructure/repository.ts";
 
 const base = { agent: "inventory" as const, caseId: "prueba" };
 
-Deno.test("guía recibida: consulta las tres tablas mediante el cliente real en modo de lectura", async () => {
+Deno.test("guía recibida: obtiene las tres tablas en una sola instantánea", async () => {
   const tables = {
     inventory: demo.inventario.map((row) => ({
       id: row.id,
@@ -32,6 +32,7 @@ Deno.test("guía recibida: consulta las tres tablas mediante el cliente real en 
       origin: "delivery_note",
       quantity: 12,
       confirmed: true,
+      confirmed_at: "2027-12-15T12:05:00Z",
       evidence: ["guia:1"],
       created_at: "2027-12-15T12:00:00Z",
     }],
@@ -42,17 +43,59 @@ Deno.test("guía recibida: consulta las tres tablas mediante el cliente real en 
   const requests: string[] = [];
   globalThis.fetch = (url, init) => {
     const req = new Request(url, init);
-    const table = new URL(req.url).pathname.split("/").pop() as keyof typeof tables;
-    requests.push(`${req.method} ${table}`);
-    return Promise.resolve(Response.json(tables[table], { headers: { "Content-Range": "0-0/1" } }));
+    const operation = new URL(req.url).pathname.split("/").pop();
+    requests.push(`${req.method} ${operation}`);
+    return Promise.resolve(Response.json({
+      snapshot_at: "2027-12-15T12:10:00Z",
+      inventory: tables.inventory,
+      requirements: tables.requirements,
+      stock_movements: tables.stock_movements,
+    }));
   };
   try {
     const r = await resolve(
       { ...base, request: "delivery_note_received", context: { movimientoId: "g" } },
       readInventory,
     );
-    deepEqual(requests.sort(), ["GET inventory", "GET requirements", "GET stock_movements"]);
+    deepEqual(requests, ["POST read_inventory_snapshot"]);
     equal(r.data.faltan, 8);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+Deno.test("el repositorio conserva históricos sin corte y rechaza snapshots inválidos", async () => {
+  Deno.env.set("SUPABASE_URL", "https://supabase.invalid");
+  Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "simulada");
+  const original = globalThis.fetch;
+  const movement = {
+    id: "legacy",
+    material: "cemento",
+    zone_id: "acopio-a",
+    origin: "delivery_note",
+    quantity: 12,
+    confirmed: true,
+    confirmed_at: null,
+    evidence: ["guia:legacy"],
+    created_at: "2027-12-15T12:00:00Z",
+  };
+  let payload: unknown = {
+    snapshot_at: "2027-12-15T12:10:00Z",
+    inventory: [],
+    requirements: [],
+    stock_movements: [movement],
+  };
+  globalThis.fetch = () => Promise.resolve(Response.json(payload));
+  try {
+    const data = await readInventory();
+    equal(data.movimientos[0].confirmadoEn, null);
+    payload = {
+      snapshot_at: "2027-12-15T12:10:00Z",
+      inventory: [],
+      requirements: [],
+      stock_movements: [{ ...movement, quantity: "12" }],
+    };
+    await rejects(readInventory);
   } finally {
     globalThis.fetch = original;
   }

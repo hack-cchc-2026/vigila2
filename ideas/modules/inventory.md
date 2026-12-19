@@ -63,6 +63,16 @@ Solo los casos `demo-*` sin configuración de base usan el ejemplo local: 130 �
 - `prepare_order` o `context.prepararPedido: true`: ante faltantes sin dudas, devuelve borradores y `humanAction: "approval"`.
 - `query` con `context.pregunta` usa Claude para elegir una herramienta. El cálculo es de TypeScript.
 
+## Consistencia del inventario
+
+- La función `read_inventory_snapshot()` entrega inventory, requirements y movimientos
+  confirmados en una sola instantánea de PostgreSQL.
+- Un movimiento se compara con el corte oficial mediante `confirmed_at`, no mediante
+  su fecha de creación.
+- Una fila histórica confirmada sin `confirmed_at` no se cuenta: Bodega pide
+  conciliación en vez de inventar cuándo se confirmó.
+- Cambiar `stock` o `reserved` actualiza automáticamente `inventory.updated_at`.
+
 ## Pruebas
 
 ```powershell

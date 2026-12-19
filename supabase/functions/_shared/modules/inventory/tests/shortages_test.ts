@@ -69,6 +69,7 @@ Deno.test("salida confirmada de 5 aumenta la brecha, sin usar la cantidad del me
         zone_id: "acopio-a",
         cantidad: -5,
         confirmado: true,
+        confirmadoEn: "2027-12-15T12:05:00Z",
         evidence: ["vale:1"],
         origen: "vale",
         creado: "2027-12-15T12:00:00Z",

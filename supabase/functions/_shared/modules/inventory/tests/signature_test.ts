@@ -15,6 +15,7 @@ Deno.test("guía parcial → Bodega → el orquestador espera la firma por las 8
       cantidad: 12,
       origen: "guia",
       confirmado: true,
+      confirmadoEn: "2027-12-15T12:05:00Z",
       evidence: ["guia:1"],
       creado: "2027-12-15T12:00:00Z",
     }],
