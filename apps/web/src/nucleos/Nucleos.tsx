@@ -1,6 +1,6 @@
 // Pestaña «Núcleos»: los 6 agentes + orquestador, con autor, fuentes y funcionalidades.
 import { useState } from "react";
-import { EQUIPO, ESTADOS, Estado, FUENTES, NUCLEOS } from "./datos";
+import { AGENTES_MOD, EQUIPO, ESTADOS, Estado, FUENTES, MODULOS, NUCLEOS, POR_ACORDAR } from "./datos";
 import "./nucleos.css";
 
 const ORDEN: Estado[] = ["hecho", "demo", "plan"];
@@ -87,6 +87,52 @@ export function Nucleos() {
           );
         })}
       </div>
+
+      <section className="nuc-tabla">
+        <h2>Módulos compartidos · plan maestro 2</h2>
+        <p className="nuc-sub">
+          Cada regla de negocio tiene un responsable y los demás reutilizan su resultado. Son funciones de la obra, no servicios nuevos. Fuente: <code>ideas/plan-maestro2.md</code>.
+        </p>
+        <div className="nuc-matriz-caja">
+          <table className="nuc-matriz">
+            <thead>
+              <tr>
+                <th>Módulo</th>
+                {AGENTES_MOD.map((a) => (
+                  <th key={a.id}>
+                    <span className="nuc-punto" style={{ background: a.color }} /> {a.nombre}
+                  </th>
+                ))}
+                <th>Qué comparten</th>
+              </tr>
+            </thead>
+            <tbody>
+              {MODULOS.map((m) => (
+                <tr key={m.n}>
+                  <td>{m.n}. {m.nombre}</td>
+                  {AGENTES_MOD.map((a) => {
+                    const r = m.rol[a.id];
+                    return (
+                      <td key={a.id} className={`rol ${r ?? ""}`} title={r === "L" ? `${a.nombre} lidera` : r === "P" ? `${a.nombre} participa` : ""}>
+                        {r === "L" ? "● Lidera" : r === "P" ? "○" : ""}
+                      </td>
+                    );
+                  })}
+                  <td className="comparte">{m.comparte}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="nuc-acordar">
+          <div className="nuc-etq">Falta acordar</div>
+          <ul>
+            {POR_ACORDAR.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
       <section className="nuc-tabla">
         <h2>Fuentes de información</h2>
