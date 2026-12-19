@@ -30,7 +30,7 @@
 - [ ] Crear **un** proyecto Supabase del equipo y compartir las claves por un canal privado (nunca en el repo).
 - [ ] `npx supabase init` (mantiene las carpetas existentes) y `npx supabase link --project-ref <ref>`.
 - [ ] `npx supabase db push` → crea las tablas. Cargar `supabase/seed.sql` (Obra A, ficticia).
-- [ ] Elegir el LLM (visión + tool calling) y guardar la clave: `npx supabase secrets set LLM_API_KEY=...`
+- [ ] Guardar la clave del modelo (Claude, ver `supabase/functions/_shared/llm.ts`): `npx supabase secrets set ANTHROPIC_API_KEY=...`
 - [ ] **Prueba de riesgo:** LangGraph.js + checkpointer Postgres dentro de una Edge Function. Si falla → plan B: orquestador en Node.
 
 ## Cada uno, en su rama

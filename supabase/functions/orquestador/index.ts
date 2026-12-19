@@ -3,36 +3,13 @@
 //
 // Versión 0 (para integrar desde la hora 1): recibe un evento, llama a los agentes
 // en paralelo, junta los resultados y deja una aprobación si alguno la pide.
-// TODO(equipo): reemplazar por un StateGraph de LangGraph.js con checkpointer Postgres
-// e interrupt() para la firma. Probar en la hora 0 que corre en Edge Functions;
-// si no, plan B: servidor Node en apps/orquestador con el mismo código.
-import { Agente, Mision, Resultado, TipoEvento } from "../_shared/contrato.ts";
+// Siguiente versión: grafo.ts (StateGraph de LangGraph.js con interrupt() para la firma),
+// probado en Deno (ver grafo_test.ts).
+// TODO(equipo): checkpointer Postgres para que la firma sobreviva entre llamadas; luego
+// cambiar este Deno.serve por el grafo. Plan B si no corre en Edge: servidor Node en apps/orquestador.
+import { TipoEvento } from "../_shared/contrato.ts";
 import { db } from "../_shared/supabase.ts";
-
-// Qué agentes se llaman para cada evento (una sola voz: solo los necesarios)
-const RUTA: Partial<Record<TipoEvento, Agente[]>> = {
-  foto_acopio: ["vigia"],
-  salida_confirmada: ["bodega", "restricciones"],
-  guia_recibida: ["bodega"],
-  faltante_previsto: ["restricciones"],
-  whatsapp_recibido: ["whatsapp"],
-  documento_escaneado: ["bodega"],
-  aviso_recibido: ["aviso"],
-  reunion_semanal: ["restricciones", "bodega"],
-};
-
-async function llamar(m: Mision): Promise<Resultado> {
-  const url = `${Deno.env.get("SUPABASE_URL")}/functions/v1/${m.agente}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
-    },
-    body: JSON.stringify(m),
-  });
-  return Resultado.parse(await res.json());
-}
+import { llamar, RUTA } from "./ruta.ts";
 
 Deno.serve(async (req) => {
   const body = await req.json().catch(() => null);

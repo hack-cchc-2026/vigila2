@@ -1,8 +1,13 @@
-// YOLOv8n (COCO, 80 clases) en el navegador con onnxruntime-web (WASM). Modelo: public/modelos/yolov8n.onnx.
+// YOLO en el navegador con onnxruntime-web (WASM). Dos modelos:
+//  - "obra": YOLO-World con el vocabulario de materiales del presupuesto de la Obra A
+//            (public/modelos/yolo-obra.onnx + .json, se genera con scripts/exportar-yolo-obra.py)
+//  - "coco": YOLOv8n genérico, 80 clases (public/modelos/yolov8n.onnx). Siempre está.
 // Privacidad: la clase "persona" nunca se cuenta ni se identifica; su recuadro se difumina en la imagen.
 import * as ort from "onnxruntime-web/wasm";
 
-ort.env.wasm.wasmPaths = "/ort/";
+// En build se sirve desde public/ort (copiar-ort.mjs). En desarrollo Vite no deja importar
+// archivos de public desde el código, así que se toma directo de node_modules.
+ort.env.wasm.wasmPaths = import.meta.env.DEV ? "/node_modules/onnxruntime-web/dist/" : "/ort/";
 ort.env.wasm.numThreads = typeof crossOriginIsolated !== "undefined" && crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
 
 export const CLASES = [
@@ -15,21 +20,53 @@ export const CLASES = [
   "mesa", "baño", "tele", "notebook", "mouse", "control", "teclado", "celular", "microondas", "horno",
   "tostador", "lavaplatos", "refrigerador", "libro", "reloj", "florero", "tijeras", "peluche", "secador", "cepillo",
 ];
-const PERSONA = 0;
 const LADO = 640;
+
+export interface Modelo {
+  id: "coco" | "obra";
+  nombre: string;
+  url: string;
+  clases: string[];
+  /** índice de la clase persona (se difumina y no se cuenta) */
+  persona: number;
+  umbral: number;
+}
+
+export const COCO: Modelo = { id: "coco", nombre: "Genérico · YOLOv8n COCO", url: "/modelos/yolov8n.onnx", clases: CLASES, persona: 0, umbral: 0.35 };
+
+let obra: Promise<Modelo | null> | null = null;
+/** El modelo de materiales de la obra, si está generado en public/modelos. */
+export function modeloObra(): Promise<Modelo | null> {
+  obra ??= fetch("/modelos/yolo-obra.json")
+    .then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? r.json() : null))
+    .then((m: { clases: string[]; persona: number } | null) =>
+      m ? { id: "obra" as const, nombre: "Materiales de la obra · YOLO-World", url: "/modelos/yolo-obra.onnx", clases: m.clases, persona: m.persona, umbral: 0.12 } : null,
+    )
+    .catch(() => null);
+  return obra;
+}
+/** El mejor modelo disponible: el de la obra si existe, si no el genérico. */
+export async function mejorModelo(): Promise<Modelo> {
+  return (await modeloObra()) ?? COCO;
+}
 
 export interface Deteccion {
   clase: number;
   nombre: string;
   score: number;
+  persona: boolean;
   /** x, y, ancho, alto en píxeles de la imagen original */
   caja: [number, number, number, number];
 }
 
-let sesion: Promise<ort.InferenceSession> | null = null;
-export function cargarModelo(): Promise<ort.InferenceSession> {
-  sesion ??= ort.InferenceSession.create("/modelos/yolov8n.onnx", { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
-  return sesion;
+const sesiones = new Map<string, Promise<ort.InferenceSession>>();
+export function cargarModelo(m: Modelo = COCO): Promise<ort.InferenceSession> {
+  let s = sesiones.get(m.url);
+  if (!s) {
+    s = ort.InferenceSession.create(m.url, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+    sesiones.set(m.url, s);
+  }
+  return s;
 }
 
 const lienzo = document.createElement("canvas");
@@ -62,29 +99,31 @@ function iou(a: Deteccion["caja"], b: Deteccion["caja"]) {
   return inter / (a[2] * a[3] + b[2] * b[3] - inter || 1);
 }
 
-/** Detecta objetos en un cuadro. Salida del modelo: [1, 84, 8400] = 4 de caja (cx, cy, w, h) + 80 clases. */
-export async function detectar(fuente: CanvasImageSource, w: number, h: number, umbral = 0.35): Promise<Deteccion[]> {
-  const s = await cargarModelo();
+/** Detecta objetos en un cuadro. Salida: [1, 4 + clases, 8400] = caja (cx, cy, w, h) + puntaje por clase. */
+export async function detectar(fuente: CanvasImageSource, w: number, h: number, m: Modelo = COCO, umbral = m.umbral): Promise<Deteccion[]> {
+  const s = await cargarModelo(m);
   const { tensor, escala, dx, dy } = preparar(fuente, w, h);
   const salida = (await s.run({ [s.inputNames[0]]: tensor }))[s.outputNames[0]];
   const d = salida.data as Float32Array;
+  const nc = salida.dims[1] - 4;
   const anclas = salida.dims[2];
   const candidatas: Deteccion[] = [];
   for (let i = 0; i < anclas; i++) {
     let mejor = 0, clase = -1;
-    for (let c = 0; c < 80; c++) {
+    for (let c = 0; c < nc; c++) {
       const v = d[(4 + c) * anclas + i];
       if (v > mejor) { mejor = v; clase = c; }
     }
     if (mejor < umbral) continue;
     const cx = d[i], cy = d[anclas + i], bw = d[2 * anclas + i], bh = d[3 * anclas + i];
     const x = (cx - bw / 2 - dx) / escala, y = (cy - bh / 2 - dy) / escala;
-    candidatas.push({ clase, nombre: CLASES[clase], score: mejor, caja: [x, y, bw / escala, bh / escala] });
+    candidatas.push({ clase, nombre: m.clases[clase] ?? `clase ${clase}`, score: mejor, persona: clase === m.persona, caja: [x, y, bw / escala, bh / escala] });
   }
   candidatas.sort((a, b) => b.score - a.score);
   const finales: Deteccion[] = [];
   for (const c of candidatas) {
-    if (finales.every((f) => f.clase !== c.clase || iou(f.caja, c.caja) < 0.45)) finales.push(c);
+    // varias frases del vocabulario pueden dar el mismo material: se suprime por nombre
+    if (finales.every((f) => f.nombre !== c.nombre || iou(f.caja, c.caja) < 0.45)) finales.push(c);
   }
   return finales;
 }
@@ -99,7 +138,7 @@ export function dibujar(destino: HTMLCanvasElement, fuente: CanvasImageSource, w
   g.font = `600 ${Math.max(12, Math.round(w / 55))}px Segoe UI, sans-serif`;
   for (const det of dets) {
     const [x, y, bw, bh] = det.caja;
-    if (det.clase === PERSONA) {
+    if (det.persona) {
       g.save();
       g.beginPath();
       g.rect(x, y, bw, bh);
@@ -125,9 +164,9 @@ export function dibujar(destino: HTMLCanvasElement, fuente: CanvasImageSource, w
 }
 
 /** Conteo por clase, sin personas. */
-export function contar(dets: Deteccion[]) {
+export function contar(dets: Deteccion[]): [string, number][] {
   const c = new Map<string, number>();
-  for (const d of dets) if (d.clase !== PERSONA) c.set(d.nombre, (c.get(d.nombre) ?? 0) + 1);
+  for (const d of dets) if (!d.persona) c.set(d.nombre, (c.get(d.nombre) ?? 0) + 1);
   return [...c].sort((a, b) => b[1] - a[1]);
 }
-export const esPersona = (d: Deteccion) => d.clase === PERSONA;
+export const esPersona = (d: Deteccion) => d.persona;

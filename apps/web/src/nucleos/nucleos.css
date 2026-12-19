@@ -46,3 +46,13 @@
 .nuc-equipo b { color: #fff; }
 .nuc-puntos { display: inline-flex; gap: 3px; }
 .nuc-equipo .nuc-punto { margin-top: 0; width: 10px; height: 10px; }
+
+.nuc-matriz-caja { overflow-x: auto; }
+.nuc-matriz th { white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: 12px; }
+.nuc-matriz th .nuc-punto { display: inline-block; margin: 0 2px 0 0; width: 8px; height: 8px; vertical-align: 0; }
+.nuc-matriz td.rol { text-align: center; color: #6F86A3; font-size: 13px; white-space: nowrap; }
+.nuc-matriz td.rol.L { color: #F2A623; font-weight: 700; font-size: 12px; }
+.nuc-matriz td.comparte { color: #8FA3BC; font-size: 12.5px; min-width: 240px; }
+.nuc-acordar { margin-top: 12px; }
+.nuc-acordar ul { padding-left: 18px !important; margin-top: 4px !important; }
+.nuc-acordar li { font-size: 13px; color: #C9D5E3; padding: 3px 0; }

@@ -30,6 +30,31 @@ Fondo: `PredictiveArcCanvas` de `@designcodeio/threeui` (es un efecto de fondo, 
 | **Voz** | Mantener 🎙 y preguntar ("¿cómo vamos?", "¿qué falta para el jueves?"); responde y lo lee en voz alta | barra inferior |
 | **Dashboard + WhatsApp** | KPIs, PPC por semana, paros por zona, restricciones por estado; chat que contesta el informe (en vivo: Kapso → `functions/whatsapp` → `functions/informe`) | `?vista=dash` |
 
+### Red de cámaras en la WiFi (`npm run camaras`)
+
+Cada celular del equipo es una cámara en un punto distinto del mapa 3D.
+
+| Paso | Dónde | Qué hacer |
+|---|---|---|
+| 1 | Notebook del mapa | `npm run camaras` (HTTPS en la red local) y abrir `?vista=3d` → botón **🎥 Cámaras** |
+| 2 | Cada celular | Misma WiFi → escanear el QR (`https://<ip>:5173/?emisor`) y aceptar el aviso del certificado (es local) |
+| 3 | Notebook | En **📡 Equipos en la WiFi** elegir el punto y **Encender**. También **Mover** y **Apagar** |
+
+- El celular queda **en espera** con la página abierta. La primera vez pide permiso de cámara en el propio teléfono: el navegador no deja encenderla sin eso. Solo aparecen los equipos que abrieron la página.
+- YOLO corre en cada celular. Viaja una miniatura ya anotada, con las personas difuminadas, más el conteo.
+- Clic en una miniatura del mapa: vista previa, equipo e IP, y los materiales que se esperan en ese punto con su ítem del presupuesto.
+- Solo funciona con el servidor de desarrollo (`npm run camaras` o `npm run dev`). En el sitio publicado la red queda apagada.
+
+**Modelo de materiales:** `public/modelos/yolo-obra.onnx` es YOLO-World (`yolov8s-worldv2`) exportado con el vocabulario de `src/red/vocabulario-obra.json` (20 materiales del presupuesto de la Obra A). Se regenera con `python scripts/exportar-yolo-obra.py` (necesita `ultralytics`). Reconoce bien sacos, camiones y mixer; **fierro y andamios todavía no**: para eso hay que entrenar con fotos de obra.
+
+### PWA
+
+`public/manifest.webmanifest` + `public/sw.js`: la web se instala en el celular y tiene un atajo «Cámara de la obra» (`/?emisor`). El service worker guarda en caché modelos y recursos solo en el sitio publicado; en desarrollo no guarda nada.
+
+### Pestaña Arquitectura (`?vista=arq`)
+
+Qué usamos, dónde está en el repo, qué función cumple y de quién es; y en qué archivo escribe cada uno su parte con el modelo. Datos en `src/arquitectura/datos.ts`.
+
 **Modelo YOLO:** `public/modelos/yolov8n.onnx` (COCO genérico, licencia AGPL-3.0 de Ultralytics). Ve personas, vehículos y objetos comunes; para sacos y pallets hay que entrenar un YOLO propio. El runtime `onnxruntime-web` se copia a `public/ort/` en `predev`/`prebuild` (`scripts/copiar-ort.mjs`, ignorado en git).
 
 **Planos:** `npm run planos` regenera `public/planos/*.svg` desde `ideas/recursos/.../planos/*.dxf` (script sin dependencias: `scripts/dxf-a-svg.mjs`).
