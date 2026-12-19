@@ -40,7 +40,9 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   useEffect(() => {
     escena.current?.mostrar(PASOS[paso], Object.keys(activos).map((a) => AGENTES.find((x) => x.id === a)!.nombre));
   }, [paso, activos]);
-  useEffect(() => escena.current?.elegir(zona), [zona]);
+  useEffect(() => {
+    escena.current?.elegir(zona);
+  }, [zona]);
 
   const p = PASOS[paso];
   const falta = !!p.aprobacion && !firmados[paso];

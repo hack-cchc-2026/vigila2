@@ -1,5 +1,6 @@
 .m3d { position: relative; height: calc(100vh - 42px); min-height: 560px; overflow: hidden; background: #030304; color: #E6EDF6; }
 .m3d-fondo, .m3d-lienzo { position: absolute; inset: 0; }
+.m3d-lienzo { z-index: 1; } /* encierra el z-index de las etiquetas CSS2D bajo los paneles */
 .m3d-fondo { opacity: .75; }
 .m3d-lienzo .lienzo-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .m3d-lienzo .etiquetas-3d { position: absolute; inset: 0; pointer-events: none; }
