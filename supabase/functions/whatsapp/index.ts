@@ -6,6 +6,7 @@
 //  - POST con una Misión (orquestador): enviar un mensaje, pedir una firma, reporte diario
 // Nunca guardar números de teléfono en el repo.
 import { Mision, Resultado } from "../_shared/contrato.ts";
+import { preguntarSalida, respuestaBodega } from "./bodega.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -190,13 +191,18 @@ async function atenderWebhook(req: Request, crudo: string): Promise<Response> {
     const kapso = (mensaje.kapso ?? {}) as Record<string, unknown>;
     if (kapso.direction && kapso.direction !== "inbound") continue;
     const destino = destinoDe(payload);
-    const respuesta = await respuestaDe(payload);
+    const texto = (mensaje.text as { body?: unknown } | undefined)?.body;
+    const remitente = String(mensaje.from ?? "").replace(/\D/g, "") || destino.to;
+    const bodega = mensaje.type === "text" && typeof texto === "string" && remitente === destino.to
+      ? await respuestaBodega(remitente, texto)
+      : null;
+    const respuesta = bodega ?? await respuestaDe(payload);
     await enviarWhatsApp(destino, respuesta);
   }
   return new Response("OK", { status: 200, headers: cors });
 }
 
-async function atenderMision(crudo: string): Promise<Response> {
+async function atenderMision(req: Request, crudo: string): Promise<Response> {
   let json: unknown = null;
   try {
     json = JSON.parse(crudo || "null");
@@ -211,6 +217,9 @@ async function atenderMision(crudo: string): Promise<Response> {
 
   const pedido = parsed.data.pedido;
   const ctx = parsed.data.contexto;
+  if (pedido === "verificar_salida_simulada") {
+    return await preguntarSalida(parsed.data, req, enviarWhatsApp);
+  }
   if (pedido === "enviar_whatsapp" || pedido === "reporte_diario" || pedido === "reporte_enviado") {
     const texto = String(ctx.texto ?? ctx.pregunta ?? "Informe del día");
     const to = String(ctx.to ?? "").replace(/\D/g, "");
@@ -252,7 +261,7 @@ Deno.serve(async (req) => {
   const esWebhook = Boolean(req.headers.get("x-webhook-signature") || req.headers.get("x-webhook-event"));
   try {
     if (esWebhook) return await atenderWebhook(req, crudo);
-    return await atenderMision(crudo);
+    return await atenderMision(req, crudo);
   } catch (err) {
     const mensaje = err instanceof Error ? err.message : String(err);
     return Response.json({ error: mensaje }, { status: 500, headers: cors });

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { PASOS, PEDIDO_CEMENTO, SEMANA, ZONAS, parosHasta } from "../libera/datos";
 import type { EstadoHistoria } from "../libera/Mapa3D";
 import { informeDelDia } from "../libera/informe";
+import { estadoBodega } from "../libera/bodega";
 import { hablar } from "../voz/voz";
 import { WhatsApp } from "./WhatsApp";
 import "./dashboard.css";
@@ -16,6 +17,7 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
   const [tip, setTip] = useState<Tip>(null);
   const [tablas, setTablas] = useState<Record<string, boolean>>({});
   const p = PASOS[paso];
+  const bodega = estadoBodega(paso, firmados);
   const r = SEMANA.restricciones[paso];
   const paros = parosHasta(paso);
   const hhTotal = paros.reduce((s, x) => s + x.horas * x.personas, 0);
@@ -47,7 +49,7 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
             <select value={paso} onChange={(e) => setPaso(Number(e.target.value))} aria-label="Momento de la semana">
               {PASOS.map((q, i) => <option key={q.chip} value={i}>{i + 1} · {q.chip}</option>)}
             </select>
-            <button onClick={() => hablar(informeDelDia(paso))}>🔊 Escuchar informe</button>
+            <button onClick={() => hablar(informeDelDia(paso, firmados))}>🔊 Escuchar informe</button>
           </div>
         </header>
 
@@ -55,7 +57,7 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
           <Kpi valor={`${r.liberadas}/${r.total}`} etiqueta="restricciones liberadas" detalle={`${Math.round((r.liberadas / r.total) * 100)} %`} />
           <Kpi valor={String(r.vencidas)} etiqueta="vencidas" estado={r.vencidas ? "⛔" : "✅"} />
           <Kpi valor={`${hhAbiertas}`} etiqueta="HH detenidas abiertas" detalle={`${hhTotal} HH en la semana`} estado={hhAbiertas ? "⏸" : "✅"} />
-          <Kpi valor={`${p.stock}/${PEDIDO_CEMENTO}`} etiqueta="sacos cemento losa P4" estado={p.stock >= PEDIDO_CEMENTO ? "✅" : "⚠️"} detalle={p.stock >= PEDIDO_CEMENTO ? "alcanza" : `faltan ${PEDIDO_CEMENTO - p.stock}`} />
+          <Kpi valor={`${bodega.pendiente ? "≈" : ""}${p.consumido ? PEDIDO_CEMENTO : p.stock}/${PEDIDO_CEMENTO}`} etiqueta="sacos cemento losa P4" estado={bodega.faltan ? "⚠️" : "✅"} detalle={bodega.mensaje} />
           <Kpi valor={String(pendientes)} etiqueta="por firmar" estado={pendientes ? "✍️" : "✅"} />
           <Kpi valor={cerrada ? `${SEMANA.ppcCierre.valor} %` : "en curso"} etiqueta="PPC de la semana" detalle={cerrada ? `+${SEMANA.ppcCierre.valor - SEMANA.ppc[SEMANA.ppc.length - 1].valor} pts vs S22` : "se calcula al cierre"} />
         </section>

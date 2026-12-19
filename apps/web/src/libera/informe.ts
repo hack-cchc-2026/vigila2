@@ -1,10 +1,11 @@
 // Respuestas del agente a "¿cómo vamos?", por voz o por WhatsApp (modo demo, desde la historia de Libera).
 // En vivo, la misma pregunta la responde supabase/functions/informe con los datos de la base.
-import { PASOS, PEDIDO_CEMENTO, SEMANA, ZONAS, parosHasta, type ZonaId } from "./datos";
+import { PASOS, SEMANA, ZONAS, parosHasta, type ZonaId } from "./datos";
+import { estadoBodega } from "./bodega";
 
 const hh = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} HH`;
 
-export function informeDelDia(paso: number): string {
+export function informeDelDia(paso: number, firmados: Record<number, boolean> = {}): string {
   const p = PASOS[paso];
   const r = SEMANA.restricciones[paso];
   const paros = parosHasta(paso);
@@ -15,10 +16,10 @@ export function informeDelDia(paso: number): string {
     `📋 Informe · ${p.chip}`,
     `• ${p.titulo}.`,
     `• Restricciones: ${r.total} en total, ${r.liberadas} liberadas, ${r.enRiesgo} en riesgo, ${r.vencidas} vencidas.`,
-    `• Cemento losa P4: ${p.stock} de ${PEDIDO_CEMENTO} sacos${p.stock >= PEDIDO_CEMENTO ? " ✅" : ` (faltan ${PEDIDO_CEMENTO - p.stock})`}.`,
+    `• ${estadoBodega(paso, firmados).resumen}`,
     `• Paros de la semana: ${paros.length} (${abiertos.length} abiertos), ${hh(hhTotal)} detenidas.`,
     criticos.length ? `• Ojo: ${criticos.map((x) => x[2]).join("; ")}.` : "• Sin riesgos críticos.",
-    p.aprobacion ? `• Pendiente de tu firma: ${p.aprobacion}.` : "• Nada pendiente de firma.",
+    p.aprobacion && !firmados[paso] ? `• Pendiente de tu firma: ${p.aprobacion}.` : "• Nada pendiente de firma.",
   ].join("\n");
 }
 
@@ -40,18 +41,16 @@ export function responder(pregunta: string, paso: number, firmados: Record<numbe
   const t = pregunta.toLowerCase();
   const p = PASOS[paso];
 
-  if (/informe|reporte|resumen del d[ií]a|parte/.test(t)) return informeDelDia(paso);
+  if (/informe|reporte|resumen del d[ií]a|parte/.test(t)) return informeDelDia(paso, firmados);
 
   if (/firm|pendiente|aprob/.test(t)) {
     const pend = PASOS.slice(0, paso + 1).map((q, i) => ({ q, i })).filter(({ q, i }) => q.aprobacion && !firmados[i]);
     return pend.length ? `✍️ Tienes ${pend.length} por firmar: ${pend.map(({ q }) => q.aprobacion).join("; ")}.` : "✅ No tienes nada pendiente de firma.";
   }
 
-  if (/falta|jueves|stock|alcanza|material/.test(t)) {
-    const falta = PEDIDO_CEMENTO - p.stock;
-    return falta > 0
-      ? `🧱 Para el hormigonado del jueves faltan ${falta} sacos de cemento (hay ${p.stock} de ${PEDIDO_CEMENTO}). ${p.aprobacion?.includes("OC") ? "La OC de 40 sacos espera tu firma." : ""}`.trim()
-      : `✅ El cemento alcanza: hay ${p.stock} sacos y se necesitan ${PEDIDO_CEMENTO}.`;
+  if (/falta|jueves|stock|alcanza|material|cemento|sacos|bodega/.test(t)) {
+    return estadoBodega(paso, firmados).resumen +
+      (p.aprobacion?.includes("OC") && !firmados[paso] ? ` Pendiente: ${p.aprobacion}.` : "");
   }
 
   if (/paro|detenid|parad/.test(t)) {
@@ -77,7 +76,7 @@ export function responder(pregunta: string, paso: number, firmados: Record<numbe
   if (/c[oó]mo vamos|c[oó]mo va|estado|qu[eé] tal|resumen/.test(t)) {
     const r = SEMANA.restricciones[paso];
     const rojos = p.pines.filter((x) => x[3] === "c" || x[3] === "r").map((x) => x[1]);
-    return `${rojos.length ? "🟡" : "🟢"} ${p.titulo}. ${r.liberadas}/${r.total} restricciones liberadas. Cemento ${p.stock}/${PEDIDO_CEMENTO}.${rojos.length ? ` Atención: ${rojos.join(", ")}.` : ""}${p.aprobacion && !firmados[paso] ? ` Falta tu firma: ${p.aprobacion}.` : ""}`;
+    return `${rojos.length ? "🟡" : "🟢"} ${p.titulo}. ${r.liberadas}/${r.total} restricciones liberadas. ${estadoBodega(paso, firmados).resumen}${rojos.length ? ` Atención: ${rojos.join(", ")}.` : ""}${p.aprobacion && !firmados[paso] ? ` Falta tu firma: ${p.aprobacion}.` : ""}`;
   }
 
   return "Puedo responder: «¿cómo vamos?», «informe del día», «¿qué falta para el jueves?», «¿qué tengo por firmar?», «¿hay paros?» o preguntar por una zona («¿cómo está la losa?»).";

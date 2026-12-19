@@ -10,7 +10,7 @@ const hora = () => new Date().toLocaleTimeString("es-CL", { hour: "2-digit", min
 const RAPIDAS = ["¿Cómo vamos?", "Informe del día", "¿Qué falta para el jueves?", "¿Qué tengo por firmar?", "¿Hay paros?"];
 
 export function WhatsApp({ paso, firmados }: { paso: number; firmados: Record<number, boolean> }) {
-  const [msgs, setMsgs] = useState<Msg[]>(() => [{ de: "obra", texto: `🕕 Reporte de las 18:00\n${informeDelDia(paso)}`, hora: "18:00" }]);
+  const [msgs, setMsgs] = useState<Msg[]>(() => [{ de: "obra", texto: `🕕 Reporte de las 18:00\n${informeDelDia(paso, firmados)}`, hora: "18:00" }]);
   const [oyendo, setOyendo] = useState(false);
   const [parcial, setParcial] = useState("");
   const parar = useRef<() => void>(() => {});
