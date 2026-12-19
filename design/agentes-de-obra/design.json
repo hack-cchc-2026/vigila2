@@ -1,0 +1,13 @@
+{
+  "title": "Arquitectura agéntica para la obra",
+  "brief": "Presentación offline de los módulos de agentes del proyecto para equipos de construcción en Chile: mapa de comunicación y explicación simple de responsabilidades, funciones y límites.",
+  "artboards": [
+    {
+      "file": "01-presentacion.html",
+      "title": "Arquitectura agéntica y ubicación de incidencias",
+      "tradeoff": "Mapa de módulos, diagramas por rol y una vista axonométrica estática con incidencias de ejemplo; prioriza ubicación legible sobre navegación espacial interactiva.",
+      "width": 1440,
+      "height": 810
+    }
+  ]
+}

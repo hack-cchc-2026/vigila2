@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-presentacion.html",
+  "handoffs": {
+    "01-presentacion.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-19T15:02:34.721Z",
+      "startedAt": "2026-12-19T15:12:20.253Z",
+      "implementedAt": "2026-12-19T15:12:33.830Z",
+      "note": "Verified the existing static implementation: all seven slide roles match the artboard, and the live preview serves the current HTML, CSS and JavaScript. No duplicate implementation needed.",
+      "previewUrl": "http://127.0.0.1:48736/"
+    }
+  }
+}
