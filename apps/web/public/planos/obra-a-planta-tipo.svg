@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generado desde ARQ-01_Planta_Tipo.dxf por apps/web/scripts/dxf-a-svg.mjs. 1 unidad = 1 m. Origen DXF: (-4.40, -5.90) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50.3 30" data-origen-x="-4.400" data-origen-y="24.100">
+<style>
+  .capa-a-muro-ha{fill:#57534E;stroke:#1C1917;stroke-width:.04}
+  .capa-a-tabique{fill:none;stroke:#78716C;stroke-width:.06}
+  .capa-a-nucleo{fill:#E7E5E4;stroke:#44403C;stroke-width:.05}
+  .capa-a-ejes{fill:none;stroke:#DC2626;stroke-width:.02;stroke-dasharray:.4 .2;opacity:.45}
+  .capa-a-ventana{stroke:#0EA5E9;stroke-width:.04}
+  .capa-a-puerta{fill:none;stroke:#A8A29E;stroke-width:.03}
+  .capa-a-marco{fill:none;stroke:#D6D3D1;stroke-width:.03}
+  .capa-0{display:none}
+  text{fill:#44403C;stroke:none;font-family:Segoe UI,Arial,sans-serif}
+  .capa-a-ejes text{fill:#DC2626}
+</style>
+  <g class="capa-a-muro-ha" data-capa="A-MURO-HA">
+    <polygon points="4.3,24.2 38.5,24.2 38.5,24 4.3,24"/>
+    <polygon points="4.3,6.2 38.5,6.2 38.5,6 4.3,6"/>
+    <polygon points="4.3,24.2 4.5,24.2 4.5,6 4.3,6"/>
+    <polygon points="38.3,24.2 38.5,24.2 38.5,6 38.3,6"/>
+    <polygon points="13.8,14.2 14,14.2 14,6 13.8,6"/>
+    <polygon points="18.3,14.2 18.5,14.2 18.5,6 18.3,6"/>
+    <polygon points="24.3,14.2 24.5,14.2 24.5,6 24.3,6"/>
+    <polygon points="28.8,14.2 29,14.2 29,6 28.8,6"/>
+    <polygon points="29.8,24.2 30,24.2 30,16 29.8,16"/>
+    <polygon points="21.3,24.2 21.5,24.2 21.5,16 21.3,16"/>
+    <polygon points="12.8,24.2 13,24.2 13,16 12.8,16"/>
+    <polygon points="4.3,16.2 38.5,16.2 38.5,16 4.3,16"/>
+    <polygon points="4.3,14.2 18.5,14.2 18.5,14 4.3,14"/>
+    <polygon points="24.3,14.2 38.5,14.2 38.5,14 24.3,14"/>
+    <polygon points="18.275,14.225 18.525,14.225 18.525,5.975 18.275,5.975"/>
+    <polygon points="24.275,14.225 24.525,14.225 24.525,5.975 24.275,5.975"/>
+    <polygon points="18.275,14.225 24.525,14.225 24.525,13.975 18.275,13.975"/>
+  </g>
+  <g class="capa-a-tabique" data-capa="A-TABIQUE">
+    <polygon points="4.4,14.1 6.2,14.1 6.2,11.1 4.4,11.1"/>
+    <polygon points="6.2,14.1 7.9,14.1 7.9,11.1 6.2,11.1"/>
+    <polygon points="7.9,14.1 10.5,14.1 10.5,11.1 7.9,11.1"/>
+    <polygon points="10.5,14.1 13.9,14.1 13.9,11.1 10.5,11.1"/>
+    <polygon points="4.4,11.1 7.82,11.1 7.82,6.1 4.4,6.1"/>
+    <polygon points="7.82,11.1 10.195,11.1 10.195,6.1 7.82,6.1"/>
+    <polygon points="10.195,11.1 12.095,11.1 12.095,6.1 10.195,6.1"/>
+    <polygon points="12.095,11.1 13.9,11.1 13.9,6.1 12.095,6.1"/>
+    <polygon points="13.9,14.1 15.458,14.1 15.458,11.1 13.9,11.1"/>
+    <polygon points="15.458,14.1 17.708,14.1 17.708,11.1 15.458,11.1"/>
+    <polygon points="17.708,14.1 18.4,14.1 18.4,11.1 17.708,11.1"/>
+    <polygon points="13.9,11.1 16.375,11.1 16.375,6.1 13.9,6.1"/>
+    <polygon points="16.375,11.1 18.4,11.1 18.4,6.1 16.375,6.1"/>
+    <polygon points="24.4,14.1 25.958,14.1 25.958,11.1 24.4,11.1"/>
+    <polygon points="25.958,14.1 28.208,14.1 28.208,11.1 25.958,11.1"/>
+    <polygon points="28.208,14.1 28.9,14.1 28.9,11.1 28.208,11.1"/>
+    <polygon points="24.4,11.1 26.875,11.1 26.875,6.1 24.4,6.1"/>
+    <polygon points="26.875,11.1 28.9,11.1 28.9,6.1 26.875,6.1"/>
+    <polygon points="28.9,14.1 30.7,14.1 30.7,11.1 28.9,11.1"/>
+    <polygon points="30.7,14.1 32.4,14.1 32.4,11.1 30.7,11.1"/>
+    <polygon points="32.4,14.1 35,14.1 35,11.1 32.4,11.1"/>
+    <polygon points="35,14.1 38.4,14.1 38.4,11.1 35,11.1"/>
+    <polygon points="28.9,11.1 32.32,11.1 32.32,6.1 28.9,6.1"/>
+    <polygon points="32.32,11.1 34.695,11.1 34.695,6.1 32.32,6.1"/>
+    <polygon points="34.695,11.1 36.595,11.1 36.595,6.1 34.695,6.1"/>
+    <polygon points="36.595,11.1 38.4,11.1 38.4,6.1 36.595,6.1"/>
+    <polygon points="29.9,19.1 31.7,19.1 31.7,16.1 29.9,16.1"/>
+    <polygon points="31.7,19.1 33.4,19.1 33.4,16.1 31.7,16.1"/>
+    <polygon points="33.4,19.1 36,19.1 36,16.1 33.4,16.1"/>
+    <polygon points="36,19.1 38.4,19.1 38.4,16.1 36,16.1"/>
+    <polygon points="29.9,24.1 33.47,24.1 33.47,19.1 29.9,19.1"/>
+    <polygon points="33.47,24.1 36.19,24.1 36.19,19.1 33.47,19.1"/>
+    <polygon points="36.19,24.1 38.4,24.1 38.4,19.1 36.19,19.1"/>
+    <polygon points="21.4,19.1 23.2,19.1 23.2,16.1 21.4,16.1"/>
+    <polygon points="23.2,19.1 24.9,19.1 24.9,16.1 23.2,16.1"/>
+    <polygon points="24.9,19.1 27.5,19.1 27.5,16.1 24.9,16.1"/>
+    <polygon points="27.5,19.1 29.9,19.1 29.9,16.1 27.5,16.1"/>
+    <polygon points="21.4,24.1 24.97,24.1 24.97,19.1 21.4,19.1"/>
+    <polygon points="24.97,24.1 27.69,24.1 27.69,19.1 24.97,19.1"/>
+    <polygon points="27.69,24.1 29.9,24.1 29.9,19.1 27.69,19.1"/>
+    <polygon points="12.9,19.1 14.7,19.1 14.7,16.1 12.9,16.1"/>
+    <polygon points="14.7,19.1 16.4,19.1 16.4,16.1 14.7,16.1"/>
+    <polygon points="16.4,19.1 19,19.1 19,16.1 16.4,16.1"/>
+    <polygon points="19,19.1 21.4,19.1 21.4,16.1 19,16.1"/>
+    <polygon points="12.9,24.1 16.47,24.1 16.47,19.1 12.9,19.1"/>
+    <polygon points="16.47,24.1 19.19,24.1 19.19,19.1 16.47,19.1"/>
+    <polygon points="19.19,24.1 21.4,24.1 21.4,19.1 19.19,19.1"/>
+    <polygon points="4.4,19.1 6.2,19.1 6.2,16.1 4.4,16.1"/>
+    <polygon points="6.2,19.1 7.9,19.1 7.9,16.1 6.2,16.1"/>
+    <polygon points="7.9,19.1 10.5,19.1 10.5,16.1 7.9,16.1"/>
+    <polygon points="10.5,19.1 12.9,19.1 12.9,16.1 10.5,16.1"/>
+    <polygon points="4.4,24.1 7.97,24.1 7.97,19.1 4.4,19.1"/>
+    <polygon points="7.97,24.1 10.69,24.1 10.69,19.1 7.97,19.1"/>
+    <polygon points="10.69,24.1 12.9,24.1 12.9,19.1 10.69,19.1"/>
+  </g>
+  <g class="capa-a-texto" data-capa="A-TEXTO">
+    <text x="5.3" y="12.45" font-size="0.17">Baño 1</text>
+    <text x="5.3" y="12.75" font-size="0.14">5,4 m²</text>
+    <text x="7.05" y="12.45" font-size="0.17">Baño 2</text>
+    <text x="7.05" y="12.75" font-size="0.14">5,1 m²</text>
+    <text x="9.2" y="12.45" font-size="0.17">Cocina</text>
+    <text x="9.2" y="12.75" font-size="0.14">7,8 m²</text>
+    <text x="12.2" y="12.45" font-size="0.17">Acceso/Logia</text>
+    <text x="12.2" y="12.75" font-size="0.14">10,2 m²</text>
+    <text x="6.11" y="8.45" font-size="0.17">Estar-Comedor</text>
+    <text x="6.11" y="8.75" font-size="0.14">17,1 m²</text>
+    <text x="9.008" y="8.45" font-size="0.17">Dorm. Principal</text>
+    <text x="9.008" y="8.75" font-size="0.14">11,9 m²</text>
+    <text x="11.145" y="8.45" font-size="0.17">Dormitorio 2</text>
+    <text x="11.145" y="8.75" font-size="0.14">9,5 m²</text>
+    <text x="12.998" y="8.45" font-size="0.17">Dormitorio 3</text>
+    <text x="12.998" y="8.75" font-size="0.14">9,0 m²</text>
+    <text x="9.15" y="6.55" font-size="0.2">DEPTO X01 · 3D2B · 76,0 m² (eje a eje)</text>
+    <text x="14.679" y="12.45" font-size="0.17">Baño</text>
+    <text x="14.679" y="12.75" font-size="0.14">4,7 m²</text>
+    <text x="16.583" y="12.45" font-size="0.17">Cocina</text>
+    <text x="16.583" y="12.75" font-size="0.14">6,8 m²</text>
+    <text x="18.054" y="12.45" font-size="0.17">Acceso/Logia</text>
+    <text x="18.054" y="12.75" font-size="0.14">2,1 m²</text>
+    <text x="15.138" y="8.45" font-size="0.17">Estar-Comedor</text>
+    <text x="15.138" y="8.75" font-size="0.14">12,4 m²</text>
+    <text x="17.388" y="8.45" font-size="0.17">Dormitorio</text>
+    <text x="17.388" y="8.75" font-size="0.14">10,1 m²</text>
+    <text x="16.15" y="6.55" font-size="0.2">DEPTO X02 · 1D1B · 36,0 m² (eje a eje)</text>
+    <text x="25.179" y="12.45" font-size="0.17">Baño</text>
+    <text x="25.179" y="12.75" font-size="0.14">4,7 m²</text>
+    <text x="27.083" y="12.45" font-size="0.17">Cocina</text>
+    <text x="27.083" y="12.75" font-size="0.14">6,8 m²</text>
+    <text x="28.554" y="12.45" font-size="0.17">Acceso/Logia</text>
+    <text x="28.554" y="12.75" font-size="0.14">2,1 m²</text>
+    <text x="25.638" y="8.45" font-size="0.17">Estar-Comedor</text>
+    <text x="25.638" y="8.75" font-size="0.14">12,4 m²</text>
+    <text x="27.888" y="8.45" font-size="0.17">Dormitorio</text>
+    <text x="27.888" y="8.75" font-size="0.14">10,1 m²</text>
+    <text x="26.65" y="6.55" font-size="0.2">DEPTO X03 · 1D1B · 36,0 m² (eje a eje)</text>
+    <text x="29.8" y="12.45" font-size="0.17">Baño 1</text>
+    <text x="29.8" y="12.75" font-size="0.14">5,4 m²</text>
+    <text x="31.55" y="12.45" font-size="0.17">Baño 2</text>
+    <text x="31.55" y="12.75" font-size="0.14">5,1 m²</text>
+    <text x="33.7" y="12.45" font-size="0.17">Cocina</text>
+    <text x="33.7" y="12.75" font-size="0.14">7,8 m²</text>
+    <text x="36.7" y="12.45" font-size="0.17">Acceso/Logia</text>
+    <text x="36.7" y="12.75" font-size="0.14">10,2 m²</text>
+    <text x="30.61" y="8.45" font-size="0.17">Estar-Comedor</text>
+    <text x="30.61" y="8.75" font-size="0.14">17,1 m²</text>
+    <text x="33.508" y="8.45" font-size="0.17">Dorm. Principal</text>
+    <text x="33.508" y="8.75" font-size="0.14">11,9 m²</text>
+    <text x="35.645" y="8.45" font-size="0.17">Dormitorio 2</text>
+    <text x="35.645" y="8.75" font-size="0.14">9,5 m²</text>
+    <text x="37.497" y="8.45" font-size="0.17">Dormitorio 3</text>
+    <text x="37.497" y="8.75" font-size="0.14">9,0 m²</text>
+    <text x="33.65" y="6.55" font-size="0.2">DEPTO X04 · 3D2B · 76,0 m² (eje a eje)</text>
+    <text x="30.8" y="17.45" font-size="0.17">Baño 1</text>
+    <text x="30.8" y="17.75" font-size="0.14">5,4 m²</text>
+    <text x="32.55" y="17.45" font-size="0.17">Baño 2</text>
+    <text x="32.55" y="17.75" font-size="0.14">5,1 m²</text>
+    <text x="34.7" y="17.45" font-size="0.17">Cocina</text>
+    <text x="34.7" y="17.75" font-size="0.14">7,8 m²</text>
+    <text x="37.2" y="17.45" font-size="0.17">Acceso/Logia</text>
+    <text x="37.2" y="17.75" font-size="0.14">7,2 m²</text>
+    <text x="31.685" y="21.45" font-size="0.17">Estar-Comedor</text>
+    <text x="31.685" y="21.75" font-size="0.14">17,9 m²</text>
+    <text x="34.83" y="21.45" font-size="0.17">Dorm. Principal</text>
+    <text x="34.83" y="21.75" font-size="0.14">13,6 m²</text>
+    <text x="37.295" y="21.45" font-size="0.17">Dormitorio 2</text>
+    <text x="37.295" y="21.75" font-size="0.14">11,1 m²</text>
+    <text x="34.15" y="23.65" font-size="0.2">DEPTO X05 · 2D2B · 68,0 m² (eje a eje)</text>
+    <text x="22.3" y="17.45" font-size="0.17">Baño 1</text>
+    <text x="22.3" y="17.75" font-size="0.14">5,4 m²</text>
+    <text x="24.05" y="17.45" font-size="0.17">Baño 2</text>
+    <text x="24.05" y="17.75" font-size="0.14">5,1 m²</text>
+    <text x="26.2" y="17.45" font-size="0.17">Cocina</text>
+    <text x="26.2" y="17.75" font-size="0.14">7,8 m²</text>
+    <text x="28.7" y="17.45" font-size="0.17">Acceso/Logia</text>
+    <text x="28.7" y="17.75" font-size="0.14">7,2 m²</text>
+    <text x="23.185" y="21.45" font-size="0.17">Estar-Comedor</text>
+    <text x="23.185" y="21.75" font-size="0.14">17,9 m²</text>
+    <text x="26.33" y="21.45" font-size="0.17">Dorm. Principal</text>
+    <text x="26.33" y="21.75" font-size="0.14">13,6 m²</text>
+    <text x="28.795" y="21.45" font-size="0.17">Dormitorio 2</text>
+    <text x="28.795" y="21.75" font-size="0.14">11,1 m²</text>
+    <text x="25.65" y="23.65" font-size="0.2">DEPTO X06 · 2D2B · 68,0 m² (eje a eje)</text>
+    <text x="13.8" y="17.45" font-size="0.17">Baño 1</text>
+    <text x="13.8" y="17.75" font-size="0.14">5,4 m²</text>
+    <text x="15.55" y="17.45" font-size="0.17">Baño 2</text>
+    <text x="15.55" y="17.75" font-size="0.14">5,1 m²</text>
+    <text x="17.7" y="17.45" font-size="0.17">Cocina</text>
+    <text x="17.7" y="17.75" font-size="0.14">7,8 m²</text>
+    <text x="20.2" y="17.45" font-size="0.17">Acceso/Logia</text>
+    <text x="20.2" y="17.75" font-size="0.14">7,2 m²</text>
+    <text x="14.685" y="21.45" font-size="0.17">Estar-Comedor</text>
+    <text x="14.685" y="21.75" font-size="0.14">17,9 m²</text>
+    <text x="17.83" y="21.45" font-size="0.17">Dorm. Principal</text>
+    <text x="17.83" y="21.75" font-size="0.14">13,6 m²</text>
+    <text x="20.295" y="21.45" font-size="0.17">Dormitorio 2</text>
+    <text x="20.295" y="21.75" font-size="0.14">11,0 m²</text>
+    <text x="17.15" y="23.65" font-size="0.2">DEPTO X07 · 2D2B · 68,0 m² (eje a eje)</text>
+    <text x="5.3" y="17.45" font-size="0.17">Baño 1</text>
+    <text x="5.3" y="17.75" font-size="0.14">5,4 m²</text>
+    <text x="7.05" y="17.45" font-size="0.17">Baño 2</text>
+    <text x="7.05" y="17.75" font-size="0.14">5,1 m²</text>
+    <text x="9.2" y="17.45" font-size="0.17">Cocina</text>
+    <text x="9.2" y="17.75" font-size="0.14">7,8 m²</text>
+    <text x="11.7" y="17.45" font-size="0.17">Acceso/Logia</text>
+    <text x="11.7" y="17.75" font-size="0.14">7,2 m²</text>
+    <text x="6.185" y="21.45" font-size="0.17">Estar-Comedor</text>
+    <text x="6.185" y="21.75" font-size="0.14">17,8 m²</text>
+    <text x="9.33" y="21.45" font-size="0.17">Dorm. Principal</text>
+    <text x="9.33" y="21.75" font-size="0.14">13,6 m²</text>
+    <text x="11.795" y="21.45" font-size="0.17">Dormitorio 2</text>
+    <text x="11.795" y="21.75" font-size="0.14">11,1 m²</text>
+    <text x="8.65" y="23.65" font-size="0.2">DEPTO X08 · 2D2B · 68,0 m² (eje a eje)</text>
+    <text x="12.4" y="15.1" font-size="0.25">PASILLO COMÚN</text>
+    <text x="21.4" y="28.3" font-size="0.45">PLANTA TIPO PISOS 2 AL 14 · ESC. 1:100</text>
+    <text x="21.4" y="29" font-size="0.25">Superficie bruta planta: 612,0 m²  ·  Superficie departamentos (eje a eje): 496,0 m²</text>
+    <polyline points="48.9,3 49.3,3 48.9,1.4 48.5,3 48.9,3"/>
+    <text x="48.9" y="1" font-size="0.4">N</text>
+  </g>
+  <g class="capa-a-ventana" data-capa="A-VENTANA">
+    <line x1="5.084" y1="6.17" x2="7.136" y2="6.17"/>
+    <line x1="5.084" y1="6.1" x2="7.136" y2="6.1"/>
+    <line x1="5.084" y1="6.03" x2="7.136" y2="6.03"/>
+    <line x1="8.295" y1="6.17" x2="9.72" y2="6.17"/>
+    <line x1="8.295" y1="6.1" x2="9.72" y2="6.1"/>
+    <line x1="8.295" y1="6.03" x2="9.72" y2="6.03"/>
+    <line x1="10.575" y1="6.17" x2="11.715" y2="6.17"/>
+    <line x1="10.575" y1="6.1" x2="11.715" y2="6.1"/>
+    <line x1="10.575" y1="6.03" x2="11.715" y2="6.03"/>
+    <line x1="12.456" y1="6.17" x2="13.539" y2="6.17"/>
+    <line x1="12.456" y1="6.1" x2="13.539" y2="6.1"/>
+    <line x1="12.456" y1="6.03" x2="13.539" y2="6.03"/>
+    <line x1="14.395" y1="6.17" x2="15.88" y2="6.17"/>
+    <line x1="14.395" y1="6.1" x2="15.88" y2="6.1"/>
+    <line x1="14.395" y1="6.03" x2="15.88" y2="6.03"/>
+    <line x1="16.78" y1="6.17" x2="17.995" y2="6.17"/>
+    <line x1="16.78" y1="6.1" x2="17.995" y2="6.1"/>
+    <line x1="16.78" y1="6.03" x2="17.995" y2="6.03"/>
+    <line x1="24.895" y1="6.17" x2="26.38" y2="6.17"/>
+    <line x1="24.895" y1="6.1" x2="26.38" y2="6.1"/>
+    <line x1="24.895" y1="6.03" x2="26.38" y2="6.03"/>
+    <line x1="27.28" y1="6.17" x2="28.495" y2="6.17"/>
+    <line x1="27.28" y1="6.1" x2="28.495" y2="6.1"/>
+    <line x1="27.28" y1="6.03" x2="28.495" y2="6.03"/>
+    <line x1="29.584" y1="6.17" x2="31.636" y2="6.17"/>
+    <line x1="29.584" y1="6.1" x2="31.636" y2="6.1"/>
+    <line x1="29.584" y1="6.03" x2="31.636" y2="6.03"/>
+    <line x1="32.795" y1="6.17" x2="34.22" y2="6.17"/>
+    <line x1="32.795" y1="6.1" x2="34.22" y2="6.1"/>
+    <line x1="32.795" y1="6.03" x2="34.22" y2="6.03"/>
+    <line x1="35.075" y1="6.17" x2="36.215" y2="6.17"/>
+    <line x1="35.075" y1="6.1" x2="36.215" y2="6.1"/>
+    <line x1="35.075" y1="6.03" x2="36.215" y2="6.03"/>
+    <line x1="36.956" y1="6.17" x2="38.039" y2="6.17"/>
+    <line x1="36.956" y1="6.1" x2="38.039" y2="6.1"/>
+    <line x1="36.956" y1="6.03" x2="38.039" y2="6.03"/>
+    <line x1="30.614" y1="24.17" x2="32.756" y2="24.17"/>
+    <line x1="30.614" y1="24.1" x2="32.756" y2="24.1"/>
+    <line x1="30.614" y1="24.03" x2="32.756" y2="24.03"/>
+    <line x1="34.014" y1="24.17" x2="35.646" y2="24.17"/>
+    <line x1="34.014" y1="24.1" x2="35.646" y2="24.1"/>
+    <line x1="34.014" y1="24.03" x2="35.646" y2="24.03"/>
+    <line x1="36.632" y1="24.17" x2="37.958" y2="24.17"/>
+    <line x1="36.632" y1="24.1" x2="37.958" y2="24.1"/>
+    <line x1="36.632" y1="24.03" x2="37.958" y2="24.03"/>
+    <line x1="22.114" y1="24.17" x2="24.256" y2="24.17"/>
+    <line x1="22.114" y1="24.1" x2="24.256" y2="24.1"/>
+    <line x1="22.114" y1="24.03" x2="24.256" y2="24.03"/>
+    <line x1="25.514" y1="24.17" x2="27.146" y2="24.17"/>
+    <line x1="25.514" y1="24.1" x2="27.146" y2="24.1"/>
+    <line x1="25.514" y1="24.03" x2="27.146" y2="24.03"/>
+    <line x1="28.132" y1="24.17" x2="29.458" y2="24.17"/>
+    <line x1="28.132" y1="24.1" x2="29.458" y2="24.1"/>
+    <line x1="28.132" y1="24.03" x2="29.458" y2="24.03"/>
+    <line x1="13.614" y1="24.17" x2="15.756" y2="24.17"/>
+    <line x1="13.614" y1="24.1" x2="15.756" y2="24.1"/>
+    <line x1="13.614" y1="24.03" x2="15.756" y2="24.03"/>
+    <line x1="17.014" y1="24.17" x2="18.646" y2="24.17"/>
+    <line x1="17.014" y1="24.1" x2="18.646" y2="24.1"/>
+    <line x1="17.014" y1="24.03" x2="18.646" y2="24.03"/>
+    <line x1="19.632" y1="24.17" x2="20.958" y2="24.17"/>
+    <line x1="19.632" y1="24.1" x2="20.958" y2="24.1"/>
+    <line x1="19.632" y1="24.03" x2="20.958" y2="24.03"/>
+    <line x1="5.114" y1="24.17" x2="7.256" y2="24.17"/>
+    <line x1="5.114" y1="24.1" x2="7.256" y2="24.1"/>
+    <line x1="5.114" y1="24.03" x2="7.256" y2="24.03"/>
+    <line x1="8.514" y1="24.17" x2="10.146" y2="24.17"/>
+    <line x1="8.514" y1="24.1" x2="10.146" y2="24.1"/>
+    <line x1="8.514" y1="24.03" x2="10.146" y2="24.03"/>
+    <line x1="11.132" y1="24.17" x2="12.458" y2="24.17"/>
+    <line x1="11.132" y1="24.1" x2="12.458" y2="24.1"/>
+    <line x1="11.132" y1="24.03" x2="12.458" y2="24.03"/>
+  </g>
+  <g class="capa-a-puerta" data-capa="A-PUERTA">
+    <line x1="10.8" y1="14.1" x2="10.8" y2="13.2"/>
+    <path d="M11.7,14.1 A0.9,0.9 0 0 0 10.8,13.2"/>
+    <line x1="18.008" y1="14.1" x2="18.008" y2="13.2"/>
+    <path d="M18.908,14.1 A0.9,0.9 0 0 0 18.008,13.2"/>
+    <line x1="28.508" y1="14.1" x2="28.508" y2="13.2"/>
+    <path d="M29.408,14.1 A0.9,0.9 0 0 0 28.508,13.2"/>
+    <line x1="35.3" y1="14.1" x2="35.3" y2="13.2"/>
+    <path d="M36.2,14.1 A0.9,0.9 0 0 0 35.3,13.2"/>
+    <line x1="36.3" y1="16.1" x2="36.3" y2="17"/>
+    <path d="M36.3,17 A0.9,0.9 0 0 0 37.2,16.1"/>
+    <line x1="27.8" y1="16.1" x2="27.8" y2="17"/>
+    <path d="M27.8,17 A0.9,0.9 0 0 0 28.7,16.1"/>
+    <line x1="19.3" y1="16.1" x2="19.3" y2="17"/>
+    <path d="M19.3,17 A0.9,0.9 0 0 0 20.2,16.1"/>
+    <line x1="10.8" y1="16.1" x2="10.8" y2="17"/>
+    <path d="M10.8,17 A0.9,0.9 0 0 0 11.7,16.1"/>
+  </g>
+  <g class="capa-a-nucleo" data-capa="A-NUCLEO">
+    <line x1="18.6" y1="13.8" x2="21.4" y2="13.8"/>
+    <line x1="18.6" y1="13.52" x2="21.4" y2="13.52"/>
+    <line x1="18.6" y1="13.24" x2="21.4" y2="13.24"/>
+    <line x1="18.6" y1="12.96" x2="21.4" y2="12.96"/>
+    <line x1="18.6" y1="12.68" x2="21.4" y2="12.68"/>
+    <line x1="18.6" y1="12.4" x2="21.4" y2="12.4"/>
+    <line x1="18.6" y1="12.12" x2="21.4" y2="12.12"/>
+    <line x1="18.6" y1="11.84" x2="21.4" y2="11.84"/>
+    <line x1="18.6" y1="11.56" x2="21.4" y2="11.56"/>
+    <line x1="18.6" y1="11.28" x2="21.4" y2="11.28"/>
+    <line x1="18.6" y1="11" x2="21.4" y2="11"/>
+    <line x1="18.6" y1="10.72" x2="21.4" y2="10.72"/>
+    <line x1="20" y1="13.8" x2="20" y2="10.7"/>
+    <text x="20" y="9.9" font-size="0.17">ESCALERA PRESURIZADA</text>
+    <polygon points="21.7,13.7 24,13.7 24,11.6 21.7,11.6"/>
+    <line x1="21.7" y1="13.7" x2="24" y2="11.6"/>
+    <line x1="21.7" y1="11.6" x2="24" y2="13.7"/>
+    <text x="22.85" y="12.65" font-size="0.2">ASC-1</text>
+    <polygon points="21.7,11.3 24,11.3 24,9.2 21.7,9.2"/>
+    <line x1="21.7" y1="11.3" x2="24" y2="9.2"/>
+    <line x1="21.7" y1="9.2" x2="24" y2="11.3"/>
+    <text x="22.85" y="10.25" font-size="0.2">ASC-2</text>
+    <polygon points="18.7,8.7 21.2,8.7 21.2,6.4 18.7,6.4"/>
+    <text x="19.95" y="7.55" font-size="0.15">SHAFT / BASURA</text>
+  </g>
+  <g class="capa-a-ejes" data-capa="A-EJES">
+    <line x1="4.4" y1="26.6" x2="4.4" y2="3.6"/>
+    <circle cx="4.4" cy="3.15" r="0.45"/>
+    <text x="4.4" y="3.15" font-size="0.35">1</text>
+    <line x1="12.9" y1="26.6" x2="12.9" y2="3.6"/>
+    <circle cx="12.9" cy="3.15" r="0.45"/>
+    <text x="12.9" y="3.15" font-size="0.35">2</text>
+    <line x1="13.9" y1="26.6" x2="13.9" y2="3.6"/>
+    <circle cx="13.9" cy="3.15" r="0.45"/>
+    <text x="13.9" y="3.15" font-size="0.35">3</text>
+    <line x1="18.4" y1="26.6" x2="18.4" y2="3.6"/>
+    <circle cx="18.4" cy="3.15" r="0.45"/>
+    <text x="18.4" y="3.15" font-size="0.35">4</text>
+    <line x1="21.4" y1="26.6" x2="21.4" y2="3.6"/>
+    <circle cx="21.4" cy="3.15" r="0.45"/>
+    <text x="21.4" y="3.15" font-size="0.35">5</text>
+    <line x1="24.4" y1="26.6" x2="24.4" y2="3.6"/>
+    <circle cx="24.4" cy="3.15" r="0.45"/>
+    <text x="24.4" y="3.15" font-size="0.35">6</text>
+    <line x1="28.9" y1="26.6" x2="28.9" y2="3.6"/>
+    <circle cx="28.9" cy="3.15" r="0.45"/>
+    <text x="28.9" y="3.15" font-size="0.35">7</text>
+    <line x1="29.9" y1="26.6" x2="29.9" y2="3.6"/>
+    <circle cx="29.9" cy="3.15" r="0.45"/>
+    <text x="29.9" y="3.15" font-size="0.35">8</text>
+    <line x1="38.4" y1="26.6" x2="38.4" y2="3.6"/>
+    <circle cx="38.4" cy="3.15" r="0.45"/>
+    <text x="38.4" y="3.15" font-size="0.35">9</text>
+    <line x1="1.9" y1="24.1" x2="40.9" y2="24.1"/>
+    <circle cx="1.45" cy="24.1" r="0.45"/>
+    <text x="1.45" y="24.1" font-size="0.35">A</text>
+    <line x1="1.9" y1="16.1" x2="40.9" y2="16.1"/>
+    <circle cx="1.45" cy="16.1" r="0.45"/>
+    <text x="1.45" y="16.1" font-size="0.35">B</text>
+    <line x1="1.9" y1="14.1" x2="40.9" y2="14.1"/>
+    <circle cx="1.45" cy="14.1" r="0.45"/>
+    <text x="1.45" y="14.1" font-size="0.35">C</text>
+    <line x1="1.9" y1="6.1" x2="40.9" y2="6.1"/>
+    <circle cx="1.45" cy="6.1" r="0.45"/>
+    <text x="1.45" y="6.1" font-size="0.35">D</text>
+  </g>
+</svg>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 420" role="img" aria-labelledby="t2 d2">
+  <title id="t2">Ciclo de aviso a tiempo</title>
+  <desc id="d2">Seis pasos: ver, avisar, contener, clasificar, corregir, y cerrar y aprender.</desc>
+  <rect width="1080" height="420" fill="#F6F1E7"/>
+  <text x="540" y="42" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#1F2933">Ciclo de aviso a tiempo</text>
+  <text x="540" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#5C6770">Seis pasos, el mismo día</text>
+
+  <g font-family="Arial, sans-serif">
+    <rect x="28" y="100" width="150" height="200" rx="14" fill="#FFFFFF" stroke="#1F2933" stroke-width="2"/>
+    <circle cx="103" cy="138" r="18" fill="#2F6F9F"/>
+    <text x="103" y="144" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">1</text>
+    <text x="103" y="178" text-anchor="middle" fill="#1F2933" font-size="18" font-weight="700">Ver</text>
+    <circle cx="103" cy="214" r="12" fill="#FFF8EE" stroke="#1F2933" stroke-width="2"/>
+    <path d="M78 214 Q103 196 128 214 Q103 232 78 214" fill="none" stroke="#1F2933" stroke-width="2"/>
+    <text x="103" y="258" text-anchor="middle" fill="#5C6770" font-size="13">Error, duda</text>
+    <text x="103" y="276" text-anchor="middle" fill="#5C6770" font-size="13">o riesgo</text>
+
+    <path d="M178 200 L198 200" stroke="#1F2933" stroke-width="3"/>
+    <polygon points="196,194 208,200 196,206" fill="#1F2933"/>
+
+    <rect x="208" y="100" width="150" height="200" rx="14" fill="#FFFFFF" stroke="#1F2933" stroke-width="2"/>
+    <circle cx="283" cy="138" r="18" fill="#2F6F9F"/>
+    <text x="283" y="144" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">2</text>
+    <text x="283" y="178" text-anchor="middle" fill="#1F2933" font-size="18" font-weight="700">Avisar</text>
+    <rect x="258" y="198" width="50" height="34" rx="8" fill="#E8F6EE" stroke="#1F2933" stroke-width="2"/>
+    <polygon points="270,232 282,232 272,244" fill="#E8F6EE" stroke="#1F2933" stroke-width="2"/>
+    <text x="283" y="258" text-anchor="middle" fill="#5C6770" font-size="13">Foto o voz</text>
+    <text x="283" y="276" text-anchor="middle" fill="#5C6770" font-size="13">en 30 segundos</text>
+
+    <path d="M358 200 L378 200" stroke="#1F2933" stroke-width="3"/>
+    <polygon points="376,194 388,200 376,206" fill="#1F2933"/>
+
+    <rect x="388" y="100" width="150" height="200" rx="14" fill="#FFFFFF" stroke="#1F2933" stroke-width="2"/>
+    <circle cx="463" cy="138" r="18" fill="#2F6F9F"/>
+    <text x="463" y="144" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">3</text>
+    <text x="463" y="178" text-anchor="middle" fill="#1F2933" font-size="18" font-weight="700">Contener</text>
+    <rect x="448" y="196" width="30" height="42" rx="4" fill="#E6B325" stroke="#1F2933" stroke-width="2"/>
+    <rect x="454" y="214" width="18" height="8" fill="#1F2933"/>
+    <text x="463" y="258" text-anchor="middle" fill="#5C6770" font-size="13">Si hay peligro,</text>
+    <text x="463" y="276" text-anchor="middle" fill="#5C6770" font-size="13">se detiene</text>
+
+    <path d="M538 200 L558 200" stroke="#1F2933" stroke-width="3"/>
+    <polygon points="556,194 568,200 556,206" fill="#1F2933"/>
+
+    <rect x="568" y="100" width="150" height="200" rx="14" fill="#FFFFFF" stroke="#1F2933" stroke-width="2"/>
+    <circle cx="643" cy="138" r="18" fill="#2F6F9F"/>
+    <text x="643" y="144" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">4</text>
+    <text x="643" y="178" text-anchor="middle" fill="#1F2933" font-size="18" font-weight="700">Clasificar</text>
+    <rect x="612" y="198" width="62" height="42" rx="4" fill="#FFFFFF" stroke="#1F2933" stroke-width="2"/>
+    <line x1="622" y1="210" x2="664" y2="210" stroke="#1F2933" stroke-width="2"/>
+    <line x1="622" y1="222" x2="654" y2="222" stroke="#1F2933" stroke-width="2"/>
+    <line x1="622" y1="234" x2="648" y2="234" stroke="#1F2933" stroke-width="2"/>
+    <text x="643" y="258" text-anchor="middle" fill="#5C6770" font-size="13">Hechos, no</text>
+    <text x="643" y="276" text-anchor="middle" fill="#5C6770" font-size="13">culpas</text>
+
+    <path d="M718 200 L738 200" stroke="#1F2933" stroke-width="3"/>
+    <polygon points="736,194 748,200 736,206" fill="#1F2933"/>
+
+    <rect x="748" y="100" width="150" height="200" rx="14" fill="#FFFFFF" stroke="#1F2933" stroke-width="2"/>
+    <circle cx="823" cy="138" r="18" fill="#2F6F9F"/>
+    <text x="823" y="144" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">5</text>
+    <text x="823" y="178" text-anchor="middle" fill="#1F2933" font-size="18" font-weight="700">Corregir</text>
+    <path d="M800 230 l16 -28 l8 8 l-16 28 z" fill="#E07A2F" stroke="#1F2933" stroke-width="2"/>
+    <rect x="828" y="214" width="28" height="10" rx="3" fill="#2F7D6D" stroke="#1F2933" stroke-width="2"/>
+    <text x="823" y="258" text-anchor="middle" fill="#5C6770" font-size="13">Antes de que</text>
+    <text x="823" y="276" text-anchor="middle" fill="#5C6770" font-size="13">avance el oficio</text>
+
+    <path d="M898 200 L918 200" stroke="#1F2933" stroke-width="3"/>
+    <polygon points="916,194 928,200 916,206" fill="#1F2933"/>
+
+    <rect x="928" y="100" width="124" height="200" rx="14" fill="#FFFFFF" stroke="#1F2933" stroke-width="2"/>
+    <circle cx="990" cy="138" r="18" fill="#1F7A4D"/>
+    <text x="990" y="144" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="700">6</text>
+    <text x="990" y="178" text-anchor="middle" fill="#1F2933" font-size="16" font-weight="700">Cerrar</text>
+    <circle cx="990" cy="214" r="16" fill="#1F7A4D"/>
+    <path d="M982 214 l6 6 l12 -14" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    <text x="990" y="258" text-anchor="middle" fill="#5C6770" font-size="13">Aprender</text>
+    <text x="990" y="276" text-anchor="middle" fill="#5C6770" font-size="13">sin ranking</text>
+  </g>
+
+  <rect x="180" y="328" width="720" height="64" rx="12" fill="#FFFFFF" stroke="#1F2933" stroke-width="2"/>
+  <text x="540" y="356" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#1F2933">El agente baja la fricción del aviso.</text>
+  <text x="540" y="378" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#1F2933">Detener, sancionar y corregir quedan en manos humanas.</text>
+</svg>

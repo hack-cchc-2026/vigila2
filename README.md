@@ -27,6 +27,18 @@ Según las bases, toda solución debe decir:
 4. Cómo se corrige.
 5. Qué necesita para funcionar en una empresa real.
 
+## Para empezar
+
+| Qué | Dónde |
+|---|---|
+| Presentación para los mentores (→ avanza paso a paso) | [`ideas/presentacion-mentores.html`](ideas/presentacion-mentores.html) |
+| Presentación para el equipo | [`ideas/presentacion-equipo.html`](ideas/presentacion-equipo.html) (abrir en el navegador, ← → para avanzar) |
+| Plan maestro | [`ideas/plan-maestro.md`](ideas/plan-maestro.md) · [diagrama](ideas/graficos/plan-maestro.svg) |
+| Hora 0 y primera tarea de cada uno | [`EMPEZAR.md`](EMPEZAR.md) |
+
 ## Estructura del repo
 
 - `ideas/`: propuestas del equipo y material de referencia.
+- `apps/web/`: mapa 2D del Vigía (React), desde el DXF de la Obra A.
+- `supabase/`: contrato (tablas), datos de la Obra A y una Edge Function por agente.
+- `.env.example`: variables que hay que llenar en un `.env` local (nunca se sube).

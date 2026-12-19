@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigila2 · Plan para el equipo</title>
+<style>
+  :root {
+    --bg: #F6F5F1; --ink: #1C1917; --muted: #57534E; --line: #D6D3CB; --card: #FFFFFF;
+    --dark: #1F2937; --gold: #FCD34D;
+    --vigia: #0F766E; --bodega: #B45309; --restr: #4338CA; --aviso: #B91C1C; --canal: #15803D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #111; overflow: hidden; }
+  body { font-family: "Segoe UI", Inter, Helvetica, Arial, sans-serif; color: var(--ink); }
+  .mono { font-family: Consolas, "JetBrains Mono", Menlo, monospace; }
+
+  #stage { position: absolute; top: 50%; left: 50%; width: 1280px; height: 720px; transform-origin: center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); padding: 56px 72px; display: none; flex-direction: column; }
+  .slide.on { display: flex; }
+  .slide.dark { background: var(--dark); color: #fff; }
+
+  .kicker { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .dark .kicker { color: var(--gold); }
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; }
+  h2 { font-size: 40px; font-weight: 800; line-height: 1.1; margin: 10px 0 28px; letter-spacing: -0.5px; }
+  .lead { font-size: 24px; color: var(--muted); line-height: 1.4; }
+  .dark .lead { color: #D6D3D1; }
+
+  .row { display: flex; gap: 20px; }
+  .grow { flex: 1; }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 22px; }
+  .chip { display: inline-block; padding: 8px 18px; border-radius: 999px; font-weight: 700; color: #fff; font-size: 18px; }
+
+  /* agentes */
+  .agents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .ag { border-radius: 16px; background: #fff; border: 2.5px solid; overflow: hidden; display: flex; flex-direction: column; }
+  .ag .hd { color: #fff; padding: 12px 18px; }
+  .ag .hd small { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; opacity: .85; }
+  .ag .hd b { display: block; font-size: 22px; }
+  .ag .bd { padding: 14px 18px; font-size: 16px; line-height: 1.4; }
+  .ag .who { font-size: 20px; font-weight: 800; }
+  .ag .fn { font-size: 13px; color: var(--muted); margin: 2px 0 8px; }
+
+  /* flujo */
+  .flow { display: flex; align-items: stretch; gap: 14px; }
+  .step { flex: 1; border-radius: 18px; padding: 26px 22px; font-size: 20px; line-height: 1.35; }
+  .arrow { align-self: center; font-size: 40px; color: var(--muted); }
+
+  /* timeline */
+  .tl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .tl .t { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; border-top: 6px solid; font-size: 15px; line-height: 1.35; }
+  .tl .t b { display: block; font-size: 15px; margin-bottom: 4px; }
+
+  .stat { background: #fff; border: 1.5px solid var(--line); border-radius: 16px; padding: 20px; }
+  .stat .n { font-size: 44px; font-weight: 800; letter-spacing: -1px; }
+  .stat .l { font-size: 16px; color: var(--muted); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 18px; }
+  td, th { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+
+  .check li { list-style: none; font-size: 20px; padding: 9px 0 9px 40px; position: relative; border-bottom: 1px solid var(--line); }
+  .check li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 20px; height: 20px; border: 2.5px solid var(--ink); border-radius: 5px; }
+
+  code, .code { font-family: Consolas, Menlo, monospace; font-size: 15px; }
+  .code { background: #1C1917; color: #E7E5E4; border-radius: 12px; padding: 16px 18px; line-height: 1.6; white-space: pre; }
+
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between; font-size: 13px; color: #A8A29E; }
+  .nav { position: fixed; bottom: 14px; right: 18px; color: #888; font: 13px "Segoe UI", sans-serif; }
+  .nav button { background: #222; color: #ddd; border: 1px solid #444; border-radius: 6px; padding: 6px 12px; margin-left: 6px; cursor: pointer; font-size: 14px; }
+  @media print {
+    html, body { overflow: visible; background: #fff; }
+    #stage { position: static; transform: none !important; }
+    .slide { display: flex !important; position: relative; page-break-after: always; width: 1280px; height: 720px; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 Portada -->
+  <section class="slide dark">
+    <div class="kicker">Hack CChC 2026 · Track 02 · Agentes para la obra</div>
+    <div style="margin-top:auto">
+      <h1 style="font-size:96px">Vigila2</h1>
+      <p class="lead" style="font-size:32px;margin-top:18px;max-width:900px">Para la persona, <b style="color:#fff">un botón</b>.<br>Los agentes hacen el resto y piden la firma.</p>
+    </div>
+    <div class="row" style="margin-top:auto;gap:10px">
+      <span class="chip" style="background:var(--vigia)">Exequiel</span>
+      <span class="chip" style="background:var(--bodega)">Cristofer</span>
+      <span class="chip" style="background:var(--restr)">Mauricio</span>
+      <span class="chip" style="background:var(--aviso)">Matías</span>
+      <span class="chip" style="background:var(--canal)">Diego</span>
+    </div>
+  </section>
+
+  <!-- 2 Problema -->
+  <section class="slide">
+    <div class="kicker">El problema · pizarra 2</div>
+    <h2 style="font-size:52px">Mala gestión de los recursos<br>dentro de la obra</h2>
+    <div class="row" style="margin-top:10px">
+      <div class="card grow" style="border-top:8px solid var(--bodega)"><div style="font-size:26px;font-weight:800;color:var(--bodega)">Materiales</div><p class="lead" style="font-size:19px;margin-top:8px">Llegan incompletos, salen sin registro, el faltante se descubre el día que se necesita.</p></div>
+      <div class="card grow" style="border-top:8px solid var(--canal)"><div style="font-size:26px;font-weight:800;color:var(--canal)">Tiempo</div><p class="lead" style="font-size:19px;margin-top:8px">La cuadrilla espera. Entre reunión y reunión nadie sigue las restricciones.</p></div>
+      <div class="card grow" style="border-top:8px solid var(--restr)"><div style="font-size:26px;font-weight:800;color:var(--restr)">Actores</div><p class="lead" style="font-size:19px;margin-top:8px">El terreno sabe primero; la oficina se entera tarde, por papel o WhatsApp.</p></div>
+    </div>
+    <p class="lead" style="margin-top:auto;font-size:26px"><b style="color:var(--ink)">El dolor:</b> la información no llega a tiempo a quien tiene que actuar.</p>
+  </section>
+
+  <!-- 3 Regla de oro -->
+  <section class="slide">
+    <div class="kicker">Regla de oro</div>
+    <h2>Un botón mágico</h2>
+    <div class="flow" style="margin-top:20px">
+      <div class="step" style="background:#fff;border:2px solid var(--line)"><div style="font-size:48px">🎙️📷</div><b style="font-size:24px">La persona</b><br>mantiene el botón y habla, saca una foto o manda un WhatsApp</div>
+      <div class="arrow">➜</div>
+      <div class="step" style="background:var(--dark);color:#fff"><div style="font-size:48px">⚙️</div><b style="font-size:24px">Los agentes</b><br>entienden, cruzan stock, Gantt y cámara, avisan a quien corresponde</div>
+      <div class="arrow">➜</div>
+      <div class="step" style="background:#fff;border:2px solid var(--line)"><div style="font-size:48px">✔️</div><b style="font-size:24px">La persona</b><br>un toque:<br>firmar · corregir · rechazar</div>
+    </div>
+    <p class="lead" style="margin-top:auto">Como Wispr Flow: mantener, hablar, soltar. <b style="color:var(--ink)">Si dudamos, gana el diseño que deja menos trabajo a la persona.</b></p>
+  </section>
+
+  <!-- 4 Caso -->
+  <section class="slide">
+    <div class="kicker">El caso · recursos de la organización (ficticio)</div>
+    <h2>Obra A · Edificio Mirador Los Aromos</h2>
+    <div class="row">
+      <div class="stat grow"><div class="n">14 + 2</div><div class="l">pisos + subterráneos</div></div>
+      <div class="stat grow"><div class="n">108</div><div class="l">deptos · 8 por piso</div></div>
+      <div class="stat grow"><div class="n">15‑dic‑27</div><div class="l">corte del Gantt = "hoy" de la demo</div></div>
+    </div>
+    <div class="row" style="margin-top:20px">
+      <div class="stat grow" style="border-left:8px solid var(--aviso)"><div class="n" style="color:var(--aviso)">0 días</div><div class="l">holgura de la obra gruesa piso 7 (ruta crítica)</div></div>
+      <div class="stat grow" style="border-left:8px solid var(--bodega)"><div class="n" style="color:var(--bodega)">~80 %</div><div class="l">tabiquería pisos 1–2 vs. lo planificado</div></div>
+      <div class="stat grow" style="border-left:8px solid var(--vigia)"><div class="n" style="color:var(--vigia)">DXF</div><div class="l">planta 34 × 18 m en metros → base del mapa 2D</div></div>
+    </div>
+    <p class="lead" style="margin-top:auto;font-size:18px">Presupuesto, cubicaciones, APU, Gantt y planos en <span class="mono">ideas/recursos/</span>. La Obra B (3 pisos) prueba que no estamos amarrados a un proyecto.</p>
+  </section>
+
+  <!-- 5 Sistema -->
+  <section class="slide">
+    <div class="kicker">El sistema</div>
+    <h2>Un orquestador, cinco agentes, un estado compartido</h2>
+    <div style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:18px;align-items:start">
+      <div class="card" style="font-size:18px;line-height:1.7"><div class="kicker" style="margin-bottom:8px">Entra</div>📷 Cámara del acopio<br>🗺️ Plano DXF<br>📅 Reunión semanal / Gantt<br>🧾 Escaneo: guía, vale, QR<br>💬 WhatsApp del capataz</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="background:#1C1917;color:#fff;border-radius:16px;padding:18px;text-align:center"><b style="font-size:24px">ORQUESTADOR</b><div class="mono" style="color:var(--gold);font-size:14px">LangGraph · una sola voz · pide la firma</div></div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
+          <div style="background:var(--vigia);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px">Vigía</div>
+          <div style="background:var(--bodega);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px">Bodega</div>
+          <div style="background:var(--restr);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:13px">Restric.</div>
+          <div style="background:var(--aviso);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px">Aviso</div>
+          <div style="background:var(--canal);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px">Canal</div>
+        </div>
+        <div style="background:#E9E5DA;border:1.5px solid #C9C4B8;border-radius:16px;padding:16px;font-size:16px;line-height:1.5"><b>Supabase</b> · Postgres + checkpointer LangGraph<br><span style="color:var(--muted)">la continuidad vive aquí: si algo se cae, el caso sigue donde quedó</span></div>
+      </div>
+      <div class="card" style="font-size:18px;line-height:1.7"><div class="kicker" style="margin-bottom:8px">Sale</div>🗺️ Mapa 2D vivo<br>✔️ Bandeja de firma<br>💬 WhatsApp: reporte del día<br>📋 Planilla de la reunión<br>🔎 Auditoría</div>
+    </div>
+    <div class="foot"><span>Detalle completo: ideas/graficos/plan-maestro.svg</span><span></span></div>
+  </section>
+
+  <!-- 6 Quién hace qué -->
+  <section class="slide">
+    <div class="kicker">Quién hace qué</div>
+    <h2 style="margin-bottom:20px">Cada uno, un agente · el orquestador, de todos</h2>
+    <div class="agents">
+      <div class="ag" style="border-color:var(--vigia)"><div class="hd" style="background:var(--vigia)"><small>AGENTE 1</small><b>Vigía</b></div><div class="bd"><div class="who" style="color:var(--vigia)">Exequiel</div><div class="fn mono">functions/vigia + apps/web</div>Mapa 2D desde el DXF + cámara del acopio. Ve salir material y pregunta.</div></div>
+      <div class="ag" style="border-color:var(--bodega)"><div class="hd" style="background:var(--bodega)"><small>AGENTE 2</small><b>Bodega</b></div><div class="bd"><div class="who" style="color:var(--bodega)">Cristofer</div><div class="fn mono">functions/bodega</div>Disponible neto = stock − reservas + recepciones. Anticipa faltantes.</div></div>
+      <div class="ag" style="border-color:var(--restr)"><div class="hd" style="background:var(--restr)"><small>AGENTE 3</small><b>Restricciones</b></div><div class="bd"><div class="who" style="color:var(--restr)">Mauricio</div><div class="fn mono">functions/restricciones</div>Reunión semanal + Gantt. Dueño y fecha a cada restricción; la sigue hasta liberarla.</div></div>
+      <div class="ag" style="border-color:var(--aviso)"><div class="hd" style="background:var(--aviso)"><small>AGENTE 4</small><b>Aviso a tiempo</b></div><div class="bd"><div class="who" style="color:var(--aviso)">Matías</div><div class="fn mono">functions/aviso</div>Error, duda o riesgo por voz o foto. Cultura justa: se miran avisos, no personas.</div></div>
+      <div class="ag" style="border-color:var(--canal)"><div class="hd" style="background:var(--canal)"><small>AGENTE 5</small><b>Canal de terreno</b></div><div class="bd"><div class="who" style="color:var(--canal)">Diego</div><div class="fn mono">functions/canal</div>Escaneo (guías, vales, QR, planos, avance) + WhatsApp con Kapso.</div></div>
+      <div class="ag" style="border-color:#1C1917"><div class="hd" style="background:#1C1917"><small>AGENTE 0</small><b>Orquestador</b></div><div class="bd"><div class="who">Todos</div><div class="fn mono">functions/orquestador</div>Reparte, junta en una voz, frentes y holgura del Gantt, pide la firma.</div></div>
+    </div>
+  </section>
+
+  <!-- 7 Demo -->
+  <section class="slide">
+    <div class="kicker">La demo · Obra A · 15‑dic‑2027</div>
+    <h2 style="margin-bottom:22px">Un faltante resuelto antes de parar la cuadrilla</h2>
+    <div class="tl">
+      <div class="t" style="border-top-color:var(--restr)"><b style="color:var(--restr)">8:00 · Restricciones</b>Tabiquería piso 3 parte hoy: necesita 120 planchas.</div>
+      <div class="t" style="border-top-color:var(--bodega)"><b style="color:var(--bodega)">8:05 · Bodega</b>130 en stock, 30 reservadas → <b style="display:inline">faltan 20</b>. Piso 3 🟡</div>
+      <div class="t" style="border-top-color:var(--vigia)"><b style="color:var(--vigia)">11:00 · Vigía</b>La cámara ve salir 1 pallet no programado. Pregunta.</div>
+      <div class="t" style="border-top-color:var(--canal)"><b style="color:var(--canal)">11:02 · Capataz</b>Responde por WhatsApp con un botón: fue al piso 2. Piso 3 🔴</div>
+      <div class="t" style="border-top-color:#1C1917"><b>11:05 · Orquestador</b>Piso 3 tiene holgura; piso 7 no. Propone cerrar piso 2 primero + pedido en borrador.</div>
+      <div class="t" style="border-top-color:#1C1917"><b>11:10 · Jefe de obra</b>✔️ Firma con un toque. El mapa se actualiza.</div>
+      <div class="t" style="border-top-color:var(--canal)"><b style="color:var(--canal)">Día siguiente · Canal</b>Escanea la guía del camión. Bodega cierra la brecha con evidencia.</div>
+      <div class="t" style="border-top-color:var(--canal)"><b style="color:var(--canal)">18:00 · Canal</b>Reporte del día por WhatsApp al jefe de obra.</div>
+    </div>
+    <p class="lead" style="margin-top:auto;font-size:19px">En paralelo: <b style="color:var(--aviso)">Aviso</b> enruta "me entregaron fierro de otro diámetro" a bodega y al capataz del piso 7.</p>
+  </section>
+
+  <!-- 8 Stack -->
+  <section class="slide">
+    <div class="kicker">Stack</div>
+    <h2>Todo en TypeScript, un solo repo</h2>
+    <table>
+      <tr><th>Pieza</th><th>Tecnología</th><th>Por qué</th></tr>
+      <tr><td><b>Front</b></td><td>React + Vite</td><td>Mapa 2D, bandeja de firma, cámara</td></tr>
+      <tr><td><b>Agentes</b></td><td>Supabase Edge Functions (Deno)</td><td>Una función por agente: cada uno despliega solo</td></tr>
+      <tr><td><b>IA</b></td><td>LangChain.js + LangGraph.js</td><td>Grafo, tools, <span class="mono">interrupt()</span> para la firma</td></tr>
+      <tr><td><b>Contrato</b></td><td>Zod</td><td>Mismos tipos en front y agentes</td></tr>
+      <tr><td><b>Datos</b></td><td>Supabase Postgres · Storage · Realtime · pg_cron</td><td>Continuidad, fotos, mapa en vivo, seguimiento</td></tr>
+      <tr><td><b>WhatsApp</b></td><td>Kapso</td><td>SDK TypeScript + webhooks firmados</td></tr>
+    </table>
+    <p class="lead" style="margin-top:auto;font-size:19px">⚠️ Riesgo a probar en la hora 0: LangGraph dentro de Edge Functions. Plan B: orquestador en Node, mismo código.</p>
+  </section>
+
+  <!-- 9 Hora 0 -->
+  <section class="slide">
+    <div class="kicker">Cómo empezamos</div>
+    <h2>Hora 0 · todos juntos</h2>
+    <div class="row" style="gap:28px">
+      <ul class="check grow">
+        <li>Leer el contrato (tablas + tipos). Cambios → PR propio</li>
+        <li>Un proyecto Supabase del equipo · claves por canal privado</li>
+        <li><code>npx supabase init</code> · <code>link</code> · <code>db push</code> · seed Obra A</li>
+        <li>Elegir el LLM (visión + tools) · <code>supabase secrets set</code></li>
+        <li>Probar LangGraph en Edge Functions</li>
+        <li>Cada uno crea su rama <code>agente/&lt;nombre&gt;</code></li>
+      </ul>
+      <div style="width:470px">
+        <div class="kicker" style="margin-bottom:8px">Ya está en el repo</div>
+        <div class="code">supabase/
+  migrations/…_contrato.sql   10 tablas
+  seed.sql                    Obra A
+  functions/
+    _shared/contrato.ts       Zod
+    _shared/agente.ts         helper
+    orquestador/  vigia/  bodega/
+    restricciones/  aviso/  canal/
+.env.example · EMPEZAR.md</div>
+        <p style="margin-top:10px;font-size:15px;color:var(--muted)">Cada función ya responde con un stub de la demo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 Primera tarea -->
+  <section class="slide">
+    <div class="kicker">Primera tarea de cada uno</div>
+    <h2>Sábado en la mañana</h2>
+    <table>
+      <tr><td style="width:180px"><b style="color:var(--vigia)">Exequiel</b></td><td>DXF de la planta → SVG; mapa que lee <span class="mono">zonas</span> y pinta el semáforo</td></tr>
+      <tr><td><b style="color:var(--bodega)">Cristofer</b></td><td><span class="mono">disponible_neto</span> real desde <span class="mono">inventario</span> + <span class="mono">necesidades</span> → faltan 20</td></tr>
+      <tr><td><b style="color:var(--restr)">Mauricio</b></td><td>Leer el Gantt de la Obra A y crear las restricciones de la semana</td></tr>
+      <tr><td><b style="color:var(--aviso)">Matías</b></td><td>Aviso por texto → <span class="mono">avisos</span> con qué, dónde, peligro y rol</td></tr>
+      <tr><td><b style="color:var(--canal)">Diego</b></td><td>Webhook de Kapso → <span class="mono">whatsapp_recibido</span>; escanear una guía con LLM</td></tr>
+      <tr><td><b>Todos</b></td><td>Orquestador v0 llamando a 2 agentes (el esqueleto ya existe)</td></tr>
+    </table>
+  </section>
+
+  <!-- 11 Plan -->
+  <section class="slide">
+    <div class="kicker">Hasta la entrega</div>
+    <h2>Sábado → domingo</h2>
+    <div class="tl" style="grid-template-columns:repeat(5,1fr)">
+      <div class="t" style="border-top-color:#1C1917"><b>Sáb · hora 0</b>Contrato, Supabase, ramas, prueba de LangGraph</div>
+      <div class="t" style="border-top-color:var(--vigia)"><b>Sáb · día</b>Cada agente con sus tools y datos de la Obra A</div>
+      <div class="t" style="border-top-color:var(--aviso)"><b>Sáb · cierre</b><b style="display:inline">Control de avance:</b> foto → Vigía → pregunta → Bodega → firma</div>
+      <div class="t" style="border-top-color:var(--restr)"><b>Sáb · noche</b>Restricciones, Aviso, WhatsApp; <span class="mono">interrupt()</span></div>
+      <div class="t" style="border-top-color:var(--canal)"><b>Dom · mañana</b>Demo completa, ensayo del pitch, entrega</div>
+    </div>
+    <div class="card" style="margin-top:auto;display:flex;gap:40px;font-size:18px">
+      <div><b>Reglas</b></div>
+      <div>Rama + PR · nunca <code>push --force</code></div>
+      <div><code>git pull</code> antes de subir</div>
+      <div>Sin claves ni datos personales: repo <b>público</b></div>
+    </div>
+  </section>
+
+  <!-- 12 Cierre -->
+  <section class="slide dark">
+    <div class="kicker">Para recordar</div>
+    <div style="margin-top:auto;margin-bottom:auto">
+      <h1 style="font-size:72px">Para la persona, un botón.</h1>
+      <p class="lead" style="font-size:30px;margin-top:20px">Los agentes miran, cuentan, calculan, preguntan y avisan.<br><b style="color:#fff">La obra solo firma.</b></p>
+    </div>
+    <p class="lead" style="font-size:17px">Plan: ideas/plan-maestro.md · Empezar: EMPEZAR.md · Diagrama: ideas/graficos/plan-maestro.svg</p>
+  </section>
+
+</div>
+<div class="nav"><span id="pg"></span><button onclick="go(-1)" aria-label="Anterior">←</button><button onclick="go(1)" aria-label="Siguiente">→</button></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  function show() {
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    document.getElementById('pg').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function go(d) { i = Math.max(0, Math.min(slides.length - 1, i + d)); show(); }
+  function fit() {
+    const s = Math.min(innerWidth / 1280, innerHeight / 720);
+    document.getElementById('stage').style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) go(1);
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) go(-1);
+    if (e.key === 'f') document.documentElement.requestFullscreen?.();
+  });
+  addEventListener('resize', fit);
+  fit(); show();
+</script>
+</body>
+</html>
