@@ -42,11 +42,24 @@ Definición única: `supabase/functions/_shared/contracts/mission.ts`.
 
 Tablas: `zones`, `inventory`, `requirements`, `stock_movements`, `constraints`, `field_reports`, `questions`, `approvals`, `events`, `audit_log`.
 
+`stock_movements.confirmed_at` registra el instante en que un movimiento pasa a
+confirmado. Filas históricas sin ese dato quedan pendientes de conciliación: la
+migración no inventa la fecha. Inventory compara ese corte con
+`inventory.updated_at`; no usa `created_at` para decidir si el saldo oficial ya
+incorporó el movimiento. Un trigger actualiza `updated_at` cuando cambia `stock`
+o `reserved`.
+
+`read_inventory_snapshot()` devuelve `inventory`, `requirements` y los movimientos
+confirmados dentro de una sola instantánea de PostgreSQL. Solo `service_role` puede
+ejecutarla.
+
 Valores: `open`/`at_risk`/`released`, `approved`/`corrected`/`rejected`, `green`/`yellow`/`red`, `stockpile`/`warehouse`/`front`/`floor`/`work`.
 
 IDs históricos de zona (`bodega`, `acopio-a`) se conservan.
 
-Migración histórica: `20261219000000_contrato.sql`. Traducción: `20261219180000_translate_contract.sql`.
+Migración histórica: `20261219000000_contrato.sql`. Traducción:
+`20261219180000_translate_contract.sql`. Consistencia de inventory:
+`20261219221500_inventory_consistency.sql`.
 
 ## Web
 
