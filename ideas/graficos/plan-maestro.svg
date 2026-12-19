@@ -135,7 +135,7 @@
     <path d="M712,414 a14,14 0 0 1 14,-14 h148 a14,14 0 0 1 14,14 v38 h-176 z" fill="#4338CA"/>
     <text x="726" y="421" font-size="11" font-weight="700" letter-spacing="1.2" style="fill:#E0E7FF">AGENTE 3</text>
     <text x="726" y="442" font-size="17" font-weight="800" style="fill:#FFFFFF">Restricciones</text>
-    <text x="726" y="474" font-size="15" font-weight="800" style="fill:#4338CA">MauriiWhite</text>
+    <text x="726" y="474" font-size="15" font-weight="800" style="fill:#4338CA">Mauricio</text>
     <text x="726" y="492" font-size="12.5" fill="#44403C">Plazo y compromisos</text>
     <text x="726" y="512" font-size="11.5" class="mono" fill="#78716C">functions/restricciones</text>
     <path d="M726,522 H874" stroke="#E7E5E4"/>
@@ -173,7 +173,7 @@
     <path d="M1084,414 a14,14 0 0 1 14,-14 h148 a14,14 0 0 1 14,14 v38 h-176 z" fill="#15803D"/>
     <text x="1098" y="421" font-size="11" font-weight="700" letter-spacing="1.2" style="fill:#DCFCE7">AGENTE 5</text>
     <text x="1098" y="442" font-size="17" font-weight="800" style="fill:#FFFFFF">Cuadrillas</text>
-    <text x="1098" y="474" font-size="15" font-weight="800" style="fill:#15803D">Integrante 5</text>
+    <text x="1098" y="474" font-size="15" font-weight="800" style="fill:#15803D">Cristofer</text>
     <text x="1098" y="492" font-size="12.5" fill="#44403C">Tiempo y costo</text>
     <text x="1098" y="512" font-size="11.5" class="mono" fill="#78716C">functions/cuadrillas</text>
     <path d="M1098,522 H1246" stroke="#E7E5E4"/>
