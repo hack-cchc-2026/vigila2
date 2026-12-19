@@ -14,7 +14,8 @@
 // Sin ANTHROPIC_API_KEY (`npx supabase secrets set ANTHROPIC_API_KEY=…`) hayLLM() es false:
 // el agente devuelve su respuesta de demo y la demo sigue andando sin red.
 // Los esquemas para el modelo usan el `z` que exporta este archivo (Zod 4).
-// Modelo: MODELO_AGENTES en secrets; por defecto claude-opus-5-5. El esfuerzo se ajusta por agente.
+// Modelo: MODELO_AGENTES en secrets; por defecto claude-opus-5-5. Cada llamada puede pedir otro
+// (`modelo: "claude-haiku-5-5"` para clasificar barato) y ajustar el esfuerzo.
 import Anthropic from "npm:@anthropic-ai/sdk@^0";
 import { betaZodTool } from "npm:@anthropic-ai/sdk@^0/helpers/beta/zod";
 import { zodOutputFormat } from "npm:@anthropic-ai/sdk@^0/helpers/zod";
@@ -38,10 +39,12 @@ const REGLAS = [
 ].join("\n");
 
 /** Si el modelo rechaza un pedido por seguridad, la API lo reintenta sola con otro modelo. */
-const respaldo = () => ({
-  betas: ["server-side-fallback-2026-07-01"] as Anthropic.Beta.AnthropicBeta[],
-  fallbacks: "default" as const,
-});
+// Haiku no admite este parámetro: la API rechazaría el pedido.
+const respaldo = (modelo: string) =>
+  modelo.includes("haiku") ? {} : {
+    betas: ["server-side-fallback-2026-07-01"] as Anthropic.Beta.AnthropicBeta[],
+    fallbacks: "default" as const,
+  };
 
 let cliente: Anthropic | null = null;
 const claude = () => (cliente ??= new Anthropic());
@@ -70,15 +73,15 @@ function sistemaDe(sistema: string) {
 /** Lee texto y/o una foto y devuelve un objeto validado con el esquema Zod. */
 export async function extraer<T extends z.ZodTypeAny>(
   esquema: T,
-  o: { sistema: string; texto: string; imagen?: string; esfuerzo?: Esfuerzo },
+  o: { sistema: string; texto: string; imagen?: string; esfuerzo?: Esfuerzo; modelo?: string },
 ): Promise<z.infer<T>> {
   const contenido: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (o.imagen) contenido.push({ type: "image", source: { type: "base64", ...imagenDe(o.imagen) } });
   contenido.push({ type: "text", text: o.texto });
 
   const r = await claude().beta.messages.parse({
-    model: MODELO,
-    ...respaldo(),
+    model: o.modelo ?? MODELO,
+    ...respaldo(o.modelo ?? MODELO),
     max_tokens: 16000,
     system: sistemaDe(o.sistema),
     output_config: { effort: o.esfuerzo ?? "low", format: zodOutputFormat(esquema) },
@@ -90,10 +93,10 @@ export async function extraer<T extends z.ZodTypeAny>(
 }
 
 /** Texto libre (una sola voz, mensajes de WhatsApp, resúmenes). */
-export async function redactar(o: { sistema: string; pedido: string; esfuerzo?: Esfuerzo }): Promise<string> {
+export async function redactar(o: { sistema: string; pedido: string; esfuerzo?: Esfuerzo; modelo?: string }): Promise<string> {
   const r = await claude().beta.messages.create({
-    model: MODELO,
-    ...respaldo(),
+    model: o.modelo ?? MODELO,
+    ...respaldo(o.modelo ?? MODELO),
     max_tokens: 16000,
     system: sistemaDe(o.sistema),
     output_config: { effort: o.esfuerzo ?? "low" },
@@ -103,16 +106,19 @@ export async function redactar(o: { sistema: string; pedido: string; esfuerzo?: 
   return r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
 }
 
+type Herramientas = Parameters<Anthropic["beta"]["messages"]["toolRunner"]>[0]["tools"];
+
 /** El modelo llama a las herramientas que necesite y termina con un texto. */
 export async function conHerramientas(o: {
   sistema: string;
   pedido: string;
-  herramientas: ReturnType<typeof betaZodTool>[];
+  herramientas: Herramientas;
   esfuerzo?: Esfuerzo;
+  modelo?: string;
 }): Promise<string> {
   const final = await claude().beta.messages.toolRunner({
-    model: MODELO,
-    ...respaldo(),
+    model: o.modelo ?? MODELO,
+    ...respaldo(o.modelo ?? MODELO),
     max_tokens: 16000,
     system: sistemaDe(o.sistema),
     output_config: { effort: o.esfuerzo ?? "medium" },
