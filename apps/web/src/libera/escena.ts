@@ -22,11 +22,13 @@ interface ZonaViva {
 }
 
 export interface Escena {
-  mostrar: (paso: Paso) => void;
+  mostrar: (paso: Paso, agentes?: string[]) => void;
+  /** Marca una zona como elegida (o ninguna) y la enfoca. */
+  elegir: (id: ZonaId | null) => void;
   destruir: () => void;
 }
 
-export function crearEscena(contenedor: HTMLElement): Escena {
+export function crearEscena(contenedor: HTMLElement, alElegirZona: (id: ZonaId) => void = () => {}): Escena {
   // --- render: WebGL transparente (se ve el fondo PredictiveArc) + capa de etiquetas HTML ---
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -172,6 +174,8 @@ export function crearEscena(contenedor: HTMLElement): Escena {
     else et.position.set(0, z.h + 0.8, 0);
     g.add(et);
 
+    g.userData.zona = z.id;
+    et.element.addEventListener("click", () => alElegirZona(z.id));
     escena.add(g);
     vivas.set(z.id, { zona: z, grupo: g, materiales, etiqueta: et });
   }
@@ -182,6 +186,25 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   let activas = new Set<ZonaId>();
   let viajeros: { curva: THREE.QuadraticBezierCurve3; punto: THREE.Mesh; fase: number }[] = [];
   const objetivo = new THREE.Vector3().copy(controles.target);
+
+  // --- el agente: una esfera que vuela a la zona donde actúa, con líneas a las zonas activas ---
+  const agente = new THREE.Group();
+  const nucleo = new THREE.Mesh(new THREE.SphereGeometry(0.9, 32, 20), new THREE.MeshBasicMaterial({ color: "#FFE7B3" }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(1.8, 32, 20), new THREE.MeshBasicMaterial({ color: "#F2A623", transparent: true, opacity: 0.22, depthWrite: false }));
+  const anillo = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.06, 8, 64), new THREE.MeshBasicMaterial({ color: "#F2A623" }));
+  anillo.rotation.x = Math.PI / 2.3;
+  const haz = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.05, 0.6, 1, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color: "#F2A623", transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  const etAgente = etiqueta("", "etq-agente");
+  etAgente.position.set(0, 2.9, 0);
+  agente.add(nucleo, halo, anillo, etAgente);
+  escena.add(agente, haz);
+  const destinoAgente = new THREE.Vector3(0, 12, 0);
+  agente.position.copy(destinoAgente);
+  let enlaces: { linea: THREE.Line; hasta: THREE.Vector3 }[] = [];
+  let elegida: ZonaId | null = null;
 
   const limpiar = (g: THREE.Object3D) => {
     g.traverse((o) => {
@@ -212,7 +235,7 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   };
   sacos(24, ZONAS.find((z) => z.id === "acB")!, "#7C8A99", true);
 
-  function mostrar(paso: Paso) {
+  function mostrar(paso: Paso, agentesActivos: string[] = []) {
     limpiar(dinamica);
     escena.remove(dinamica);
     dinamica = new THREE.Group();
@@ -294,6 +317,19 @@ export function crearEscena(contenedor: HTMLElement): Escena {
     burbuja.position.set(bx, by + 7, bz);
     dinamica.add(burbuja);
     objetivo.set(bx * 0.6, Math.min(by, 6), bz * 0.6);
+
+    // el agente vuela sobre la zona de la burbuja y tiende líneas a las zonas activas
+    destinoAgente.set(bx + 9, by + 13, bz - 4);
+    etAgente.element.innerHTML = `<b>Agente</b>${agentesActivos.map((a) => `<span>${a}</span>`).join("")}`;
+    enlaces = paso.zonas.map((id) => {
+      const hasta = new THREE.Vector3(...centro(vivas.get(id)!.zona));
+      const linea = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([destinoAgente.clone(), hasta]),
+        new THREE.LineDashedMaterial({ color: "#F2A623", dashSize: 0.8, gapSize: 0.5, transparent: true, opacity: 0.75 }),
+      );
+      dinamica.add(linea);
+      return { linea, hasta };
+    });
   }
 
   // --- tamaño y animación ---
@@ -311,6 +347,32 @@ export function crearEscena(contenedor: HTMLElement): Escena {
   ro.observe(contenedor);
   ajustar();
 
+  const rayo = new THREE.Raycaster();
+  let abajo: { x: number; y: number } | null = null;
+  const alBajar = (e: PointerEvent) => (abajo = { x: e.clientX, y: e.clientY });
+  const alSoltar = (e: PointerEvent) => {
+    if (!abajo || Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y) > 5) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    rayo.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camara);
+    for (const hit of rayo.intersectObjects([...vivas.values()].map((v) => v.grupo), true)) {
+      let o: THREE.Object3D | null = hit.object;
+      while (o && !o.userData.zona) o = o.parent;
+      if (o) return alElegirZona(o.userData.zona as ZonaId);
+    }
+  };
+  renderer.domElement.addEventListener("pointerdown", alBajar);
+  renderer.domElement.addEventListener("pointerup", alSoltar);
+
+  function elegir(id: ZonaId | null) {
+    elegida = id;
+    for (const [zid, v] of vivas) v.etiqueta.element.classList.toggle("elegida", zid === id);
+    if (id) {
+      const [x, y, z] = centro(vivas.get(id)!.zona);
+      objetivo.set(x * 0.8, Math.min(y, 6), z * 0.8);
+      controles.autoRotate = false;
+    }
+  }
+
   const reloj = new THREE.Clock();
   let raf = 0;
   const animar = () => {
@@ -318,11 +380,21 @@ export function crearEscena(contenedor: HTMLElement): Escena {
     controles.target.lerp(objetivo, 0.03);
     controles.update();
     const pulso = (Math.sin(t * 3) + 1) / 2;
-    for (const [id, v] of vivas) for (const m of v.materiales) m.emissiveIntensity = activas.has(id) ? 0.15 + pulso * 0.35 : 0;
+    for (const [id, v] of vivas) for (const m of v.materiales) m.emissiveIntensity = id === elegida ? 0.55 : activas.has(id) ? 0.15 + pulso * 0.35 : 0;
     for (const v of viajeros) v.punto.position.copy(v.curva.getPoint((t * 0.35 + v.fase) % 1));
     dinamica.children.forEach((o) => {
       if (o.userData.late) o.scale.setScalar(1 + pulso * 0.35);
     });
+    agente.position.lerp(destinoAgente, 0.04);
+    agente.position.y += Math.sin(t * 2) * 0.01;
+    anillo.rotation.z = t * 1.2;
+    halo.scale.setScalar(1 + pulso * 0.25);
+    haz.position.set(agente.position.x, agente.position.y / 2, agente.position.z);
+    haz.scale.set(1, agente.position.y, 1);
+    for (const e of enlaces) {
+      e.linea.geometry.setFromPoints([agente.position.clone(), e.hasta]);
+      e.linea.computeLineDistances();
+    }
     renderer.render(escena, camara);
     etiquetas.render(escena, camara);
     raf = requestAnimationFrame(animar);
@@ -332,7 +404,10 @@ export function crearEscena(contenedor: HTMLElement): Escena {
 
   return {
     mostrar,
+    elegir,
     destruir: () => {
+      renderer.domElement.removeEventListener("pointerdown", alBajar);
+      renderer.domElement.removeEventListener("pointerup", alSoltar);
       cancelAnimationFrame(raf);
       ro.disconnect();
       controles.dispose();

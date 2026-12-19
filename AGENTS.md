@@ -20,6 +20,7 @@ Un orquestador + 5 agentes, cada uno una Supabase Edge Function (Deno + TypeScri
 | `supabase/functions/restricciones` | Reunión semanal + Gantt, sigue cada restricción | Mauricio |
 | `supabase/functions/aviso` | Error, duda o riesgo por voz o foto, cultura justa | Matías |
 | `supabase/functions/canal` | Escaneo (guías, vales, QR) + WhatsApp con Kapso | Diego |
+| `supabase/functions/informe` | Responde "¿cómo vamos?" con datos de la base (web, voz y WhatsApp) | Exequiel |
 
 Trabaja solo en la carpeta del agente que te pidieron. No toques la de otro dueño sin que lo pidan.
 
@@ -30,6 +31,11 @@ Trabaja solo en la carpeta del agente que te pidieron. No toques la de otro due�
 - Cada agente se sirve con `servirAgente(nombre, resolver)` de `_shared/agente.ts`. Solo implementas `resolver(mision)`.
 - Cliente de base de datos: `db()` de `_shared/supabase.ts` (service role, solo en el servidor).
 - `zonas.poligono`: metros, origen en el cruce eje 1 / eje A de la Obra A; x hacia el eje 9, y hacia el eje D.
+
+### Contratos de `canal` que ya usa la web
+
+- `pedido: "escanear_documento"`, `contexto.imagen` (dataURL JPEG) → `Resultado.datos` = `{tipo, numero, proveedor, fecha, items:[{material,cantidad,unidad}], confianza}`.
+- Mensaje de WhatsApp con una pregunta → POST a `functions/v1/informe` con `{pregunta}` → `{texto}`; `canal` reenvía `texto` por Kapso.
 
 ## Límites de los agentes (no negociables)
 

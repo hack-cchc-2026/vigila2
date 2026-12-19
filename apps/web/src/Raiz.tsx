@@ -1,17 +1,25 @@
 import { lazy, Suspense, useState } from "react";
 import App from "./App";
 
-// El 3D (three + ThreeUI) se carga solo cuando se abre esa pestaña.
+// El 3D (three + ThreeUI) y el dashboard se cargan solo cuando se abre su pestaña.
 const Mapa3D = lazy(() => import("./libera/Mapa3D").then((m) => ({ default: m.Mapa3D })));
+const Dashboard = lazy(() => import("./dashboard/Dashboard").then((m) => ({ default: m.Dashboard })));
 
-type Vista = "2d" | "3d";
+type Vista = "2d" | "3d" | "dash";
+const VISTAS: Vista[] = ["2d", "3d", "dash"];
 
 export default function Raiz() {
-  const [vista, setVista] = useState<Vista>(() => (new URLSearchParams(location.search).get("vista") === "3d" ? "3d" : "2d"));
+  const q = new URLSearchParams(location.search);
+  const [vista, setVista] = useState<Vista>(() => (VISTAS.includes(q.get("vista") as Vista) ? (q.get("vista") as Vista) : "2d"));
+  // la historia de Libera se comparte entre el mapa 3D y el dashboard
+  const [paso, setPaso] = useState(() => Math.max(0, Math.min(8, Number(q.get("paso3d") ?? 1) - 1)));
+  const [firmados, setFirmados] = useState<Record<number, boolean>>({});
+  const historia = { paso, setPaso, firmados, setFirmados };
+
   const cambiar = (v: Vista) => {
-    const q = new URLSearchParams(location.search);
-    q.set("vista", v);
-    history.replaceState(null, "", `?${q}`);
+    const u = new URLSearchParams(location.search);
+    u.set("vista", v);
+    history.replaceState(null, "", `?${u}`);
     setVista(v);
   };
   return (
@@ -19,14 +27,13 @@ export default function Raiz() {
       <nav className="vistas">
         <button className={vista === "2d" ? "on" : ""} onClick={() => cambiar("2d")}>🗺️ Mapa 2D · Vigía</button>
         <button className={vista === "3d" ? "on" : ""} onClick={() => cambiar("3d")}>🧊 Mapa 3D · Libera</button>
+        <button className={vista === "dash" ? "on" : ""} onClick={() => cambiar("dash")}>📊 Dashboard + WhatsApp</button>
       </nav>
-      {vista === "2d" ? (
-        <App />
-      ) : (
-        <Suspense fallback={<div className="cargando">Cargando el mapa 3D…</div>}>
-          <Mapa3D />
-        </Suspense>
-      )}
+      {vista === "2d" && <App />}
+      <Suspense fallback={<div className="cargando">Cargando…</div>}>
+        {vista === "3d" && <Mapa3D {...historia} />}
+        {vista === "dash" && <Dashboard {...historia} />}
+      </Suspense>
     </>
   );
 }

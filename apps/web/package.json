@@ -5,13 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit -p . && vite build",
     "preview": "vite preview",
-    "planos": "node scripts/dxf-a-svg.mjs ../../ideas/recursos/A_Edificio_Mirador_Los_Aromos_14p/planos/ARQ-01_Planta_Tipo.dxf public/planos/obra-a-planta-tipo.svg && node scripts/dxf-a-svg.mjs ../../ideas/recursos/A_Edificio_Mirador_Los_Aromos_14p/planos/ARQ-03_Corte.dxf public/planos/obra-a-corte.svg"
+    "planos": "node scripts/dxf-a-svg.mjs ../../ideas/recursos/A_Edificio_Mirador_Los_Aromos_14p/planos/ARQ-01_Planta_Tipo.dxf public/planos/obra-a-planta-tipo.svg && node scripts/dxf-a-svg.mjs ../../ideas/recursos/A_Edificio_Mirador_Los_Aromos_14p/planos/ARQ-03_Corte.dxf public/planos/obra-a-corte.svg",
+    "predev": "node scripts/copiar-ort.mjs",
+    "prebuild": "node scripts/copiar-ort.mjs"
   },
   "dependencies": {
     "@designcodeio/threeui": "^1.2.0",
     "@supabase/supabase-js": "^2.120.1",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"
