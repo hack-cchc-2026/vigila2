@@ -48,11 +48,16 @@
 
 ## 10. Vacíos y advertencias de esta investigación
 
-- Los PDF de la **CNEP** (hallazgos y resumen ejecutivo) devolvieron **error del servidor (500)** al consultarlos. Sus cifras (brecha de 49 pp, benchmark de Matrix) provienen de fuentes secundarias que las citan.
+Revisamos cada cifra contra su fuente el 19 de diciembre de 2026. Esto quedó sin confirmar o se descartó:
+
+- **Tiempo no productivo**: la única cifra chilena confirmada es la de Santana (≈ 25 %, PUC, 1989). Un resumen de búsqueda atribuye a Serpell (1990) cerca de 30 %, pero el PDF de la revista devolvió error 403 y no la usamos.
+- Los PDF de la **CNEP** devolvieron error del servidor. La brecha con la OCDE (de 43 a 52 pp entre 2009 y 2018), el benchmark de Matrix (0,24 contra 0,37) y los 135 hallazgos vienen de una nota del DF de noviembre de 2020 (contenido patrocinado) que cita el estudio.
+- La tesis de **pérdidas de materiales** (2008) y la de **bodegas** (2015) se leyeron por su ficha y su resumen: el texto completo no se pudo descargar.
+- **No se pudo abrir**: la nota de la Cámara sobre la deuda del SERVIU (403), la presentación del ITD 2021 (404), la tesis UNAB (403), el manual de logística interna de la CDT (404), la Ley 20.703 en la BCN (la página necesita JavaScript), el estándar del Libro de Obras Digital del MOP, la nota de Mediabanco, la presentación de empleo del INE, la ficha de Control ObraX (403), los números de 1990 de la *Revista Ingeniería de Construcción* (403) y el texto completo de Lagos & Alarcón (2021), que es de pago.
 - **No se encontró** una cifra oficial del porcentaje de trabajadores extranjeros en la construcción, ni una encuesta que cuantifique el uso de mensajería instantánea en obra.
-- Las cifras de PPC de Lagos & Alarcón (68,5 % y 83 %) vienen de una presentación, no del paper (**verificar**).
-- Las cifras de quiebras difieren según la fuente y la categoría.
-- La tesis de bodegas de la U. de Chile no se pudo descargar (bloqueo antibots). Se usaron sus resúmenes.
+- **Descartado porque ninguna fuente lo dice**: «98 obras de 25 empresas» (Matrix), «49 pp entre 2000 y 2018», «15 % a 35 %, promedio 24 %» (PUC), «20 % (CDT)», «137 constructoras en liquidación en 2023», «804.000 ocupados en 2019», que los haitianos tengan la mayor proporción de contratos por obra o faena, y que construcción y minería sean los sectores más afectados por caídas.
+- **Descartado porque la fuente decía otra cosa**: la «señalética en creole de la ACHS» (la nota de 2018 trata de una feria con CorreosChile) y la frase de la CChC sobre turnos, que hablaba de turnos extra en obras públicas y no de la Ley 40 horas. Además, la Ley 21.719 no rige desde diciembre de 2026: la Ley 21.855 la postergó al 15 de octubre de 2027.
+- **Modelo propio, no observación**: los 22 flujos de información (§4), el día de obra (§5) y los 15 procesos manuales (§6) se armaron con fuentes publicadas. El cálculo de la lámina 7 (≈ 23 años para llegar a 0,37) supone que el ritmo de 2020-2025 no cambia. Todo esto se valida en terreno con las preguntas de §9.
 
 ---
 

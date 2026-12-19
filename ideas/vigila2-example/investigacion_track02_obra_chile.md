@@ -1,21 +1,21 @@
 # Track 02 · Agentes para la obra — Investigación de contexto (Chile)
 
 > Fecha: 18-12-2026 · Alcance: ejecución en terreno (planificación, control de avance, coordinación de cuadrillas, seguridad, calidad y bodega).
-> Las cifras llevan su fuente. Donde la fuente es secundaria o no se pudo verificar, se indica con **(verificar)**.
+> Las cifras llevan su fuente. Las revisamos una por una contra su fuente el 19 de diciembre de 2026: lo que no se pudo confirmar va marcado **(sin verificar)** y queda listado en §10.
 
 ---
 
 ## 0. Resumen ejecutivo
 
-1. **La obra chilena pierde entre un 20 % y un 25 % del tiempo** en actividades que no agregan valor (esperas de material, instrucciones, traslados, retrabajos), según los promedios de tres estudios chilenos (CDT, PUC 1989 y Santana). El problema está documentado desde 1989.
-2. **La productividad está estancada y lejos de la OCDE**: la brecha promedio fue de 49 pp entre 2000 y 2018 (CNP). En edificación en altura, las obras chilenas promediaban 0,24 m² por persona-día frente a 0,37 en la muestra internacional del mismo estudio (Matrix, 2019-2020). En 2025, el promedio chileno llegó a 0,26 (IPLC).
-3. **La planificación de corto plazo (Last Planner) es la herramienta lean más usada en Chile, pero cuesta sostenerla.** Un estudio con 69 obras de Chile y Colombia encontró una **correlación significativa entre liberar restricciones a tiempo y cumplir el plazo** (Lagos & Alarcón, 2021). Esto respalda el Ejemplo 01 del Track.
-4. **Materiales y bodega**: las pérdidas medidas en obra van de 12 % a 24 % según el material. Entre las causas está la **falta de control entre bodega y terreno**. Que los faltantes se descubran el mismo día en que se necesitan es una hipótesis que hay que validar en obra; si se confirma, respalda el Ejemplo 02.
-5. **Seguridad**: la construcción tuvo una tasa de 2,8 accidentes por cada 100 trabajadores en 2024 y acumuló **188 fallecidos entre 2021 y 2025**. Desde febrero de 2025 rige el **DS 44**, que aumenta la carga documental de prevención.
-6. **Contexto de presión**: la jornada bajó a 42 h en abril de 2026 y bajará a 40 h en 2028. Además hay escasez y envejecimiento de la mano de obra, trabajadores migrantes con barreras de idioma y márgenes estrechos tras la ola de quiebras de 2023-2024.
-7. **Digitalización baja y brecha de IA**: en 2021, solo 1 de cada 4 constructoras usaba software para controlar obras. 9 de cada 10 profesionales ya usan IA en su trabajo, pero 8 de cada 10 empresas no la tienen en su estrategia. El terreno sigue funcionando con **papel, Excel, llamadas y mensajería**.
+1. **Cerca del 25 % del tiempo de trabajo en obra no es productivo** (esperas, traslados innecesarios, trabajo rehecho), según el estudio de Santana que publicó la PUC en 1989. No encontramos una medición pública más reciente.
+2. **La productividad está estancada y lejos de la OCDE**: la brecha con los referentes OCDE subió de 43 pp en 2009 a 52 pp en 2018 (CNP). En edificación en altura, las obras chilenas promediaban 0,24 m² por persona-día frente a 0,37 en la muestra internacional del mismo estudio (benchmark de Matrix para la CNP, 2020). En 2025, el promedio chileno llegó a 0,26 (IPLC, que usa como base la metodología de Matrix).
+3. **La planificación de corto plazo (Last Planner) es una herramienta lean común en Chile, pero cuesta sostenerla.** Un estudio con 69 obras de Chile y Colombia encontró una **correlación significativa entre liberar restricciones a tiempo y cumplir el plazo** (Lagos & Alarcón, 2021). Esto respalda el Ejemplo 01 del Track.
+4. **Materiales y bodega**: las pérdidas medidas en obra van de 12 % a 24 % según el material (tesis de la U. de Chile, 2008). Entre las causas está la **falta de control entre bodega y terreno**. Que los faltantes se descubran el mismo día en que se necesitan es una hipótesis que hay que validar en obra; si se confirma, respalda el Ejemplo 02.
+5. **Seguridad**: la construcción tuvo una tasa de 2,8 accidentes por cada 100 trabajadores en 2024 y acumuló **188 fallecidos entre 2021 y 2025**. Desde febrero de 2025 rige el **DS 44**, que exige matriz de riesgos, programa preventivo, información de riesgos y capacitación.
+6. **Contexto de presión**: la jornada bajó a 42 h en abril de 2026 y bajará a 40 h en 2028. Además hay escasez y envejecimiento de la mano de obra, trabajadores migrantes con barreras de idioma y márgenes estrechos: en 2024 quebraron 101 constructoras.
+7. **Digitalización baja y brecha de IA**: en 2021, solo 1 de cada 4 organizaciones del sector tenía una herramienta digital para controlar el avance de sus obras (CChC). En 2026, 9 de cada 10 profesionales ya usan IA en su trabajo, pero 8 de cada 10 organizaciones no la han incorporado a su plan estratégico (DIGC UC y CChC). El terreno sigue funcionando con **papel, Excel, llamadas y mensajería**; lo de la mensajería es hipótesis, porque no hay una encuesta que lo mida.
 
-**Conclusión para el pitch (hipótesis por validar en obra):** el mayor dolor no es la falta de datos, sino que **la información no llega a tiempo a quien debe actuar**. La reunión semanal genera compromisos y restricciones que nadie sigue entre una reunión y otra. Los faltantes de material se detectan tarde. La oficina técnica pasa horas transcribiendo lo que los capataces reportan en papel o por mensaje.
+**Conclusión para el pitch (hipótesis por validar en obra):** el mayor dolor no es la falta de datos, sino que **la información no llega a tiempo a quien debe actuar**. La reunión semanal genera compromisos y restricciones que a menudo nadie sigue de forma sistemática entre una reunión y otra. Los faltantes de material se detectan tarde. La oficina técnica pasa horas transcribiendo lo que los capataces reportan en papel o por mensaje.
 
 ---
 
@@ -68,7 +68,7 @@
 | **Subcontratistas de especialidad** (moldaje, enfierradura, hormigón, eléctrico, sanitario, clima, yeso-cartón, terminaciones…) | Ejecutan partidas con su propio administrador, capataces y prevencionista | Su dotación y secuencia | Avance, dotación, documentos laborales, compromisos semanales | Frentes liberados, materiales de la constructora, planos | Interferencias con otros subcontratos y frentes no liberados |
 | **Otros en obra** | Topógrafo, laboratorio (probetas), operador de grúa o rigger, control de acceso o guardia | — | Replanteos, ensayos, registros de acceso | — | — |
 
-> Según la CChC, el porcentaje promedio de subcontratación en edificación es de **36 %**, frente a **69 %** en los países referentes (**verificar**). La tendencia apunta a más coordinación entre empresas dentro de la misma obra.
+> Según Portal Innova (2023, contenido patrocinado), el porcentaje promedio de subcontratación en edificación es de **36 %**, frente a **69 %** en los países referentes. La tendencia apunta a más coordinación entre empresas dentro de la misma obra.
 
 ### 2.2 Alrededor de la obra: interacción frecuente
 
@@ -84,7 +84,7 @@
 
 | Entidad | Qué le importa de la obra |
 |---|---|
-| **Dirección del Trabajo (DT)** | Jornada (Ley 40 horas), subcontratación (Ley 20.123: certificados **F30 y F30-1**), cumplimiento del DS 44 (Formulario Único de Fiscalización). Desde 2025 intensificó las inspecciones |
+| **Dirección del Trabajo (DT)** | Jornada (Ley 40 horas), subcontratación (Ley 20.123: certificados **F30 y F30-1**), cumplimiento del DS 44 (Formulario Único de Fiscalización). Hizo 344 fiscalizaciones del DS 44 entre agosto de 2025 y enero de 2026 |
 | **SEREMI de Salud** | Condiciones sanitarias y ambientales (DS 594). Puede paralizar faenas |
 | **SUSESO** | Supervisa a las mutualidades. Mantiene el Observatorio SST y el sistema de registro de la gestión preventiva (Circular 3.855) |
 | **Mutualidades**: **Mutual de Seguridad CChC**, ACHS, IST, ISL | Asesoría, capacitación, DIAT, investigación de accidentes |
@@ -106,12 +106,12 @@
 
 | Solución | Foco | Nota |
 |---|---|---|
-| **Foco en Obra** | Suite de planificación, avance, calidad, productividad, prevención y costos, con app de terreno | Plataforma integral |
+| **Foco en Obra** | Control de avance según el programa y control de calidad, con app de terreno | Proyecta la fecha de término |
 | **LeanconApp** | Transformar la reportabilidad diaria en gestión (avance, productividad y evidencias) | Muy cercana al "parte diario" |
-| **Control ObraX** | Software para pymes constructoras: horas, inventario y programación | Precio fijo por empresa |
-| **Eskuad** | Plataforma no-code para procesos de terreno (Mapa Contech 2025) | Formularios de terreno |
-| **iConstruye** | Red de abastecimiento para la construcción | Más cercana al Track 03 |
-| **Delpro (ADVANCE PM)** | Capex industrial: avance, curvas, riesgos y observaciones con IA | Minería e industria |
+| **Control ObraX** | Software para pymes constructoras (**sin verificar**: su ficha no abrió) | — |
+| **Eskuad** | Plataforma no-code para procesos de terreno (Mapa Contech 2025) | Funciona sin internet |
+| **iConstruye** | Abastecimiento y logística: marketplace, control de stock de bodega y módulos de productividad en obra | Su control de stock es lo más cercano al Agente B; el resto es Track 03 |
+| **Delpro (ADVANCE PM)** | Capex minero: avance, curvas, riesgos y observaciones; consultas en lenguaje natural con IA | Minería |
 | Globales: Procore, Autodesk Construction Cloud, Aconex | Gestión documental y de obra | Referencia internacional; no las evaluamos |
 
 **Espacio diferenciador:** casi todas estas herramientas son **plataformas de registro** (formularios y dashboards). Casi ninguna **actúa** por sí sola: no persigue al responsable de una restricción, no cruza el programa con el stock para alertar un faltante y no acepta un audio en creole para convertirlo en reporte. Ese es el espacio para un **agente**.
@@ -122,17 +122,17 @@
 
 ### 3.1 Productividad baja y estancada
 
-- La **brecha promedio** de productividad entre Chile y los referentes OCDE fue de **49 pp** entre 2000 y 2018 (CNP, Hallazgos, noviembre de 2020). El informe reúne **135 hallazgos y 73 recomendaciones**.
-- **Benchmark de Matrix** (98 obras de 25 empresas, 2019-2020): las obras chilenas promedian **0,24 m²/persona-día**, frente a **0,37** de la muestra internacional, es decir, un 35 % menos.
+- La **brecha** de productividad de la construcción entre Chile y el promedio de los referentes OCDE **subió de 43 pp a 52 pp entre 2009 y 2018** (CNP, noviembre de 2020, citada por el DF). El informe reúne **135 hallazgos y 73 recomendaciones**.
+- **Benchmark de Matrix** para la CNP (2020): las obras chilenas promedian **0,24 m²/persona-día**, frente a **0,37** de la muestra internacional, que rinde un 53 % más. Una nota de La Tercera (2021) dice que el benchmark reunió 100 obras en Chile y 40 en el extranjero.
 - **IPLC 2025** (CChC, CDT y Construye2025): 74 proyectos de 25 empresas terminados en 2023-2024.
   - Productividad: **0,26 m²/persona-día** (+8 % en 5 años).
   - Con métodos modernos de construcción: 0,27; sin ellos: 0,22.
   - Con BIM: 0,29; sin BIM: 0,24.
-  - Residuos: 0,25 m³/m², cerca del 9 % del volumen construido.
+  - Residuos: 0,25 m³ por m² construido, cerca del 9 % del volumen construido (la nota escribe «0,25 m² construido»; entendemos m³ por m²).
 - **Tiempo no productivo en obra**:
-  - Alrededor del **25 %** del tiempo total, equivalente a perder 25 % de las horas-hombre presupuestadas (Santana, *Revista Ingeniería de Construcción*, PUC).
-  - Entre 15 % y 35 %, con un promedio de 24 % (estudio PUC de 1989).
-  - **20 %** del tiempo en actividades que no agregan valor (CDT, citado por una tesis de la USM).
+  - Alrededor del **25 %** del tiempo total, equivalente a perder 25 % de las horas-hombre presupuestadas (Santana, *Revista Ingeniería de Construcción* N°7, PUC, 1989; midió tres obras).
+  - Las otras dos cifras que usábamos no se sostienen. El «15 % a 35 %, con promedio de 24 %» atribuido a la PUC no aparece en ninguna fuente. El «20 % (CDT)» no está en la tesis de la USM que lo citaba: su tabla de 23,4 % de trabajo no contributorio es de un colegio en Finlandia.
+  - Un resumen de búsqueda atribuye a Serpell (*Revista Ingeniería de Construcción*, 1990) cerca de 30 % de trabajo improductivo (**sin verificar**: el PDF no abrió).
 - **Causas documentadas**:
   - Esperas de materiales internos o externos.
   - Recepción de instrucciones y revisión de planos.
@@ -141,13 +141,13 @@
   - Restricciones tecnológicas.
   - Falta de capacitación.
 
-  En 1990, Martínez (RIC N°8) ya proponía **radios entre capataces, bodegueros y profesionales** para evitar viajes y seguir los recursos. Es el mismo problema de coordinación que hoy podría resolver un agente.
+  En 1990, Martínez (RIC N°8) ya proponía **radios entre capataces, bodegueros y profesionales** para evitar viajes y seguir los recursos (**sin verificar**: el PDF de la revista no abrió). Es el mismo problema de coordinación que hoy podría resolver un agente.
 
 ### 3.2 Planificación de corto plazo y restricciones (núcleo del Ejemplo 01)
 
-- **Last Planner** es la herramienta lean **más común** en las constructoras chilenas. El 90 % de los gerentes considera que lean es central, pero hay **barreras para sostener las prácticas** (diagnóstico lean de la UC).
+- **Last Planner** es una herramienta lean **común** en las constructoras chilenas. El 90 % de los gerentes considera que lean es central, pero hay **barreras para sostener las prácticas** (diagnóstico lean de la UC).
 - **Lagos & Alarcón (IGLC 2020)**, 25 proyectos chilenos: los proyectos exitosos tienen **PPC más alto, menos variabilidad y menos causas de no cumplimiento por semana desde el inicio**.
-  - Una presentación del mismo trabajo reporta un PPC de cerca de **68,5 %** en los proyectos atrasados y **83 %** en los exitosos (**verificar** en el paper).
+  - En la tabla 4 del paper, el PPC promedio de toda la obra es **83 %** en los 13 proyectos exitosos y **68 %** en los 12 menos exitosos. Exitoso quiere decir desviación de plazo menor a 8 % y SPI de 94 % o más.
 - **Lagos & Alarcón (*Journal of Management in Engineering*, 2021)**, 69 proyectos de Chile y Colombia: hay **correlación significativa entre el porcentaje de restricciones liberadas (PCR), el PPC y el cumplimiento del plazo**.
 - **Implicancia:** un agente que aumente el PCR (que libere más restricciones a tiempo) ataca un indicador que **se asocia con el plazo final**.
 - **Tipos clásicos de restricción**: diseño o información (RDI, planos), materiales, mano de obra, equipos, espacio o frente de trabajo, actividades previas, permisos y condiciones externas (clima, ITO, liberaciones).
@@ -159,49 +159,49 @@
   - Trabajo mal hecho.
   - **Falta de control entre bodega y terreno**.
   - Mal acopio.
-- La CDT (manual de logística interna) indica que **planificar bien las cubicaciones** reduce las pérdidas por mal uso o robo.
-- **Delincuencia**: los proyectos se encarecen por robos. Las obras refuerzan bodegas, cercos y cámaras, y suman personal de control de materiales (Portal Innova, Mediabanco). No hay una estadística oficial consolidada.
-- **Volatilidad del abastecimiento**: después de la pandemia hubo escasez de materiales (DF, "tormenta perfecta"). Los plazos de entrega varían y eso exige anticipar.
-- **Bodega típica**: registra entradas y salidas, en algunos casos con stock mínimo, y entrega con **vales en papel**. El consumo no siempre queda ligado a la partida.
+- Un manual de logística interna de la CDT indicaría que **planificar bien las cubicaciones** reduce las pérdidas por mal uso o robo (**sin verificar**: el documento ya no se puede descargar).
+- **Delincuencia**: un estudio de la U. de Talca estima que puede encarecer los proyectos inmobiliarios hasta en 14 %. Las obras refuerzan bodegas, cercos y cámaras, y suman personal de control de materiales (Portal Innova, 2024). No hay una estadística oficial consolidada.
+- **Volatilidad del abastecimiento**: durante la pandemia hubo escasez de materiales (DF, 2021: "tormenta perfecta"). Los plazos de entrega varían y eso exige anticipar.
+- **Bodega típica**: registra entradas y salidas, y solo en algunos casos define stock mínimo (tesis de bodegas de la U. de Chile, 2015). Que entregue con **vales en papel** y que el consumo no quede ligado a la partida es nuestra hipótesis: esa tesis no lo dice.
 
 ### 3.4 Seguridad laboral
 
-- **Tasa de accidentabilidad en construcción**: **2,8 por cada 100** trabajadores en 2024 (−0,3 respecto de 2023, cuando fue 3,1). Está entre los sectores con tasas más altas (Observatorio SST de SUSESO; BioBio).
+- **Tasa de accidentabilidad en construcción**: **2,8 por cada 100** trabajadores protegidos en 2024 (−0,3 respecto de 2023, cuando fue 3,1; el promedio de todos los sectores fue 2,5 en 2024). Está entre los sectores con tasas más altas (Observatorio SST de SUSESO; BioBio).
 - **188 fallecidos en construcción entre 2021 y 2025**: es el segundo sector, después de transporte con 272 (ISP con datos de SUSESO).
 - En 2025 hubo **225 trabajadores fallecidos** por accidentes laborales en todos los sectores, un **aumento** respecto de 2024 (SUSESO).
-- **Las caídas desde altura fueron la principal causa de muerte laboral en 2024** (SUSESO, citado por Reporte Minero). Construcción y minería son los sectores más afectados.
-- **Las olas de calor pueden aumentar hasta 87 % la tasa de accidentes** en trabajo al aire libre (Mutual de Seguridad, 2025).
+- **Las caídas desde altura fueron la principal causa de muerte laboral en 2024**: 30 de 76 casos, cerca del 40 % (SUSESO y mutualidades, citado por Reporte Minero).
+- **Las olas de calor pueden aumentar hasta 87 % la tasa de accidentes** en construcción y en el sector agrícola, ganadero, silvícola y pesquero (estudio patrocinado por la Mutual de Seguridad, 2025).
 - **Marco normativo que pesa sobre prevención**:
-  - **DS 44** (vigente desde el 1-2-2025, reemplaza los DS 40 y 54): gestión preventiva con matriz de riesgos, programa de trabajo, **información de riesgos antes de iniciar labores y cada vez que haya cambios relevantes (art. 15)**, capacitación (art. 16) y registro en el sistema de SUSESO. La DT intensificó las inspecciones.
+  - **DS 44** (vigente desde el 1-2-2025, reemplaza los DS 40 y 54): gestión preventiva con matriz de riesgos (art. 7), programa de trabajo preventivo (art. 8), **información de riesgos antes de iniciar labores y cada vez que haya cambios relevantes (art. 15)**, capacitación (art. 16). La DT hizo **344 fiscalizaciones del DS 44** entre agosto de 2025 y enero de 2026 (segundo informe del DS 44, marzo de 2026).
   - **DS 76** (subcontratación, art. 66 bis de la Ley 16.744): la empresa principal debe llevar registro de faena, sistema de gestión de SST y reglamento especial para contratistas, y mantener un **Comité Paritario de Faena** (más de 25 trabajadores) y un **Departamento de Prevención de Faena** (más de 100 trabajadores).
   - **Ley Karin** (21.643, vigente desde agosto de 2024): protocolos de prevención del acoso. Suma carga a prevención y RRHH.
 
 ### 3.5 Fuerza laboral
 
-- Entre **712.000 y 725.000 ocupados** a mediados de 2026, cerca del **8 % del empleo** nacional. El máximo fue de unos 804.000 en 2019 (CChC, informe MACH).
-- **Envejecimiento y déficit de mano de obra calificada** (La Tercera; OTIC CChC). El fin de la franquicia SENCE (2026) es, según la OTIC, un riesgo para la formación técnica.
-- **Migrantes**: la construcción sumó **8.600 trabajadores extranjeros (+11,5 %)** en el último periodo medido (Emol, noviembre de 2026).
-  - Los haitianos tienen la mayor proporción de **contratos por obra o faena**.
-  - Hay **barreras de idioma (creole)** documentadas en la construcción. La DT ha dictado capacitaciones con traducción al creole y la ACHS instaló señalética en creole.
-- **Ley 40 horas**: 45 → 44 h (abril de 2024) → **42 h (26-4-2026)** → 40 h (2028). La CChC reporta desafíos operacionales y aumento de costos, y sostiene que **organizar mejor los turnos** aceleraría la ejecución. Con menos horas para el mismo plan, la **precisión de la planificación diaria** se vuelve crítica.
+- **712.000 ocupados** en junio de 2026 (CChC, informe MACh), cerca del **8 % del empleo** nacional (La Tercera).
+- **Envejecimiento y déficit de mano de obra calificada**: el 34,6 % de los trabajadores tiene más de 50 años y el 75 % de las empresas dice tener dificultades para contratar (OTIC CChC, citada por La Tercera). La OTIC calificó de «error estratégico» la eliminación de la franquicia SENCE que anunció Hacienda (DF, abril de 2026).
+- **Migrantes**: la construcción sumó **8.600 trabajadores extranjeros (+11,5 %)** en un año (datos del INE procesados por la UDP, citados por Emol en noviembre de 2026).
+  - Que los haitianos tengan la mayor proporción de **contratos por obra o faena** no lo encontramos en ninguna fuente (**sin verificar**).
+  - Hay **barreras de idioma (creole)** documentadas: un estudio sobre migrantes haitianos en Santiago (2016-2023, revista *Convergencia*) las registra en trabajos como la construcción. En 2017, la DT hizo una capacitación para trabajadores haitianos con traducción al creole.
+- **Ley 40 horas**: 45 → 44 h (abril de 2024) → **42 h (26-4-2026)** → 40 h (26-4-2028). Con menos horas para el mismo plan, la **precisión de la planificación diaria** se vuelve crítica.
 
 ### 3.6 Calidad, retrabajos y postventa
 
 - La **responsabilidad legal** por fallas dura **3, 5 y 10 años** según su tipo: terminaciones, elementos constructivos o instalaciones, y estructura (SERNAC y LGUC).
-- SERNAC cerró **3.570 reclamos** sobre viviendas en 2023: 56 % de departamentos y 35 % de casas (**verificar**).
+- SERNAC cerró **3.570 reclamos** sobre viviendas en 2023: 56 % de departamentos y 35 % de casas (SERNAC).
 - La **ITO debe registrar la supervisión en el Libro de Obras** y responde subsidiariamente si incumple (Ley 20.703 y LGUC). Las especificaciones suelen exigir la **visación de la ITO antes de iniciar una partida**, lo que crea un cuello de botella de liberaciones.
 - El **trabajo rehecho** es una de las cinco categorías clásicas de tiempo no productivo.
 
 ### 3.7 Contexto financiero: márgenes estrechos
 
-- **Quiebras**: **137 constructoras** pidieron su liquidación en 2023. En 2024 hubo **101 quiebras y 11 reorganizaciones** (Mega, con datos de la Superintendencia de Insolvencia). Las cifras varían según la fuente y la categoría (**verificar**).
+- **Quiebras**: en 2024 quebraron **101 constructoras** y otras **11** pidieron reorganización (Meganoticias, con datos de la Superintendencia de Insolvencia y Reemprendimiento). A junio de 2024, las reorganizaciones habían subido 50 %, de 4 a 6 (DF). La cifra de 137 liquidaciones en 2023 que usábamos no aparece en ninguna fuente.
 - **Inversión**: la CChC proyecta +0,8 % para 2026 y +5,8 % para 2027. Estima que se necesitan **USD 252.589 millones** entre 2026 y 2035 para cerrar brechas de infraestructura.
-- **Vivienda social**: la deuda del SERVIU con constructoras llegó a unos $300.000-312.000 millones en 2025, con atrasos de proyectos. Contraloría detectó **812 procesos de recontratación** de obras entre 2015 y 2025, con sobrecostos.
+- **Vivienda social**: la deuda del SERVIU con constructoras rondaría los $312.000 millones en 2025, según el título de una nota de la Cámara de Diputados (**sin verificar**: la página no abrió). En obras públicas, Contraloría informó **812 contratos terminados antes de tiempo** entre 2015 y mayo de 2025, por $1,02 billones; 295 se volvieron a contratar, por $312.642 millones (CNN Chile).
 - **Implicancia para el diseño:** con márgenes así, cada día de atraso y cada pérdida de material duelen. Las empresas compran solo si el **retorno es rápido y visible** y la **implementación es liviana**.
 
 ### 3.8 Digitalización baja y brecha de IA
 
-- **ITD-C 2021** (CChC): la construcción tiene menos empresas en los niveles "líder" y "avanzado" que el promedio multisectorial (21 % contra 32 %). Solo **1 de cada 4 constructoras usa software** u otras tecnologías para controlar sus obras.
+- **ITD-C 2021** (CChC): según la presentación del índice, la construcción tiene menos empresas en los niveles "líder" y "avanzado" que el promedio multisectorial (21 % contra 32 %; **sin verificar**: el PDF ya no está). **1 de cada 4 organizaciones** tiene una herramienta digital para controlar el avance de sus obras: 49 % de las grandes, 22 % de las pymes y 6 % de las micro (Diario Estrategia).
 - **CDT 2024** (entrevistas a profesionales de obra): algunos procesos siguen **"fundamentalmente basados en papel"**, con uso secundario de correo y **Excel** como tabla sin cálculos. **No se usa ninguna herramienta especializada.**
 - Una tesis de la UNAB (106 personas en 20 proyectos) encontró que las tecnologías más usadas en obra son las de **comunicación**, sobre todo en oficina técnica y administración de obra.
 - **IA** (DIGC UC con CChC, 144 profesionales de 131 empresas):
@@ -260,7 +260,7 @@
 
 - **Reunión semanal de planificación (Last Planner)**: se revisa el PPC y las causas de no cumplimiento, se actualiza el lookahead, se **analizan las restricciones** y se fijan compromisos.
   - Este es el **momento de nacimiento** del Ejemplo 01: el agente "escucha" o lee el acta y desde ahí sigue cada restricción.
-- **Entre reuniones**: hoy nadie sigue las restricciones de forma sistemática. Se resuelven con llamadas y mensajes. Aquí es donde **se pierde la mayor cantidad de valor**.
+- **Entre reuniones**: a menudo nadie sigue las restricciones de forma sistemática y se resuelven con llamadas y mensajes (hipótesis por validar en obra). Aquí es donde creemos que **se pierde más valor**.
 - **Reunión con mandante o ITO** (semanal o quincenal): se prepara el informe.
 - **Cierre de mes**: estado de pago (Track 03), F30-1, inventario físico y estadísticas de seguridad.
 
@@ -298,7 +298,7 @@
 | **Diversidad** | **Multilingüe** (español y creole), mensajes de audio, pictogramas. Baja alfabetización digital |
 | **Canales existentes** | Integrarse con lo que ya se usa. *Hipótesis a validar:* la mensajería instantánea es el canal de facto en terreno; no se encontró una encuesta formal que lo cuantifique |
 | **Trazabilidad legal** | El agente **propone** y una persona **aprueba**. Registro auditable; los registros con valor legal (libro de obras, firmas) siguen siendo responsabilidad de la persona |
-| **Datos personales** | Datos de trabajadores (RUT, salud, asistencia). Considerar la **Ley 21.719 de protección de datos personales** (publicada en diciembre de 2024, con entrada en vigencia prevista para diciembre de 2026; **verificar**) |
+| **Datos personales** | Datos de trabajadores (RUT, salud, asistencia). Considerar la **Ley 21.719 de protección de datos personales** (publicada en diciembre de 2024; la **Ley 21.855** postergó su entrada en vigencia al **15 de octubre de 2027**) |
 | **Adopción** | Retorno visible en semanas, implementación liviana y sin reemplazar el ERP. Debe convivir con el Excel existente |
 
 ---
@@ -369,11 +369,16 @@
 
 ## 10. Vacíos y advertencias de esta investigación
 
-- Los PDF de la **CNEP** (hallazgos y resumen ejecutivo) devolvieron **error del servidor (500)** al consultarlos. Sus cifras (brecha de 49 pp, benchmark de Matrix) provienen de fuentes secundarias que las citan.
+Revisamos cada cifra contra su fuente el 19 de diciembre de 2026. Esto quedó sin confirmar o se descartó:
+
+- **Tiempo no productivo**: la única cifra chilena confirmada es la de Santana (≈ 25 %, PUC, 1989). Un resumen de búsqueda atribuye a Serpell (1990) cerca de 30 %, pero el PDF de la revista devolvió error 403 y no la usamos.
+- Los PDF de la **CNEP** devolvieron error del servidor. La brecha con la OCDE (de 43 a 52 pp entre 2009 y 2018), el benchmark de Matrix (0,24 contra 0,37) y los 135 hallazgos vienen de una nota del DF de noviembre de 2020 (contenido patrocinado) que cita el estudio.
+- La tesis de **pérdidas de materiales** (2008) y la de **bodegas** (2015) se leyeron por su ficha y su resumen: el texto completo no se pudo descargar.
+- **No se pudo abrir**: la nota de la Cámara sobre la deuda del SERVIU (403), la presentación del ITD 2021 (404), la tesis UNAB (403), el manual de logística interna de la CDT (404), la Ley 20.703 en la BCN (la página necesita JavaScript), el estándar del Libro de Obras Digital del MOP, la nota de Mediabanco, la presentación de empleo del INE, la ficha de Control ObraX (403), los números de 1990 de la *Revista Ingeniería de Construcción* (403) y el texto completo de Lagos & Alarcón (2021), que es de pago.
 - **No se encontró** una cifra oficial del porcentaje de trabajadores extranjeros en la construcción, ni una encuesta que cuantifique el uso de mensajería instantánea en obra.
-- Las cifras de PPC de Lagos & Alarcón (68,5 % y 83 %) vienen de una presentación, no del paper (**verificar**).
-- Las cifras de quiebras difieren según la fuente y la categoría.
-- La tesis de bodegas de la U. de Chile no se pudo descargar (bloqueo antibots). Se usaron sus resúmenes.
+- **Descartado porque ninguna fuente lo dice**: «98 obras de 25 empresas» (Matrix), «49 pp entre 2000 y 2018», «15 % a 35 %, promedio 24 %» (PUC), «20 % (CDT)», «137 constructoras en liquidación en 2023», «804.000 ocupados en 2019», que los haitianos tengan la mayor proporción de contratos por obra o faena, y que construcción y minería sean los sectores más afectados por caídas.
+- **Descartado porque la fuente decía otra cosa**: la «señalética en creole de la ACHS» (la nota de 2018 trata de una feria con CorreosChile) y la frase de la CChC sobre turnos, que hablaba de turnos extra en obras públicas y no de la Ley 40 horas. Además, la Ley 21.719 no rige desde diciembre de 2026: la Ley 21.855 la postergó al 15 de octubre de 2027.
+- **Modelo propio, no observación**: los 22 flujos de información (§4), el día de obra (§5) y los 15 procesos manuales (§6) se armaron con fuentes publicadas. El cálculo de la lámina 7 (≈ 23 años para llegar a 0,37) supone que el ritmo de 2020-2025 no cambia. Todo esto se valida en terreno con las preguntas de §9.
 
 ---
 
@@ -382,28 +387,31 @@
 **Productividad**
 - CNP/CNEP – Hallazgos Productividad sector construcción: https://cnep.cl/wp-content/uploads/2025/05/Hallazgos-Productividad-sector-construccion.pdf
 - CNP – Resumen ejecutivo: https://cnep.cl/wp-content/uploads/2025/05/Productividad-sector-de-la-construccioin-resumen-ejecutivo.pdf
-- DF – 73 recomendaciones de la CNP: https://www.df.cl/branded-content/comision-de-productividad-propone-a-gobierno-73-recomendaciones-para
-- Infraestructura Pública – E. Rojas (135 hallazgos): https://www.infraestructurapublica.cl/?p=48322
-- Infraestructura Pública – Benchmark Matrix (98 obras, 0,24 contra 0,37): https://www.infraestructurapublica.cl/desafio-subir-la-baja-productividad-chile-construccion-moralmente-necesario/
+- DF (contenido patrocinado, 23-11-2020) – 135 hallazgos, 73 recomendaciones, brecha de 43 a 52 pp y benchmark de Matrix (0,24 contra 0,37): https://www.df.cl/branded-content/comision-de-productividad-propone-a-gobierno-73-recomendaciones-para
+- Infraestructura Pública – Nota de La Tercera (marzo de 2021): el benchmark de Matrix reunió 100 obras en Chile y 40 en el extranjero: https://www.infraestructurapublica.cl/?p=48322
+- Infraestructura Pública – Nota de Pauta (noviembre de 2020) sobre el estudio de la CNP: https://www.infraestructurapublica.cl/desafio-subir-la-baja-productividad-chile-construccion-moralmente-necesario/
 - Portal Innova – IPLC 2025: https://portalinnova.cl/productividad-en-el-sector-crecio-un-8-entre-2020-y-2025-los-datos-que-dejo-el-indice-de-productividad-laboral-de-la-construccion-en-edificacion-en-altura-iplc/
 - CDT – Manual de medición de productividad laboral: https://www.cdt.cl/bibliotecatecnica/manual-para-la-medicion-y-analisis-de-indicadores-de-productividad-laboral-de-la-construccion
-- Santana – El tiempo improductivo en obras de construcción: https://revistaschilenas.uchile.cl/handle/2250/183363
-- Tesis USM (cita el 20 % de la CDT): https://repositorio.usm.cl/bitstreams/cd422e5e-8260-4d07-b25f-cad6d94b6f85/download
+- Santana (1989), *Revista Ingeniería de Construcción* N°7, PUC – El tiempo improductivo en obras de construcción (≈ 25 %): https://revistaschilenas.uchile.cl/handle/2250/183363
+- Tesis USM (revisada: no contiene el 20 % de la CDT que le atribuíamos): https://repositorio.usm.cl/bitstreams/cd422e5e-8260-4d07-b25f-cad6d94b6f85/download
 
 **Planificación y Last Planner**
 - Lagos & Alarcón (2020), IGLC 28: https://iglc.net/Papers/Details/1788
+- Lagos & Alarcón (2020), PDF con la tabla 4 (PPC de 83 % y 68 %): https://iglcstorage.blob.core.windows.net/papers/attachment-1eadd323-2c76-4d0b-b9a3-c1f00371a132.pdf
+- Lagos & Alarcón (2021), *Journal of Management in Engineering* 37(5), ficha en Structurae: https://structurae.net/fr/litterature/article-de-revue/assessing-the-relationship-between-constraint-management-and-schedule-performance-in-chilean-and-colombian-construction-projects
 - UC – Lean Diagnosis for Chilean Construction Industry: https://ing.uc.cl/?p=325540
 
 **Materiales y bodega**
 - Tesis U. de Chile – Pérdidas de materiales en edificación: https://repositorio.uchile.cl/handle/2250/104976
 - Tesis U. de Chile – Gestión de bodega en edificación en altura: https://repositorio.uchile.cl/handle/2250/137693
-- CDT – Logística interna en obras: https://cdt.cl/download/76473
+- CDT – Logística interna en obras (no abrió: error 404): https://cdt.cl/download/76473
 - Portal Innova – Delincuencia encarece proyectos: https://portalinnova.cl/estudio-establecio-que-proyectos-inmobiliarios-se-encarecen-producto-de-la-delincuencia/
-- Mediabanco – Seguridad en obras: https://www.mediabanco.com/?p=300989
-- DF – Escasez de materiales: https://www.df.cl/empresas/construccion/una-tormenta-perfecta-intensifica-la-escasez-de-materiales-para-la
+- Mediabanco – Seguridad en obras (no abrió): https://www.mediabanco.com/?p=300989
+- DF – Escasez de materiales (2021): https://www.df.cl/empresas/construccion/una-tormenta-perfecta-intensifica-la-escasez-de-materiales-para-la
 
 **Seguridad**
 - SUSESO – Estadísticas 2024: https://www.suseso.gob.cl/605/w3-article-755195.html
+- SUSESO – Tasa de accidentes por actividad económica (2,8 en construcción, 2024): https://www.suseso.cl/607/articles-755198_archivo_01.pdf
 - SUSESO – Balance 2025: https://www.suseso.gob.cl/605/w3-article-779289.html
 - BioBio – Accidentabilidad por actividad (2023): https://www.biobiochile.cl/noticias/economia/negocios-y-empresas/2024/04/29/las-actividades-donde-ocurren-mas-accidentes-laborales-en-chile-y-el-tipo-de-enfermedad-mas-recurrente.shtml
 - Emol – Informe del ISP sobre accidentes fatales: https://www.emol.com/noticias/Economia/2026/10/21/1214721/aumento-accidentes-fatales-laboral-isp.html
@@ -416,20 +424,23 @@
 - Ley 20.123 (BCN): https://www.bcn.cl/leychile/navegar?idNorma=257601
 
 **Regulación de obra**
-- Ley 20.703, ITO (BCN): https://www.bcn.cl/leychile/navegar?idNorma=1055816
-- MOP – Estándar del Libro de Obras Digital: https://dgop.mop.gob.cl/uploads/sites/5/2024/08/DGOP012.pdf
+- Ley 20.703, ITO (BCN; la página necesita JavaScript y no se pudo leer): https://www.bcn.cl/leychile/navegar?idNorma=1055816
+- MOP – Estándar del Libro de Obras Digital (no se pudo leer): https://dgop.mop.gob.cl/uploads/sites/5/2024/08/DGOP012.pdf
 - MINVU – Ley 21.718: https://www.minvu.gob.cl/noticia/noticias/comienza-a-regir-ley-que-reduce-la-permisologia-en-la-construccion/
 - MINVU – DDU 555: https://www.minvu.gob.cl/wp-content/uploads/2019/06/DDU-555.pdf
 - Meganoticias – Plazos de SERNAC para reclamar: https://www.meganoticias.cl/nacional/488387-sernac-plazos-legales-reclamar-fallas-viviendas-casa-propia-brk-11-06-2025.html
+- Biobío – La Ley Karin entra en vigencia (1-8-2024): https://www.biobiochile.cl/biobiotv/programas/radiograma-biobiotv/2024/08/01/amp/este-jueves-entro-en-vigencia-la-ley-karin-busca-prevenir-la-violencia-y-el-acoso-laboral-y-sexual.shtml
+- Actualidad Jurídica – La Ley 21.855 posterga la Ley 21.719 de datos personales: https://actualidadjuridica.doe.cl/ley-21-855-posterga-vigencia-de-nueva-ley-de-datos-personales/
+- Gerencia Legal – Ley 21.855: la prórroga hasta el 15 de octubre de 2027: https://gerencialegal.cl/recursos/perspectivas/ley-21-855-la-prorroga-de-proteccion-de-datos-que-obliga-a-las-empresas-a-decidir-ahora/
 
 **Fuerza laboral**
 - Emol – Informe MACH de la CChC (empleo): https://www.emol.com/noticias/Economia/2026/08/13/1208398/informe-camara-chilena-de-la.html
-- INE – Empleo julio-septiembre 2026: https://www.ine.gob.cl/docs/default-source/prensa-y-comunicacion/presentacion-empleo-jas-2026_vf_comunicaciones.pdf
+- INE – Empleo julio-septiembre 2026 (no se pudo leer): https://www.ine.gob.cl/docs/default-source/prensa-y-comunicacion/presentacion-empleo-jas-2026_vf_comunicaciones.pdf
 - La Tercera – Déficit de mano de obra calificada: https://www.latercera.com/pulso/noticia/inversion-proyectada-en-la-construccion-alcanza-record-pero-advierten-de-deficit-de-mano-de-obra-calificada-para-ejecutarla/
 - DF – OTIC CChC sobre la franquicia SENCE: https://www.df.cl/economia-y-politica/laboral-personas/es-un-error-estrategico-otic-de-la-camara-de-la-construccion-critica-el
 - Emol – Extranjeros en el mercado laboral: https://www.emol.com/noticias/Economia/2026/11/02/1215880/extranjeros-mercado-laboral-chile.html
-- DT – Capacitación en creole: https://dt.gob.cl/portal/1627/w3-article-112259.html
-- ACHS – Señalética en creole: https://www.achs.cl/centro-de-noticias/noticia/2018/achs-participa-en-feria-de-la-cultura-de-correoschile
+- DT – Capacitación con traducción al creole (2017): https://dt.gob.cl/portal/1627/w3-article-112259.html
+- ACHS – Nota de 2018 (habla de una feria con CorreosChile, no de señalética en creole; descartada): https://www.achs.cl/centro-de-noticias/noticia/2018/achs-participa-en-feria-de-la-cultura-de-correoschile
 - Estudio sobre migrantes haitianos en la construcción (Convergencia): https://www.scielo.org.mx/pdf/conver/v32/2448-5799-conver-31-e24476.pdf
 - El Desconcierto – Contratos por nacionalidad: https://eldesconcierto.cl/2025/01/26/882-de-las-grandes-empresas-en-chile-cuenta-con-personal-extranjero-venezolanas-son-la-mayoria/amp
 - Emol – 42 horas desde abril de 2026: https://www.emol.com/noticias/Economia/2026/02/07/1190817/42-horas-abril-ley.html
@@ -440,17 +451,17 @@
 - Meganoticias – Quiebras 2024: https://www.meganoticias.cl/nacional/472756-crisis-en-la-construccion-2024-inmobiliarias-en-quiebra-reorganizacion-pdp-14-01-2025.html
 - DF – Reorganizaciones +50 %: https://www.df.cl/empresas/construccion/reorganizaciones-de-empresas-de-la-construccion-suben-un-50-a-junio
 - Portal Innova – Proyección de inversión CChC 2026-2027: https://portalinnova.cl/cchc-estima-que-la-inversion-en-construccion-creceria-08-en-2026-y-proyecta-un-alza-de-58-para-2027/
-- Cámara de Diputados – Deuda del SERVIU: https://www.camara.cl/cms/2025/10/02/afirman-que-deuda-de-312-mil-millones-del-serviu-refiere-solo-a-financiamiento-2025/
-- CNN Chile – Contraloría y recontrataciones: https://www.cnnchile.com/pais/contraloria-obras-publicas-inconclusas-recontratacion-sobrecosto-cgr/
+- Cámara de Diputados – Deuda del SERVIU (no abrió: error 403): https://www.camara.cl/cms/2025/10/02/afirman-que-deuda-de-312-mil-millones-del-serviu-refiere-solo-a-financiamiento-2025/
+- CNN Chile – Contraloría: 812 contratos de obras públicas terminados antes de tiempo, 295 recontratados: https://www.cnnchile.com/pais/contraloria-obras-publicas-inconclusas-recontratacion-sobrecosto-cgr/
 
 **Digitalización e IA**
-- CDT – Índice de Transformación Digital de la Construcción 2021: https://www.cdt.cl/wp-content/uploads/2021/05/Lanzamiento-Primer-Índice-de-Transformación-Digital-en-la-Construcción-Claudio-Parraguez-ITDC-18-Mayo-2021.pdf
-- Diario Estrategia – 25 % usa software de control de obras: https://www.diarioestrategia.cl/texto-diario/mostrar/4184917/25-empresas-usan-software-controlar-desarrollo-obras
+- CDT – Índice de Transformación Digital de la Construcción 2021 (no abrió: error 404): https://www.cdt.cl/wp-content/uploads/2021/05/Lanzamiento-Primer-Índice-de-Transformación-Digital-en-la-Construcción-Claudio-Parraguez-ITDC-18-Mayo-2021.pdf
+- Diario Estrategia – 1 de cada 4 organizaciones tiene una herramienta digital para controlar sus obras (ITD 2021): https://www.diarioestrategia.cl/texto-diario/mostrar/4184917/25-empresas-usan-software-controlar-desarrollo-obras
 - Portal Innova – Estudio de IA de DIGC UC y CChC: https://portalinnova.cl/construccion-9-de-cada-10-profesionales-ya-usan-la-ia-pero-la-misma-proporcion-de-empresas-aun-no-la-incorpora-en-procesos-relevantes/
-- Tesis UNAB – Herramientas digitales en proyectos: https://repositorio.unab.cl/xmlui/handle/ria/50987
+- Tesis UNAB – Herramientas digitales en proyectos (no abrió: error 403): https://repositorio.unab.cl/xmlui/handle/ria/50987
 - Pauta – Aceleradora Construir Innovando: https://www.pauta.cl/actualidad/2026/07/31/cchcl-lanza-aceleradora-para-incoprorar-soluciones-tecnologicas-e-impulsar-la-innovacion-en-la-construccion.html
 - Descubre.vc – Eskuad en el Mapa Contech: https://www.descubre.vc/noticia/eskuad-destacada-en-el-mapa-contech-de-la-c-mara-chilena-de-la-construcci-n-2025-05-13
 - Portal Innova – Foco en Obra: https://portalinnova.cl/plataforma-integrada-de-foco-en-obra-digitaliza-procesos-y-mejora-las-proyecciones-de-termino-de-una-construccion/
 - LeanconApp: https://cl.linkedin.com/company/leanconapp/
-- Control ObraX (Capterra): https://www.capterra.es/software/1348835/Control-ObraX
+- Control ObraX (Capterra; no abrió: error 403): https://www.capterra.es/software/1348835/Control-ObraX
 - Reporte Minero – Delpro: https://www.reporteminero.cl/noticia/noticias/2026/11/delpro-incorpora-tecnologia-propia-e-inteligencia-artificial-a-la-gestion-del-capex-industrial

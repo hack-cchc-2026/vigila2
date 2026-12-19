@@ -2,7 +2,7 @@
 
 Veintidós flujos: quién genera cada información, quién la consume, en qué formato viaja hoy, cada cuánto y qué falla. La última columna es la lista de trabajo para un agente.
 
-> **Doce de los veintidós todavía viajan en papel.** La lámina 14 de la presentación los filtra por
+> **Trece de los veintidós tienen el papel como formato principal.** La lámina 14 de la presentación los filtra por
 > actor.
 
 ---
