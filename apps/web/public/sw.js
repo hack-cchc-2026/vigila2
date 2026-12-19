@@ -28,8 +28,11 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       fetch(req)
         .then((r) => {
-          const copia = r.clone();
-          caches.open(CACHE).then((c) => c.put("/", copia));
+          // solo se guarda la app: una página de error no debe reemplazarla
+          if (r.ok && (r.headers.get("content-type") ?? "").includes("text/html")) {
+            const copia = r.clone();
+            caches.open(CACHE).then((c) => c.put("/", copia));
+          }
           return r;
         })
         .catch(() => caches.match("/")),

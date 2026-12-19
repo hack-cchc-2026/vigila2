@@ -1,7 +1,7 @@
-// Red de cámaras en la misma WiFi: cada integrante abre ?emisor en su celular o notebook,
-// elige su punto del mapa y manda cuadros ya analizados (YOLO corre en su equipo; las personas
-// salen difuminadas antes de salir del teléfono). El servidor de Vite (npm run camaras) los
-// reenvía a quien mira el mapa. Sin ese servidor (build, Vercel) la red queda apagada.
+// Red de cámaras en la misma WiFi: cada celular (?emisor) o notebook (desde el mapa) elige su punto
+// y manda cuadros ya analizados (YOLO corre en su equipo; las personas salen difuminadas antes de
+// salir de él). El servidor de Vite (npm run camaras) los reenvía a quien mira el mapa, también en
+// los otros notebooks de la WiFi. Sin ese servidor (build, Vercel) cada equipo solo ve su propia cámara.
 import { useEffect, useState } from "react";
 import type { ZonaId } from "../libera/datos";
 import vocabulario from "./vocabulario-obra.json";
@@ -42,37 +42,62 @@ export interface Cuadro {
   t: number;
   /** la pone el servidor */
   ip?: string;
+  /** notebook por el que llega, si no es este */
+  sede?: string;
 }
 
-/** Un celular o notebook con ?emisor abierto (en espera o transmitiendo). */
+/** Un celular o notebook con la cámara disponible (en espera o transmitiendo). */
 export interface Equipo {
   id: string;
   nombre: string;
   /** punto que transmite, o null si está en espera */
   cam: CamaraId | null;
-  /** ya dio permiso de cámara antes: se puede encender sin tocar el teléfono */
+  /** ya dio permiso de cámara antes: se puede encender sin tocar el equipo */
   permiso: boolean;
   ip?: string;
+  /** notebook al que está conectado, si no es este */
+  sede?: string;
+}
+
+/** Otro notebook de la WiFi que corre npm run camaras. */
+export interface Notebook {
+  id: string;
+  nombre: string;
+  direccion: string;
+  enlazado: boolean;
+  equipos: number;
 }
 
 export interface EstadoRed {
   /** hay servidor de cámaras (npm run camaras / npm run dev) */
   disponible: boolean;
+  /** el servidor está abierto a la WiFi (npm run camaras): entran celulares y se enlaza con otros notebooks */
+  abierta: boolean;
+  /** nombre de este notebook en la red */
+  notebook: string;
+  notebooks: Notebook[];
   /** direcciones del servidor en la red local, para conectar los celulares */
   direcciones: string[];
   cuadros: Partial<Record<CamaraId, Cuadro>>;
   equipos: Equipo[];
+  /** respuesta al último enlace a mano */
+  errorEnlace: string | null;
 }
 
 const hmr = import.meta.hot;
 export const redDisponible = !!hmr;
 
-/** Emisor: manda un cuadro al servidor. */
+const IMAGEN = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+/** Quien mira en esta misma página: ve su propia cámara al instante, también sin servidor. */
+const propios = new Set<(c: Cuadro) => void>();
+
+/** Emisor: manda un cuadro al servidor y a quien mira en esta misma página. */
 export function enviarCuadro(c: Cuadro) {
   hmr?.send("camara:cuadro", c);
+  for (const fn of propios) fn({ ...c, ip: "este equipo" });
 }
 
-/** Emisor: avisa que está conectado y en qué estado (cada 3 s). */
+/** Emisor: avisa que está disponible y en qué estado (cada 3 s). */
 export function saludar(e: Equipo) {
   hmr?.send("camara:hola", e);
 }
@@ -90,28 +115,42 @@ export function encender(equipo: string, cam: CamaraId) {
 export function apagar(equipo: string) {
   hmr?.send("camara:orden", { equipo, accion: "apagar" });
 }
+/** Visor: enlaza este notebook con otro de la WiFi, por IP (cuando no se encuentran solos). */
+export function enlazar(direccion: string) {
+  hmr?.send("camara:enlazar", { direccion });
+}
 
 /** Visor: escucha todas las cámaras. Un punto sin cuadro en 6 s se considera sin señal. */
 export function useRedCamaras(): EstadoRed & { vivo: (id: CamaraId) => boolean } {
-  const [estado, setEstado] = useState<EstadoRed>({ disponible: redDisponible, direcciones: [], cuadros: {}, equipos: [] });
+  const [estado, setEstado] = useState<EstadoRed>({ disponible: redDisponible, abierta: false, notebook: "", notebooks: [], direcciones: [], cuadros: {}, equipos: [], errorEnlace: null });
   const [, tic] = useState(0);
 
   useEffect(() => {
-    if (!hmr) return;
-    const alCuadro = (c: Cuadro) => setEstado((e) => ({ ...e, cuadros: { ...e.cuadros, [c.cam]: { ...c, t: Date.now() } } }));
-    const alInfo = (i: { direcciones: string[] }) => setEstado((e) => ({ ...e, direcciones: i.direcciones }));
+    const alCuadro = (c: Cuadro) => {
+      if (!c || typeof c.img !== "string" || !IMAGEN.test(c.img)) return; // solo imágenes incrustadas: nada de direcciones externas
+      setEstado((e) => ({ ...e, cuadros: { ...e.cuadros, [c.cam]: { ...c, t: Date.now() } } }));
+    };
+    const alInfo = (i: Pick<EstadoRed, "abierta" | "notebook" | "notebooks" | "direcciones">) => setEstado((e) => ({ ...e, abierta: !!i.abierta, notebook: i.notebook ?? "", notebooks: i.notebooks ?? [], direcciones: i.direcciones ?? [] }));
     const alEquipos = (equipos: Equipo[]) => setEstado((e) => ({ ...e, equipos }));
-    hmr.on("camara:cuadro", alCuadro);
-    hmr.on("camara:info", alInfo);
-    hmr.on("camara:equipos", alEquipos);
-    hmr.send("camara:mirar", {});
+    const alEnlace = (r: { error?: string | null }) => setEstado((e) => ({ ...e, errorEnlace: r.error ?? null }));
+    propios.add(alCuadro);
     const reloj = setInterval(() => tic((n) => n + 1), 2000);
+    if (hmr) {
+      hmr.on("camara:cuadro", alCuadro);
+      hmr.on("camara:info", alInfo);
+      hmr.on("camara:equipos", alEquipos);
+      hmr.on("camara:enlace", alEnlace);
+      hmr.send("camara:mirar", {});
+    }
     return () => {
+      propios.delete(alCuadro);
+      clearInterval(reloj);
+      if (!hmr) return;
       hmr.off?.("camara:cuadro", alCuadro);
       hmr.off?.("camara:info", alInfo);
       hmr.off?.("camara:equipos", alEquipos);
+      hmr.off?.("camara:enlace", alEnlace);
       hmr.send("camara:dejar", {});
-      clearInterval(reloj);
     };
   }, []);
 

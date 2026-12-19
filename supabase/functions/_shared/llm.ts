@@ -24,9 +24,10 @@ import { z } from "npm:zod@4";
 /** Zod 4 para los esquemas que van al modelo (el contrato sigue en Zod 3). */
 export { z };
 
-export const MODELO = Deno.env.get("MODELO_AGENTES") ?? "claude-opus-5-5";
+// "||" y no "??": al copiar .env.example la variable queda definida pero vacía
+export const MODELO = Deno.env.get("MODELO_AGENTES")?.trim() || "claude-opus-5-5";
 
-/** low = clasificar o leer; medium = cruzar datos; high = el orquestador decidiendo. */
+/** low = clasificar, leer o redactar; medium = cruzar datos; high = decisiones difíciles. */
 export type Esfuerzo = "low" | "medium" | "high";
 
 /** Reglas que valen para todos los agentes (van primero: así se cachean). */
@@ -66,7 +67,8 @@ function imagenDe(dataUrl: string): Imagen {
 function sistemaDe(sistema: string) {
   return [
     { type: "text" as const, text: REGLAS },
-    { type: "text" as const, text: sistema, cache_control: { type: "ephemeral" as const } },
+    // la API rechaza un bloque de texto vacío
+    ...(sistema.trim() ? [{ type: "text" as const, text: sistema, cache_control: { type: "ephemeral" as const } }] : []),
   ];
 }
 
@@ -77,7 +79,8 @@ export async function extraer<T extends z.ZodTypeAny>(
 ): Promise<z.infer<T>> {
   const contenido: Anthropic.Beta.BetaContentBlockParam[] = [];
   if (o.imagen) contenido.push({ type: "image", source: { type: "base64", ...imagenDe(o.imagen) } });
-  contenido.push({ type: "text", text: o.texto });
+  // solo foto: la API rechaza un bloque de texto vacío
+  contenido.push({ type: "text", text: o.texto.trim() ? o.texto : "Lee la imagen." });
 
   const r = await claude().beta.messages.parse({
     model: o.modelo ?? MODELO,
@@ -103,6 +106,7 @@ export async function redactar(o: { sistema: string; pedido: string; esfuerzo?: 
     messages: [{ role: "user", content: o.pedido }],
   });
   if (r.stop_reason === "refusal") throw new Error("El modelo no quiso responder este pedido");
+  if (r.stop_reason === "max_tokens") throw new Error("La respuesta del modelo quedó cortada");
   return r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
 }
 
@@ -126,5 +130,6 @@ export async function conHerramientas(o: {
     messages: [{ role: "user", content: o.pedido }],
   });
   if (final.stop_reason === "refusal") throw new Error("El modelo no quiso responder este pedido");
+  if (final.stop_reason === "max_tokens") throw new Error("La respuesta del modelo quedó cortada");
   return final.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
 }

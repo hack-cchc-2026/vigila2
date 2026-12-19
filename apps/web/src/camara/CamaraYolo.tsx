@@ -112,7 +112,7 @@ export function CamaraYolo({ titulo, cerrar, fuenteInicial }: { titulo: string; 
               <div className="m3d-kicker">Lo que ve</div>
               {conteo.length === 0 && <p className="gris3d">Nada detectado todavía.</p>}
               {conteo.map(([n, c]) => <p key={n}><span>{n}</span><b>{c}</b></p>)}
-              {personas > 0 && <p className="privado">👤 {personas} persona{personas > 1 ? "s" : ""} · difuminada{personas > 1 ? "s" : ""}, no se cuentan</p>}
+              {personas > 0 && <p className="privado">👤 Hay personas en el cuadro: van difuminadas y no se cuentan</p>}
             </div>
             <div className="cam-acciones">
               <button onClick={() => setFuente({ tipo: "camara" })}>🎥 Cámara en vivo</button>

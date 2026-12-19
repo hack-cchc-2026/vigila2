@@ -48,7 +48,8 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   };
   const [modal, setModal] = useState<Modal | null>(() => {
     const q = new URLSearchParams(location.search);
-    if (q.get("cam")) return { tipo: "red", cam: q.get("cam") as CamaraId };
+    const cam = PUNTOS.find((p) => p.id === q.get("cam"));
+    if (cam) return { tipo: "red", cam: cam.id };
     if (q.has("camaras")) return { tipo: "muro" };
     if (q.get("yolo")) return { tipo: "camara", titulo: "Prueba", fuente: q.get("yolo")! };
     if (q.get("escaner")) return { tipo: "escaner", titulo: CAMARAS.acc!.titulo };
@@ -199,7 +200,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
             id={modal.cam}
             red={red}
             cerrar={() => setModal(null)}
-            usarEsteEquipo={() => setModal({ tipo: "camara", titulo: PUNTOS.find((x) => x.id === modal.cam)!.titulo })}
+            probar={() => setModal({ tipo: "camara", titulo: PUNTOS.find((x) => x.id === modal.cam)!.titulo })}
           />
         )}
         {modal?.tipo === "muro" && <MuroCamaras red={red} cerrar={() => setModal(null)} abrir={(id) => setModal({ tipo: "red", cam: id })} />}

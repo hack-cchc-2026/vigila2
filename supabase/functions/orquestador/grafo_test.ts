@@ -34,7 +34,21 @@ Deno.test("salida_confirmada → bodega + restricciones en paralelo, pausa en la
 });
 
 Deno.test("evento sin firma termina solo", async () => {
+  Deno.env.delete("ANTHROPIC_API_KEY");
   const grafo = crearGrafo(falso);
   const r = await grafo.invoke({ casoId: "demo-2", tipo: "faltante_previsto", datos: {} }, { configurable: { thread_id: "demo-2" } });
   igual(r.decision, "no_requiere");
+});
+
+Deno.test("un segundo evento del mismo caso parte limpio: sin resultados ni firma heredados", async () => {
+  Deno.env.delete("ANTHROPIC_API_KEY");
+  const grafo = crearGrafo(falso);
+  const cfg = { configurable: { thread_id: "demo-3" } };
+  await grafo.invoke({ casoId: "demo-3", tipo: "salida_confirmada", datos: {} }, cfg);
+  await grafo.invoke(new Command({ resume: "aprobada" }), cfg);
+
+  const r = await grafo.invoke({ casoId: "demo-3", tipo: "salida_confirmada", datos: {} }, cfg);
+  igual(r.resultados.length, 2);
+  igual(r.decision, null);
+  igual((await grafo.getState(cfg)).tasks.flatMap((t) => t.interrupts).length, 1);
 });
