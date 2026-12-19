@@ -11,6 +11,7 @@ const guia: Movimiento = {
   material: demo.inventario[0].material,
   zone_id: "acopio-a",
   confirmado: true,
+  confirmadoEn: "2027-12-15T12:05:00Z",
   creado: "2027-12-15T12:00:00Z",
 };
 
@@ -27,12 +28,30 @@ Deno.test("no cuenta promesas, salidas sospechosas, movimientos sin respaldo o y
     ...demo,
     movimientos: [
       { ...guia, id: "p", origen: "manual" },
-      { ...guia, id: "c", origen: "camara", cantidad: -30, confirmado: false },
+      { ...guia, id: "c", origen: "camara", cantidad: -30, confirmado: false, confirmadoEn: null },
       { ...guia, id: "s", evidence: [] },
-      { ...guia, creado: demo.inventario[0].actualizado },
+      { ...guia, confirmadoEn: demo.inventario[0].actualizado },
     ],
   }, {});
   equal(r.proyecciones[0].faltan, 20);
+});
+
+Deno.test("usa la confirmación y no la creación para el corte del stock oficial", () => {
+  const r = proyectar({
+    ...demo,
+    movimientos: [{
+      ...guia,
+      creado: "2027-12-15T07:00:00Z",
+      confirmadoEn: "2027-12-15T12:05:00Z",
+    }],
+  }, {});
+  equal(r.proyecciones[0].faltan, 8);
+});
+
+Deno.test("pide conciliación si una fila histórica no tiene fecha de confirmación", () => {
+  const r = proyectar({ ...demo, movimientos: [{ ...guia, confirmadoEn: null }] }, {});
+  equal(r.proyecciones.length, 0);
+  match(r.preguntas[0], /históricos/);
 });
 
 Deno.test("dos movimientos distintos para la misma guía requieren conciliación", () => {

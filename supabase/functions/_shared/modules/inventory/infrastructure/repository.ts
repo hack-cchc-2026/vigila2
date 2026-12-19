@@ -8,7 +8,7 @@ const fila = z.object({
   zone_id: z.string().nullable(),
 });
 const instante = z.string().datetime({ offset: true });
-const cantidad = z.number().finite();
+const cantidad = z.number().finite().safe();
 const inventoryRow = fila.extend({
   unit: z.string().trim().min(1),
   stock: cantidad.nonnegative(),
@@ -25,8 +25,15 @@ const movementRow = fila.extend({
   quantity: cantidad,
   origin: z.enum(["delivery_note", "voucher", "camera", "qr", "manual", "guia", "vale", "camara"]),
   confirmed: z.boolean(),
+  confirmed_at: instante.nullable(),
   evidence: z.array(z.string()),
   created_at: instante,
+});
+const snapshot = z.object({
+  snapshot_at: instante,
+  inventory: inventoryRow.array(),
+  requirements: requirementRow.array(),
+  stock_movements: movementRow.array(),
 });
 
 const originToDomain: Record<string, string> = {
@@ -35,30 +42,11 @@ const originToDomain: Record<string, string> = {
   camera: "camara",
 };
 
-async function readAll<T>(client: ReturnType<typeof db>, table: string, schema: z.ZodType<T>) {
-  const rows: T[] = [];
-  const cutoff = new Date().toISOString();
-  let total: number | undefined;
-  while (true) {
-    const query = client.from(table).select("*", { count: "exact" }).order("id");
-    if (table === "stock_movements") query.eq("confirmed", true).lte("created_at", cutoff);
-    const { data, error, count } = await query.range(rows.length, rows.length + 499);
-    if (error || !data || count === null) throw new Error(`No se pudo leer ${table}`);
-    total ??= count;
-    if (total !== count) throw new Error(`Cambió ${table} durante la consulta`);
-    rows.push(...schema.array().parse(data));
-    if (rows.length === count) return rows;
-    if (!data.length || rows.length > count) throw new Error(`Lectura inconsistente de ${table}`);
-  }
-}
-
 export async function readInventory(): Promise<DatosBodega> {
   const client = db();
-  const [stock, requirements, movements] = await Promise.all([
-    readAll(client, "inventory", inventoryRow),
-    readAll(client, "requirements", requirementRow),
-    readAll(client, "stock_movements", movementRow),
-  ]);
+  const { data, error } = await client.rpc("read_inventory_snapshot");
+  if (error || !data) throw new Error("No se pudo leer inventory");
+  const { inventory: stock, requirements, stock_movements: movements } = snapshot.parse(data);
   return {
     inventario: stock.map((row) => ({
       id: row.id,
@@ -85,6 +73,7 @@ export async function readInventory(): Promise<DatosBodega> {
       cantidad: row.quantity,
       origen: originToDomain[row.origin] ?? row.origin,
       confirmado: row.confirmed,
+      confirmadoEn: row.confirmed_at,
       evidence: row.evidence,
       creado: row.created_at,
     })),

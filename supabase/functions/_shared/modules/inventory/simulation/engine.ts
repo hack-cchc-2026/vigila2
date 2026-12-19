@@ -110,6 +110,7 @@ export function avanzar(sesion: Sesion, accion: Accion | RespuestaCapataz | { ti
       cantidad,
       evidence: [`${origen}:SIM-${n}`, ...respaldo],
       creado: new Date(Date.parse(datos.inventario[0].actualizado) + n * 60000).toISOString(),
+      confirmadoEn: new Date(Date.parse(datos.inventario[0].actualizado) + n * 60000).toISOString(),
     });
   }
 
