@@ -54,7 +54,15 @@ interface Ctx {
 }
 
 /** Prefijos que indican de dónde nace la restricción; no cuentan como evidencia para liberarla. */
-const ORIGENES = ["gantt:", "necesidades:", "predecesora:", "aviso:", "reunion:", "salida:"];
+const ORIGENES = ["gantt:", "necesidades:", "predecesora:", "aviso:", "reunion:", "salida:", "restricciones:", "propuesta:"];
+
+/** Marca de propuesta pendiente de firma; vence a los DIAS_PROPUESTA días hábiles por si nadie creó la aprobación. */
+const PROPUESTA = "propuesta:";
+const DIAS_PROPUESTA = 3;
+
+export function evidenciaExterna(evidencia: string[]): string[] {
+  return evidencia.filter((e) => !ORIGENES.some((o) => e.startsWith(o)));
+}
 
 const NO_AUTORIZA_FAENA = "Liberar la restricción no autoriza iniciar la faena: siguen las aprobaciones habituales de la obra.";
 
@@ -115,6 +123,7 @@ interface Propuesta {
   responsable?: string | null;
   evidencia?: string[];
   problema: boolean; // hay un impedimento conocido (faltante, predecesora sin terminar, peligro)
+  fijarFecha?: boolean; // en modo "anotar", también corrige la fecha requerida (sale del Gantt, no de una persona)
 }
 
 /**
@@ -130,9 +139,21 @@ async function registrar(c: Ctx, r: Propuesta, modo: "actualizar" | "anotar" = "
   const evidencia = unir(previa?.evidencia ?? [r.origen], [r.origen], r.evidencia ?? []);
 
   if (previa && modo === "anotar") {
-    const sinCambio = previa.estado === "liberada" || evidencia.length === previa.evidencia.length;
-    const fila = sinCambio ? previa : await c.repo.actualizar(previa.id, { evidencia });
-    return { fila, nueva: false, aRiesgo: false };
+    if (previa.estado === "liberada") return { fila: previa, nueva: false, aRiesgo: false };
+    const cambios: Partial<FilaRestriccion> = {};
+    if (evidencia.length !== previa.evidencia.length) cambios.evidencia = evidencia;
+    let aRiesgo = false;
+    if (r.fijarFecha && r.fecha !== previa.fecha_requerida) {
+      cambios.fecha_requerida = r.fecha;
+      cambios.estado = evaluarEstado({ actual: previa.estado, fecha: r.fecha, hoy: c.hoy, problema: r.problema });
+      aRiesgo = cambios.estado === "en_riesgo" && previa.estado !== "en_riesgo";
+    }
+    if (!Object.keys(cambios).length) return { fila: previa, nueva: false, aRiesgo: false };
+    const fila = await c.repo.actualizar(previa.id, cambios);
+    if (aRiesgo) {
+      await c.repo.evento("restriccion_en_riesgo", { restriccionId: fila.id, actividad: fila.actividad, tipo: fila.tipo, estado: fila.estado, fecha_requerida: fila.fecha_requerida }, c.m.casoId);
+    }
+    return { fila, nueva: false, aRiesgo };
   }
 
   const estado = evaluarEstado({ actual: previa?.estado, fecha: r.fecha, hoy: c.hoy, problema: r.problema });
@@ -157,8 +178,39 @@ async function registrar(c: Ctx, r: Propuesta, modo: "actualizar" | "anotar" = "
 
 // ─── proponer liberación (liberar_restriccion, firma una persona) ───────────
 
-async function proponerLiberacion(c: Ctx, filas: FilaRestriccion[], motivo: string, evidencia: string[]): Promise<Salida> {
+function propuestaPendiente(f: FilaRestriccion, hoy: string): boolean {
+  return f.evidencia.some((e) => e.startsWith(PROPUESTA) && diasHabilesEntre(e.slice(PROPUESTA.length), hoy) < DIAS_PROPUESTA);
+}
+
+async function proponerLiberacion(c: Ctx, todas: FilaRestriccion[], motivo: string, evidencia: string[]): Promise<Salida> {
+  // Idempotente: no se pide otra firma para lo que ya espera una.
+  const yaPropuestas = todas.filter((f) => propuestaPendiente(f, c.hoy));
+  const filas = todas.filter((f) => !propuestaPendiente(f, c.hoy));
+  if (!filas.length) {
+    return {
+      resumen: `Ya hay una propuesta de liberación esperando la firma: ${yaPropuestas.map((f) => f.descripcion).join(" · ")}.`,
+      datos: { pendientes: yaPropuestas.map((f) => f.id) },
+      evidencia: yaPropuestas.map((f) => `restricciones:${f.id}`),
+      requierePersona: false,
+    };
+  }
+  // La propuesta lleva la evidencia documental de cada restricción, no solo referencias internas.
+  const respaldo = unir(evidenciaExterna(evidencia), ...filas.map((f) => evidenciaExterna(f.evidencia)));
+  if (!respaldo.length) {
+    for (const f of filas) await pedirEvidencia(c, f);
+    return {
+      resumen: `No propongo liberar sin evidencia documental: pedí evidencia para ${filas.map((f) => f.descripcion).join(" · ")}.`,
+      datos: { sinEvidencia: filas.map((f) => f.id) },
+      evidencia: filas.map((f) => `restricciones:${f.id}`),
+      requierePersona: false,
+    };
+  }
   const ids = filas.map((f) => f.id);
+  for (const f of filas) {
+    const sinMarca = f.evidencia.filter((e) => !e.startsWith(PROPUESTA));
+    Object.assign(f, await c.repo.actualizar(f.id, { evidencia: [...sinMarca, `${PROPUESTA}${c.hoy}`] }));
+  }
+  evidencia = unir(respaldo, evidencia);
   await c.repo.auditar(c.m.casoId, "proponer_liberacion", { restricciones: ids }, motivo);
   return {
     resumen: `Propongo liberar ${filas.length === 1 ? "la restricción" : `${filas.length} restricciones`}: ${
@@ -504,6 +556,10 @@ async function liberar(c: Ctx): Promise<Salida> {
       };
     }
     if (apr.decision === "rechazada" || apr.decision === "corregida") {
+      // Se quita la marca de propuesta: el responsable puede volver a proponer con más evidencia.
+      for (const f of filas) {
+        await c.repo.actualizar(f.id, { evidencia: f.evidencia.filter((e) => !e.startsWith(PROPUESTA)) });
+      }
       await c.repo.auditar(c.m.casoId, "liberacion_no_aprobada", { ids, decision: apr.decision }, `Decisión: ${apr.decision}`);
       return {
         resumen: `La liberación fue ${apr.decision}: ${filas.length} restricción(es) siguen abiertas.`,
@@ -520,7 +576,7 @@ async function liberar(c: Ctx): Promise<Salida> {
   if (!filas.length) return { resumen: "No hay restricciones abiertas que liberar.", datos: { ids }, evidencia: [], requierePersona: false };
 
   // Sin firma: se propone, pero solo si hay evidencia más allá del origen.
-  const sinEvidencia = filas.filter((f) => !f.evidencia.some((e) => !ORIGENES.some((o) => e.startsWith(o))));
+  const sinEvidencia = filas.filter((f) => !evidenciaExterna(f.evidencia).length);
   if (sinEvidencia.length) {
     for (const f of sinEvidencia) await pedirEvidencia(c, f);
     return {
@@ -581,10 +637,13 @@ async function importar(c: Ctx, acts: Actividad[]) {
         actividad: a.edt,
         origen: `predecesora:${pred.edt}`,
         descripcion: `${a.edt} ${a.nombre} espera a ${pred.edt} ${pred.nombre} (${avance} % al corte${desfase ? `, desfase ${desfase} dh` : ""})`,
-        fecha: a.inicio,
+        // Inicio = WORKDAY(Fin predecesora, 1 + desfase) ⇒ la predecesora debe terminar en WORKDAY(Inicio, −(1 + desfase)).
+        // Con traslapo (desfase < 0) eso cae después del inicio de la actividad.
+        fecha: a.inicio ? sumarDiasHabiles(a.inicio, -(1 + desfase)) : null,
         zona_id: zonaDeActividad(a, c.zonas),
         evidencia: [`gantt:${a.edt}`, `gantt:${pred.edt}`],
         problema: true,
+        fijarFecha: true,
       }, "anotar"));
     }
   }
@@ -651,8 +710,12 @@ async function planilla(c: Ctx): Promise<Salida> {
   const escaladas = escribe ? await revisarRiesgo(c) : 0;
 
   const todas = await c.repo.restricciones();
+  const enVentana = new Set(acts.map((a) => a.edt));
   const pendientes = todas
-    .filter((f) => f.estado !== "liberada" && (!f.fecha_requerida || f.fecha_requerida <= hasta))
+    .filter((f) =>
+      f.estado !== "liberada" &&
+      (!f.fecha_requerida || f.fecha_requerida <= hasta || (f.actividad !== null && enVentana.has(f.actividad)))
+    )
     .map((f) => {
       const a = f.actividad ? buscarActividad(c.p, f.actividad) : undefined;
       const estado: Estado = vencida(f.fecha_requerida, f.estado, c.hoy) ? "en_riesgo" : f.estado;
@@ -675,7 +738,6 @@ async function planilla(c: Ctx): Promise<Salida> {
     .map(({ orden: _orden, ...fila }) => fila);
 
   const conPendientes = new Set(pendientes.map((r) => r.actividad));
-  const enVentana = new Set(acts.map((a) => a.edt));
   const deVentana = todas.filter((f) => f.actividad && enVentana.has(f.actividad));
   const liberadas = deVentana.filter((f) => f.estado === "liberada").length;
   const indicadores = {

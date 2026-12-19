@@ -180,7 +180,7 @@ Deno.test("recepción · mismo material en dos actividades pregunta a cuál corr
   assertEquals(r.requierePersona, false);
   assertMatch(repo.preguntas.at(-1)!.texto, /A qué actividad/);
   // Con la actividad indicada sí propone.
-  const ok = await correr(repo, "guia_recibida", { items: [{ material: PLANCHAS }], actividad: "4.3.1", faltan: 0 });
+  const ok = await correr(repo, "guia_recibida", { tipo: "guia", numero: "77", items: [{ material: PLANCHAS }], actividad: "4.3.1", faltan: 0 });
   assertEquals(ok.requierePersona, true);
   assertEquals((ok.datos as { propuesta: { restricciones: string[] } }).propuesta.restricciones.length, 1);
 });
@@ -219,6 +219,10 @@ Deno.test("reunión semanal · lookahead del Gantt, idempotente y ordenado", asy
   assert(tipos.has("material:4.3.1") && tipos.has("material:3.17"));
   assert(tipos.has("actividad_previa:4.4.1")); // 4.4.1 espera a 3.17 y 4.3.1
   assert(tipos.has("informacion:4.4.1"));
+  // 4.4.1 = 21FC, 41FC-5: 3.17 debe terminar el día hábil anterior; 4.3.1 puede terminar hasta 4 dh después del inicio.
+  const previa = (edt: string) => repo.filas.find((f) => f.tipo === "actividad_previa" && f.evidencia.includes(`predecesora:${edt}`) && f.actividad === "4.4.1")!;
+  assertEquals(previa("3.17").fecha_requerida, "2027-12-27");
+  assertEquals(previa("4.3.1").fecha_requerida, "2028-01-03");
   assertEquals(datos.importacion.invalidos.length, 1);
   assertEquals(datos.planilla.length, repo.filas.length);
   assertEquals(datos.planilla[0].estado, "en_riesgo");
@@ -256,4 +260,37 @@ Deno.test("avance reportado · predecesora terminada propone liberar", async () 
   const r = await correr(repo, "avance_reportado", { actividad: "3.17", avance: 100 });
   assertEquals(r.requierePersona, true);
   assert((r.datos as { propuesta: { restricciones: string[] } }).propuesta.restricciones.length >= 1);
+});
+
+Deno.test("propuestas · no pide dos firmas a la vez y vuelve a proponer tras un rechazo", async () => {
+  const repo = repoMemoria();
+  await correr(repo, "faltante_previsto", { material: PLANCHAS, faltan: 20 });
+  const primera = await correr(repo, "faltante_previsto", { material: PLANCHAS, faltan: 0 });
+  assertEquals(primera.requierePersona, true);
+  const repetida = await correr(repo, "faltante_previsto", { material: PLANCHAS, faltan: 0 });
+  assertEquals(repetida.requierePersona, false);
+  assertMatch(repetida.resumen, /esperando la firma/);
+
+  repo.aprobaciones.push({ id: "apr-r", caso_id: "demo-1", decision: "rechazada", propuesta: { resultados: [{ datos: primera.datos }] } });
+  await correr(repo, "aprobacion_resuelta", { id: "apr-r" });
+  const otra = await correr(repo, "faltante_previsto", { material: PLANCHAS, faltan: 0 });
+  assertEquals(otra.requierePersona, true);
+});
+
+Deno.test("propuestas · sin evidencia documental no se propone liberar", async () => {
+  const repo = repoMemoria();
+  await correr(repo, "reunion_semanal");
+  const previa = repo.filas.find((f) => f.tipo === "actividad_previa")!;
+  const r = await correr(repo, "registrar_evidencia", { restriccionId: previa.id, suficiente: true });
+  assertEquals(r.requierePersona, false);
+  assertEquals(previa.estado === "liberada", false);
+});
+
+Deno.test("reunión semanal · reimportar corrige la fecha de una actividad previa ya registrada", async () => {
+  const repo = repoMemoria();
+  await correr(repo, "reunion_semanal");
+  const f = repo.filas.find((x) => x.tipo === "actividad_previa" && x.actividad === "4.4.1" && x.evidencia.includes("predecesora:4.3.1"))!;
+  f.fecha_requerida = "2027-12-28"; // fecha antigua (antes del ajuste por desfase)
+  await correr(repo, "reunion_semanal");
+  assertEquals(f.fecha_requerida, "2028-01-03");
 });
