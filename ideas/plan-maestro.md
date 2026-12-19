@@ -4,6 +4,23 @@
 
 ![Plan maestro: problema base, entradas, orquestador con cinco agentes, estado compartido, salidas, continuidad, demo, stack y límites](graficos/plan-maestro.svg)
 
+## La regla de oro: un botón mágico
+
+Para el jefe de obra y el capataz, Vigila2 es **un botón**. Los agentes hacen todo lo demás.
+
+```
+  PERSONA                         AGENTES                              PERSONA
+  ───────                         ───────                              ───────
+  Mantiene el botón,      ──►     Entienden, ordenan, cruzan     ──►   Un toque:
+  habla o saca una foto           stock, Gantt y cámara;               ✔ firmar  ✎ corregir  ✖ rechazar
+  (o manda un WhatsApp)           avisan a quien corresponde
+```
+
+- **Como [Wispr Flow](https://wisprflow.ai/):** mantener, hablar, soltar. Sin formularios, sin escribir, sin abrir otra app.
+- **El agente avisa siempre:** qué vio, qué hizo y qué falta, en una línea.
+- **La persona solo confirma o firma** lo que compromete a la obra: compras, cambios de programa, reasignaciones, liberar una faena.
+- **Si dudamos entre dos diseños, gana el que deja menos trabajo a la persona.**
+
 ---
 
 ## 1. Problema base
