@@ -31,6 +31,7 @@ Según las bases, toda solución debe decir:
 
 | Qué | Dónde |
 |---|---|
+| Presentación para los mentores (→ avanza paso a paso) | [`ideas/presentacion-mentores.html`](ideas/presentacion-mentores.html) |
 | Presentación para el equipo | [`ideas/presentacion-equipo.html`](ideas/presentacion-equipo.html) (abrir en el navegador, ← → para avanzar) |
 | Plan maestro | [`ideas/plan-maestro.md`](ideas/plan-maestro.md) · [diagrama](ideas/graficos/plan-maestro.svg) |
 | Hora 0 y primera tarea de cada uno | [`EMPEZAR.md`](EMPEZAR.md) |
@@ -38,5 +39,6 @@ Según las bases, toda solución debe decir:
 ## Estructura del repo
 
 - `ideas/`: propuestas del equipo y material de referencia.
+- `apps/web/`: mapa 2D del Vigía (React), desde el DXF de la Obra A.
 - `supabase/`: contrato (tablas), datos de la Obra A y una Edge Function por agente.
 - `.env.example`: variables que hay que llenar en un `.env` local (nunca se sube).

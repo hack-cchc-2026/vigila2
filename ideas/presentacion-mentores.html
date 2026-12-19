@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigila2 · Para los mentores</title>
+<style>
+  :root {
+    --bg: #F6F5F1; --ink: #1C1917; --muted: #57534E; --line: #D6D3CB; --card: #FFFFFF;
+    --dark: #1F2937; --gold: #FCD34D; --ok: #16A34A; --warn: #EAB308; --bad: #DC2626;
+    --vigia: #0F766E; --bodega: #B45309; --restr: #4338CA; --aviso: #B91C1C; --canal: #15803D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #111; overflow: hidden; }
+  body { font-family: "Segoe UI", Inter, Helvetica, Arial, sans-serif; color: var(--ink); }
+  .mono, code { font-family: Consolas, "JetBrains Mono", Menlo, monospace; }
+
+  #stage { position: absolute; top: 50%; left: 50%; width: 1280px; height: 720px; transform-origin: center; }
+  .slide { position: absolute; inset: 0; background: var(--bg); padding: 52px 72px; display: none; flex-direction: column; }
+  .slide.on { display: flex; }
+  .slide.dark { background: var(--dark); color: #fff; }
+
+  .kicker { font-size: 14px; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .dark .kicker { color: var(--gold); }
+  h1 { font-size: 64px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; }
+  h2 { font-size: 38px; font-weight: 800; line-height: 1.12; margin: 10px 0 24px; letter-spacing: -.5px; }
+  .lead { font-size: 22px; color: var(--muted); line-height: 1.4; }
+  .dark .lead { color: #D6D3D1; }
+  .row { display: flex; gap: 18px; }
+  .grow { flex: 1; }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 20px; }
+  .chip { display: inline-block; padding: 5px 12px; border-radius: 999px; font-weight: 700; color: #fff; font-size: 14px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 16.5px; }
+  td, th { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.35; }
+  th { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+
+  /* ciclo agéntico */
+  .ciclo { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 6px; }
+  .paso { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 12px; min-height: 270px; display: flex; flex-direction: column; gap: 8px; }
+  .paso .n { font-size: 13px; font-weight: 800; color: var(--muted); }
+  .paso .verbo { font-size: 22px; font-weight: 800; }
+  .paso .quien { font-size: 13px; font-weight: 700; color: #fff; border-radius: 8px; padding: 3px 8px; align-self: flex-start; }
+  .paso .que { font-size: 14.5px; line-height: 1.38; }
+  .paso .sale { margin-top: auto; font-size: 12.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+  .paso.persona { border: 2.5px solid var(--ink); }
+
+  .frag { opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s; }
+  .frag.visto { opacity: 1; transform: none; }
+
+  .shot { border-radius: 12px; border: 1.5px solid var(--line); width: 100%; display: block; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+
+  .estado li { list-style: none; font-size: 17px; padding: 7px 0 7px 30px; position: relative; border-bottom: 1px solid var(--line); line-height: 1.35; }
+  .estado li::before { position: absolute; left: 0; top: 6px; font-size: 17px; }
+  .estado.ok li::before { content: "✅"; }
+  .estado.hoy li::before { content: "🔨"; }
+  .estado.dom li::before { content: "🎯"; }
+
+  .q { font-size: 21px; line-height: 1.35; padding: 14px 0 14px 54px; position: relative; border-bottom: 1px solid var(--line); }
+  .q b.num { position: absolute; left: 0; top: 10px; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 18px; }
+
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 20px; display: flex; justify-content: space-between; font-size: 13px; color: #A8A29E; }
+  .nav { position: fixed; bottom: 14px; right: 18px; color: #888; font: 13px "Segoe UI", sans-serif; }
+  .nav button { background: #222; color: #ddd; border: 1px solid #444; border-radius: 6px; padding: 6px 12px; margin-left: 6px; cursor: pointer; font-size: 14px; }
+  @media print {
+    html, body { overflow: visible; background: #fff; }
+    #stage { position: static; transform: none !important; }
+    .slide { display: flex !important; position: relative; page-break-after: always; width: 1280px; height: 720px; }
+    .frag { opacity: 1; transform: none; }
+    .nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 -->
+  <section class="slide dark">
+    <div class="kicker">Hack CChC 2026 · Track 02 · Agentes para la obra</div>
+    <div style="margin-top:auto">
+      <h1 style="font-size:88px">Vigila2</h1>
+      <p class="lead" style="font-size:32px;margin-top:16px;max-width:1000px">Que el faltante de material se sepa <b style="color:#fff">antes</b> de que pare la cuadrilla.</p>
+      <p class="lead" style="font-size:22px;margin-top:22px">Para la persona en obra, un botón: habla o saca una foto, y firma.<br>Los agentes miran, cuentan, cruzan, preguntan y proponen.</p>
+    </div>
+    <div class="row" style="margin-top:auto;gap:8px">
+      <span class="chip" style="background:var(--vigia)">Vigía · Exequiel</span>
+      <span class="chip" style="background:var(--bodega)">Bodega · Cristofer</span>
+      <span class="chip" style="background:var(--restr)">Restricciones · Mauricio</span>
+      <span class="chip" style="background:var(--aviso)">Aviso · Matías</span>
+      <span class="chip" style="background:var(--canal)">Canal · Diego</span>
+    </div>
+  </section>
+
+  <!-- 2 Problema -->
+  <section class="slide">
+    <div class="kicker">El problema · una rutina real</div>
+    <h2>El día que parte la tabiquería del piso 3…</h2>
+    <div class="row" style="align-items:stretch">
+      <div class="card grow" style="font-size:19px;line-height:1.6">
+        <div>🧱 Se necesitan <b>120 planchas</b>. Bodega cree que hay 130.</div>
+        <div>📦 30 ya estaban reservadas para otro frente.</div>
+        <div>🚚 Ayer salió un pallet al piso 2 <b>sin vale</b>.</div>
+        <div>⛔ La cuadrilla llega y <b>falta material</b>. Se entera el capataz, tarde.</div>
+        <div style="margin-top:12px;color:var(--muted)">Nadie hizo nada mal: la información no llegó a tiempo a quien tenía que actuar.</div>
+      </div>
+      <div style="width:400px;display:flex;flex-direction:column;gap:12px">
+        <div class="card"><div class="kicker" style="margin-bottom:6px">Quiénes lo viven</div><div style="font-size:17px;line-height:1.5">Jefe de obra · oficina técnica · bodeguero · capataces · subcontratos</div></div>
+        <div class="card"><div class="kicker" style="margin-bottom:6px">Hoy se resuelve con</div><div style="font-size:17px;line-height:1.5">Reunión semanal, planillas, vales en papel y WhatsApp sueltos</div></div>
+        <div class="card" style="border-left:6px solid var(--bad)"><div class="kicker" style="margin-bottom:6px">Restricción real</div><div style="font-size:17px;line-height:1.5">En terreno hay poco tiempo, mala señal y nadie va a llenar formularios</div></div>
+      </div>
+    </div>
+    <div class="foot"><span>Caso: Obra A · Edificio Mirador Los Aromos (datos ficticios de la organización) · corte del Gantt 15-dic-2027</span><span></span></div>
+  </section>
+
+  <!-- 3 Cómo actúa -->
+  <section class="slide">
+    <div class="kicker">Cómo actúa lo agéntico · el mismo caso, paso a paso</div>
+    <h2 style="margin-bottom:16px">Siete pasos; la persona aparece solo dos veces</h2>
+    <div class="ciclo">
+      <div class="paso frag"><div class="n">1 · 8:00</div><div class="verbo">Detecta</div><span class="quien" style="background:var(--restr)">Restricciones</span><div class="que">Lee el Gantt: la tabiquería del piso 3 parte hoy.</div><div class="sale">necesidad del día: 120 planchas</div></div>
+      <div class="paso frag"><div class="n">2 · 8:05</div><div class="verbo">Cruza</div><span class="quien" style="background:var(--bodega)">Bodega</span><div class="que">130 en stock − 30 reservadas = 100. <b>Faltan 20.</b> Piso 3 🟡</div><div class="sale"><code>faltante_previsto</code> · mapa 🟡</div></div>
+      <div class="paso frag"><div class="n">3 · 11:00</div><div class="verbo">Ve</div><span class="quien" style="background:var(--vigia)">Vigía</span><div class="que">La cámara del acopio ve salir un pallet no programado.</div><div class="sale">no cambia el stock: <b>pregunta</b></div></div>
+      <div class="paso frag persona"><div class="n">4 · 11:02</div><div class="verbo">Pregunta</div><span class="quien" style="background:var(--canal)">Canal → capataz</span><div class="que">Por WhatsApp o en el mapa: <b>[Piso 2] [Piso 3] [Otro]</b>. Un toque.</div><div class="sale">👤 la persona confirma</div></div>
+      <div class="paso frag"><div class="n">5 · 11:05</div><div class="verbo">Propone</div><span class="quien" style="background:#1C1917">Orquestador</span><div class="que">Junta todo en una voz: piso 3 tiene holgura, piso 7 no. Cerrar piso 2 y pedir 40 planchas.</div><div class="sale">pedido en <b>borrador</b></div></div>
+      <div class="paso frag persona"><div class="n">6 · 11:10</div><div class="verbo">Firma</div><span class="quien" style="background:#57534E">Jefe de obra</span><div class="que">Firmar · corregir · rechazar. El caso queda <b>pausado</b> hasta que decide.</div><div class="sale">👤 la persona decide</div></div>
+      <div class="paso frag"><div class="n">7 · después</div><div class="verbo">Sigue</div><span class="quien" style="background:var(--canal)">Canal + Bodega</span><div class="que">Escanea la guía del camión, cierra la brecha con evidencia. 18:00: reporte por WhatsApp.</div><div class="sale">cierra solo con evidencia</div></div>
+    </div>
+    <p class="lead frag" style="margin-top:18px;font-size:19px"><b style="color:var(--ink)">Agéntico =</b> cada agente decide qué herramienta usar con su objetivo y sus límites; el orquestador reparte, consolida y <b style="color:var(--ink)">se detiene a pedir firma</b> cuando la decisión no es suya.</p>
+  </section>
+
+  <!-- 4 Arquitectura -->
+  <section class="slide">
+    <div class="kicker">Por dentro</div>
+    <h2>Un caso = un hilo que no se pierde</h2>
+    <div class="row" style="align-items:stretch">
+      <div style="flex:1.25;display:flex;flex-direction:column;gap:10px">
+        <div class="card" style="padding:14px 18px;font-size:16px"><b>Entra un evento</b> <span style="color:var(--muted)">foto del acopio · guía escaneada · WhatsApp · reunión semanal · cada 15 min</span></div>
+        <div style="text-align:center;font-size:22px;color:var(--muted)">↓</div>
+        <div style="background:#1C1917;color:#fff;border-radius:16px;padding:16px 18px">
+          <b style="font-size:20px">Orquestador</b> <span class="mono" style="color:var(--gold);font-size:13px">LangGraph StateGraph</span>
+          <div class="mono" style="font-size:14px;line-height:1.7;margin-top:8px;color:#E7E5E4">clasificar → despachar ─┬─ vigia<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├─ bodega &nbsp;&nbsp;(en paralelo)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└─ restricciones …<br>→ consolidar → ¿necesita persona?<br>&nbsp;&nbsp;&nbsp;sí → <span style="color:var(--gold)">interrupt()</span> espera la firma → aplicar<br>&nbsp;&nbsp;&nbsp;no → aplicar → seguimiento</div>
+        </div>
+        <div style="text-align:center;font-size:22px;color:var(--muted)">↓</div>
+        <div class="card" style="padding:14px 18px;font-size:16px;background:#E9E5DA;border-color:#C9C4B8"><b>Supabase</b> · Postgres guarda el estado de cada caso · Realtime pinta el mapa · Storage guarda la evidencia</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:12px">
+        <div class="card"><div class="kicker" style="margin-bottom:6px">Continuidad</div><div style="font-size:16.5px;line-height:1.5">Si algo se cae o nadie responde, el caso sigue donde quedó. Cada 15 min se retoman los casos trabados.</div></div>
+        <div class="card"><div class="kicker" style="margin-bottom:6px">Una sola voz</div><div style="font-size:16.5px;line-height:1.5">Cinco agentes, <b>una</b> propuesta. No cinco alertas al jefe de obra.</div></div>
+        <div class="card"><div class="kicker" style="margin-bottom:6px">Trazable</div><div style="font-size:16.5px;line-height:1.5">Cada acción queda en <code>auditoria</code> con su porqué y su evidencia.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 Límites -->
+  <section class="slide">
+    <div class="kicker">Hasta dónde llega solo cada agente</div>
+    <h2>Hace solo lo que no compromete a nadie</h2>
+    <table>
+      <tr><th>Agente</th><th>Hace solo</th><th>Nunca sin una persona</th></tr>
+      <tr><td style="color:var(--vigia)">Vigía</td><td>Mira el acopio, cuenta, pregunta en el mapa</td><td>Cambiar el stock oficial · identificar personas (la cámara encuadra solo material)</td></tr>
+      <tr><td style="color:var(--bodega)">Bodega</td><td>Calcula el disponible neto, anticipa faltantes, deja pedidos en borrador</td><td>Emitir órdenes de compra</td></tr>
+      <tr><td style="color:var(--restr)">Restricciones</td><td>Pone dueño y fecha, recuerda, pide evidencia, escala si vence</td><td>Liberar una faena</td></tr>
+      <tr><td style="color:var(--aviso)">Aviso a tiempo</td><td>Recibe por voz o foto, enruta al rol correcto, recuerda al cierre</td><td>Detener o reanudar trabajos · sancionar (cultura justa)</td></tr>
+      <tr><td style="color:var(--canal)">Canal de terreno</td><td>Escanea guías, vales y QR · WhatsApp de entrada y salida · reporte 18:00</td><td>Dar por recibido un material sin guía o confirmación de bodega</td></tr>
+      <tr><td>Orquestador</td><td>Reparte, consolida, calcula holgura y costo de esperar</td><td>Reasignar cuadrillas o reprogramar: lo firma el jefe de obra</td></tr>
+    </table>
+  </section>
+
+  <!-- 6 Cinco preguntas -->
+  <section class="slide">
+    <div class="kicker">Las cinco preguntas de las bases</div>
+    <h2 style="margin-bottom:16px">Respuestas cortas</h2>
+    <table style="font-size:17px">
+      <tr><td style="width:230px">1 · Dueño</td><td><b>El jefe de obra</b> decide y firma. Cada agente tiene un rol que lo opera: bodeguero, oficina técnica, capataz, prevención.</td></tr>
+      <tr><td>2 · Cuándo actúa</td><td>Cuando pasa algo (foto del acopio, guía, WhatsApp, reunión semanal), <b>cada 15 min</b> revisa casos abiertos y a las <b>18:00</b> manda el reporte del día.</td></tr>
+      <tr><td>3 · Hasta dónde llega sola</td><td>Mira, cuenta, cruza, pregunta y <b>propone</b>. Compras, faenas, stock oficial y cuadrillas los firma una persona.</td></tr>
+      <tr><td>4 · Cómo se corrige</td><td><b>Firmar · corregir · rechazar</b>, o un toque del capataz («no salió nada»). Cada corrección queda en auditoría con su porqué y no vuelve a preguntar lo ya respondido.</td></tr>
+      <tr><td>5 · Qué necesita en una empresa real</td><td>Cubicaciones y Gantt de la obra · stock inicial de bodega · plano DXF · un celular fijo apuntando al acopio · un número de WhatsApp Business con plantillas aprobadas · un LLM con visión.</td></tr>
+    </table>
+  </section>
+
+  <!-- 7 Demo: pregunta -->
+  <section class="slide">
+    <div class="kicker">Ya funciona · mapa del Vigía</div>
+    <h2 style="margin-bottom:14px">El plano real de la obra, con el estado encima</h2>
+    <div class="row" style="align-items:flex-start">
+      <img class="shot" src="graficos/vigia-mapa-pregunta.png" alt="Mapa del Vigía con la pregunta del pallet" style="flex:1;width:auto;max-width:860px">
+      <div style="width:290px;font-size:16.5px;line-height:1.5;display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="padding:14px">🗺️ Planta y corte <b>convertidos desde el DXF</b> de la Obra A, no dibujados a mano.</div>
+        <div class="card" style="padding:14px">🟡 El piso 3 y el Acopio A en riesgo: faltan 20 planchas.</div>
+        <div class="card" style="padding:14px;border:2px solid var(--vigia)">❓ El Vigía pregunta con <b>botones grandes</b>: se responde con guantes.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 Demo: firma -->
+  <section class="slide">
+    <div class="kicker">Ya funciona · después del toque del capataz</div>
+    <h2 style="margin-bottom:14px">Una propuesta, una firma</h2>
+    <div class="row" style="align-items:flex-start">
+      <img class="shot" src="graficos/vigia-mapa-firma.png" alt="Mapa del Vigía con la propuesta para firmar" style="flex:1;width:auto;max-width:860px">
+      <div style="width:290px;font-size:16.5px;line-height:1.5;display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="padding:14px">🔴 Piso 3 pasa a rojo: el pallet fue al piso 2.</div>
+        <div class="card" style="padding:14px;border:2px solid var(--ink)">✍️ El jefe de obra ve <b>una</b> propuesta con el porqué, y firma.</div>
+        <div class="card" style="padding:14px">📜 «Qué pasó» muestra quién hizo qué y cuándo.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 Avance honesto -->
+  <section class="slide">
+    <div class="kicker">Avance · lo que es real y lo que falta</div>
+    <h2>Dónde estamos el sábado</h2>
+    <div class="row" style="align-items:stretch">
+      <div class="card grow"><div class="kicker" style="color:var(--ok);margin-bottom:6px">Hecho y probado</div>
+        <ul class="estado ok">
+          <li>Contrato de datos: 10 tablas + datos de la Obra A</li>
+          <li>6 funciones (orquestador + 5 agentes) que responden</li>
+          <li>Mapa 2D desde el DXF real + corte por piso</li>
+          <li>Flujo pregunta → propuesta → firma en el mapa</li>
+        </ul>
+      </div>
+      <div class="card grow"><div class="kicker" style="color:var(--warn);margin-bottom:6px">Hoy en la tarde</div>
+        <ul class="estado hoy">
+          <li>Orquestador con LangGraph y la pausa para firmar</li>
+          <li>Bodega calcula con los datos reales de la tabla</li>
+          <li>WhatsApp de entrada (Kapso)</li>
+          <li>Mapa conectado a Supabase en vivo</li>
+        </ul>
+      </div>
+      <div class="card grow"><div class="kicker" style="color:var(--bad);margin-bottom:6px">Domingo antes de las 14:00</div>
+        <ul class="estado dom">
+          <li>Cámara real del acopio → Vigía</li>
+          <li>Escaneo de una guía con el celular</li>
+          <li>Demo completa de punta a punta</li>
+          <li>Ensayo del pitch</li>
+        </ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:auto;font-size:17px">Hoy el mapa corre con datos simulados de la Obra A; los agentes todavía devuelven respuestas de prueba. Todo está en el repo público con su historial.</p>
+  </section>
+
+  <!-- 10 Decisiones técnicas -->
+  <section class="slide">
+    <div class="kicker">Decisiones técnicas y por qué</div>
+    <h2>Pocas piezas, elegidas por el problema</h2>
+    <table>
+      <tr><th>Elegimos</th><th>Porque</th><th>Descartamos</th></tr>
+      <tr><td>WhatsApp + foto</td><td>En terreno nadie instala otra app ni llena formularios</td><td>App nativa nueva</td></tr>
+      <tr><td>LangGraph</td><td>Pausa real para la firma (<code>interrupt</code>) y estado por caso que sobrevive caídas</td><td>Un prompt gigante sin memoria</td></tr>
+      <tr><td>Un agente por función</td><td>Cada integrante despliega lo suyo sin pisar al resto</td><td>Un solo agente que hace todo</td></tr>
+      <tr><td>Supabase</td><td>Base, tiempo real, archivos y tareas programadas en un solo lugar</td><td>Armar servidor propio</td></tr>
+      <tr><td>Plano DXF → SVG</td><td>El mapa sale del plano que la obra ya tiene, en metros</td><td>Dibujar el mapa a mano</td></tr>
+      <tr><td>TypeScript en todo</td><td>Mismos tipos en el mapa y en los agentes</td><td>Python + React separados</td></tr>
+    </table>
+  </section>
+
+  <!-- 11 Preguntas a mentores -->
+  <section class="slide">
+    <div class="kicker">Lo que queremos de ustedes</div>
+    <h2>Cuatro preguntas para los mentores</h2>
+    <div class="q"><b class="num">1</b>¿El jefe de obra firmaría desde <b>WhatsApp</b> o prefiere el <b>mapa</b> en el computador de la oficina?</div>
+    <div class="q"><b class="num">2</b>¿Qué tan común es la <b>salida de material sin vale</b>? ¿Es el dolor más fuerte o hay otro más caro?</div>
+    <div class="q"><b class="num">3</b>¿Una <b>cámara fija en el acopio</b> sería aceptada en obra (sindicato, privacidad, robo)?</div>
+    <div class="q"><b class="num">4</b>Para la demo del domingo: ¿un caso <b>profundo</b> (este faltante) o mostrar los <b>cinco</b> agentes?</div>
+  </section>
+
+  <!-- 12 Cierre -->
+  <section class="slide dark">
+    <div class="kicker">Vigila2</div>
+    <div style="margin-top:auto;margin-bottom:auto">
+      <h1 style="font-size:66px">Los agentes miran, cuentan y preguntan.<br>La obra solo firma.</h1>
+    </div>
+    <p class="lead" style="font-size:17px">Repo: github.com/hack-cchc-2026/vigila2 · Plan: ideas/plan-maestro.md · Mapa: apps/web</p>
+  </section>
+
+</div>
+<div class="nav"><span id="pg"></span><button onclick="go(-1)" aria-label="Anterior">←</button><button onclick="go(1)" aria-label="Siguiente">→</button></div>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  const frags = (k) => [...slides[k].querySelectorAll('.frag')];
+  function show(todo) {
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    if (todo !== undefined) frags(i).forEach(f => f.classList.toggle('visto', todo));
+    document.getElementById('pg').textContent = (i + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  function go(d) {
+    if (d > 0) {
+      const sig = frags(i).find(f => !f.classList.contains('visto'));
+      if (sig) { sig.classList.add('visto'); return; }
+      if (i < slides.length - 1) { i++; show(false); }
+    } else {
+      const vistos = frags(i).filter(f => f.classList.contains('visto'));
+      if (vistos.length) { vistos.at(-1).classList.remove('visto'); return; }
+      if (i > 0) { i--; show(true); }
+    }
+  }
+  function fit() {
+    const s = Math.min(innerWidth / 1280, innerHeight / 720);
+    document.getElementById('stage').style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) go(1);
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) go(-1);
+    if (e.key === 'f') document.documentElement.requestFullscreen?.();
+    if (e.key === 'a') frags(i).forEach(f => f.classList.add('visto'));
+  });
+  addEventListener('resize', fit);
+  // ?todo muestra todos los pasos de una vez (para imprimir o capturar)
+  fit(); show(new URLSearchParams(location.search).has('todo'));
+</script>
+</body>
+</html>
