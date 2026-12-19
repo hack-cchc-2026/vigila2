@@ -6,9 +6,11 @@ const Mapa3D = lazy(() => import("./libera/Mapa3D").then((m) => ({ default: m.Ma
 const Dashboard = lazy(() => import("./dashboard/Dashboard").then((m) => ({ default: m.Dashboard })));
 const Arquitectura = lazy(() => import("./arquitectura/Arquitectura").then((m) => ({ default: m.Arquitectura })));
 const Nucleos = lazy(() => import("./nucleos/Nucleos").then((m) => ({ default: m.Nucleos })));
+// Mirador se carga solo cuando se selecciona, igual que los otros modos diferidos.
+const Mirador = lazy(() => import("./mirador/Mirador").then((m) => ({ default: m.Mirador })));
 
-type Vista = "2d" | "3d" | "dash" | "nucleos" | "arq";
-const VISTAS: Vista[] = ["2d", "3d", "dash", "nucleos", "arq"];
+type Vista = "2d" | "3d" | "dash" | "nucleos" | "arq" | "mirador";
+const VISTAS: Vista[] = ["2d", "3d", "dash", "nucleos", "arq", "mirador"];
 
 export default function Raiz() {
   const q = new URLSearchParams(location.search);
@@ -32,6 +34,7 @@ export default function Raiz() {
         <button className={vista === "dash" ? "on" : ""} onClick={() => cambiar("dash")}>📊 Dashboard + WhatsApp</button>
         <button className={vista === "nucleos" ? "on" : ""} onClick={() => cambiar("nucleos")}>🧩 Núcleos</button>
         <button className={vista === "arq" ? "on" : ""} onClick={() => cambiar("arq")}>🧱 Arquitectura</button>
+        <button className={vista === "mirador" ? "on" : ""} onClick={() => cambiar("mirador")}>🏗️ Mirador Los Aromos</button>
       </nav>
       {vista === "2d" && <App />}
       <Suspense fallback={<div className="cargando">Cargando…</div>}>
@@ -39,6 +42,7 @@ export default function Raiz() {
         {vista === "dash" && <Dashboard {...historia} />}
         {vista === "nucleos" && <Nucleos />}
         {vista === "arq" && <Arquitectura />}
+        {vista === "mirador" && <Mirador />}
       </Suspense>
     </>
   );
