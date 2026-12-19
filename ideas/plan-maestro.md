@@ -1,6 +1,6 @@
 # Vigila2 · Plan maestro
 
-**Referencia final del equipo (v1, 19 de diciembre de 2026).** Junta todas las ideas del repo en un solo sistema: un orquestador y cinco agentes, uno por integrante (Exequiel, Diego, Mauricio, Matías y Cristofer), sobre el problema de la pizarra 2. Donde este documento choca con una propuesta anterior, manda este.
+**Referencia final del equipo (v1, 19 de diciembre de 2026).** Junta todas las ideas del repo en un solo sistema: un orquestador y cinco agentes, uno por integrante (Exequiel, Cristofer, Mauricio, Matías y Diego), sobre el problema de la pizarra 2. Donde este documento choca con una propuesta anterior, manda este.
 
 ![Plan maestro: problema base, entradas, orquestador con cinco agentes, estado compartido, salidas, continuidad, demo, stack y límites](graficos/plan-maestro.svg)
 
@@ -36,12 +36,12 @@ Todos los datos son ficticios. No se cargan datos personales reales.
 |---|---|---|---|---|
 | 0 | **Orquestador** | Todo el equipo | `orquestador` | Coordina, decide a quién llamar y pide la firma |
 | 1 | **Vigía**: mapa 2D + cámara | **Exequiel** | `vigia` | Materiales: ver qué sale del acopio y preguntar |
-| 2 | **Bodega** | **Diego** | `bodega` | Materiales: disponible neto y faltantes |
+| 2 | **Bodega** | **Cristofer** | `bodega` | Materiales: disponible neto y faltantes |
 | 3 | **Restricciones** | **Mauricio** | `restricciones` | Tiempo: compromisos de la reunión semanal |
 | 4 | **Aviso a tiempo** | **Matías** | `aviso` | Actores: lo que el terreno sabe y no ha dicho |
-| 5 | **Cuadrillas** | **Cristofer** | `cuadrillas` | Tiempo: qué frente avanza y cuánto cuesta esperar |
+| 5 | **Cuadrillas** | **Diego** | `cuadrillas` | Tiempo: qué frente avanza y cuánto cuesta esperar |
 
-La asignación sigue lo que cada uno ya trabajó: Diego escribió el ejemplo de materiales en [sistema-multiagente-para-la-obra.md](sistema-multiagente-para-la-obra.md), Mauricio investigó la reunión semanal y las restricciones en [vigila2-example/](vigila2-example/), y Matías propuso [aviso-a-tiempo-en-obra.md](aviso-a-tiempo-en-obra.md). Cristofer toma Cuadrillas, que cruza el Gantt con el costo de esperar.
+La asignación sigue lo que cada uno ya trabajó: Mauricio investigó la reunión semanal y las restricciones en [vigila2-example/](vigila2-example/), Matías propuso [aviso-a-tiempo-en-obra.md](aviso-a-tiempo-en-obra.md) y Diego definió el impacto en cuadrillas y secuencia y el costo de esperar en [sistema-multiagente-para-la-obra.md](sistema-multiagente-para-la-obra.md) y [Obra Continua](obra-continua.html). Cristofer toma Bodega, usando las reglas de disponibilidad de ese mismo documento.
 
 ---
 
@@ -65,18 +65,20 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 2. Si hay un cambio grande en una zona, sube la foto a Storage y crea un evento `foto_acopio`.
 3. `vigia` compara la foto con la anterior usando un LLM con visión y salida estructurada: `{ zona, material, antes, despues, confianza }`.
 4. Si la salida no estaba programada o la confianza es baja, crea una **pregunta** en el mapa. Si es clara, emite `salida_detectada`.
+5. Para no bombardear al equipo, junta en una sola pregunta los cambios de la misma zona y no vuelve a preguntar lo que ya se respondió.
 
 **Tools:** `comparar_fotos`, `registrar_salida_probable`, `preguntar_en_mapa`, `cerrar_pregunta`, `estado_zona`.
 **Escucha:** `foto_acopio`, `pregunta_respondida`. **Emite:** `salida_detectada`, `salida_confirmada`, `pregunta_creada`.
 **Solo:** mirar, contar, preguntar. **No:** cambiar el stock oficial sin confirmación ni identificar personas. La cámara encuadra solo el material.
 
-### 2 · Bodega (Diego)
+### 2 · Bodega (Cristofer)
 
 **Qué resuelve:** el faltante se descubre el día en que se necesita.
 
 - Lleva stock, reservas, pedidos en camino y recepciones por material, desde las cubicaciones del presupuesto de la Obra A.
 - Calcula el **disponible neto** para una fecha: stock − reservas + lo que llega con guía confirmada. Una promesa del proveedor no es recepción.
-- Proyecta faltantes cruzando lo que pide cada actividad del Gantt con lo disponible.
+- Proyecta faltantes cruzando la tabla `necesidades` (qué pide cada actividad del Gantt) con lo disponible. Si una cantidad no está en las cubicaciones, la pide a la oficina técnica: no la inventa.
+- Una recepción parcial baja la brecha (faltan 20, llegan 12: faltan 8) y bodega confirma el saldo antes de que el frente parta.
 - Registra la guía de despacho desde una foto.
 
 **Tools:** `consultar_stock`, `disponible_neto`, `registrar_movimiento`, `registrar_recepcion`, `proyectar_faltantes`.
@@ -94,7 +96,7 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 
 **Tools:** `importar_lookahead`, `leer_gantt`, `crear_restriccion`, `pedir_evidencia`, `liberar_restriccion`, `listar_en_riesgo`.
 **Escucha:** `reunion_semanal`, `faltante_previsto`, `aviso_creado`. **Emite:** `restriccion_creada`, `restriccion_en_riesgo`, `restriccion_liberada`.
-**Solo:** registrar, recordar, insistir. **No:** liberar una faena (eso lo firma una persona).
+**Solo:** registrar, recordar, insistir. **No:** liberar una faena (eso lo firma una persona). Liberar una restricción de material tampoco autoriza iniciar el trabajo: siguen las aprobaciones habituales de la obra.
 
 ### 4 · Aviso a tiempo (Matías)
 
@@ -110,13 +112,14 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 **Escucha:** `aviso_recibido`, `cierre_jornada`. **Emite:** `aviso_creado`, `aviso_cerrado`.
 **Solo:** recibir, ordenar, enrutar y recordar. **No:** detener ni reanudar trabajos, ni sancionar.
 
-### 5 · Cuadrillas (Cristofer)
+### 5 · Cuadrillas (Diego)
 
 **Qué resuelve:** cuando falta algo, se para toda la cuadrilla aunque otro frente podría avanzar.
 
 - Sabe qué frente está habilitado, qué dependencias tiene cada actividad y cuánta **holgura** le queda en el Gantt.
+- Si un sector puede avanzar, no se detiene toda la cuadrilla: informa qué sigue habilitado, hasta cuándo y qué falta.
 - Propone alternativas: mover la cuadrilla a otro frente o reordenar pisos.
-- Compara el costo de esperar contra el de reasignar, con la mano de obra del APU. No presenta ahorros hipotéticos como reales.
+- Compara el costo de esperar contra el de reasignar, con la mano de obra del APU. Lo presenta como **exposición estimada**, nunca como horas ahorradas.
 
 **Tools:** `frentes_habilitados`, `holgura_actividad`, `dependencias`, `costo_espera`, `comparar_alternativas`.
 **Escucha:** `faltante_previsto`, `restriccion_en_riesgo`. **Emite:** `frente_bloqueado`, `frente_habilitado`, `alternativa_propuesta`.
@@ -151,6 +154,7 @@ Es lo único que todos tocan. Vive en `supabase/migrations/` y `supabase/functio
 |---|---|
 | `zonas` | Acopios, bodega, frentes y pisos, con polígono en metros sobre el DXF |
 | `inventario` | Stock por material y zona |
+| `necesidades` | Qué material pide cada actividad del Gantt, cuánto y para cuándo (desde las cubicaciones; si falta, se pregunta a la OT) |
 | `movimientos` | Entradas y salidas: guía, salida detectada o confirmada, con evidencia |
 | `restricciones` | Tipo, frente, dueño, fecha requerida, estado y evidencia |
 | `avisos` | Qué, dónde, si hay peligro, foto o audio, rol asignado, estado |
@@ -215,10 +219,10 @@ supabase/
     _shared/              ← contrato.ts, llm.ts, db.ts (todo el equipo)
     orquestador/          ← todo el equipo
     vigia/                ← Exequiel
-    bodega/               ← Diego
+    bodega/               ← Cristofer
     restricciones/        ← Mauricio
     aviso/                ← Matías
-    cuadrillas/           ← Cristofer
+    cuadrillas/           ← Diego
 scripts/
   dxf-a-mapa.ts           ← convierte el DXF de la planta a SVG para el mapa
 ideas/                    ← propuestas y material de referencia
@@ -255,6 +259,13 @@ Obra A, **15-dic-2027**, fecha de corte del Gantt. Datos ficticios.
 6. **11:10 · Jefe de obra.** Aprueba en la bandeja. El orquestador retoma el caso, el mapa se actualiza y queda el seguimiento hasta que llegue la guía.
 
 En paralelo, un maestro avisa por voz *"me entregaron fierro de otro diámetro"*. Aviso a tiempo lo enruta a bodega y al capataz del piso 7, que está en la ruta crítica.
+
+**Qué medimos** (sin presentar horas hipotéticamente ahorradas como resultado):
+
+- **Anticipación del aviso:** cuántas horas antes de la necesidad se detectó el faltante.
+- **Restricciones liberadas a tiempo:** cuántas se resolvieron antes de su fecha requerida.
+- **Horas efectivamente esperadas** por las cuadrillas.
+- **Salidas sin registro** que la cámara detectó y que alguien confirmó en el mapa.
 
 ## 11. Las cinco preguntas de las bases
 
