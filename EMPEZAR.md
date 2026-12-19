@@ -2,14 +2,9 @@
 
 > Plan completo: [ideas/plan-maestro.md](ideas/plan-maestro.md) · Presentación: [ideas/presentacion-equipo.html](ideas/presentacion-equipo.html)
 
-## Con Pi (o Claude)
+## Con un asistente de código
 
-`AGENTS.md` tiene el contexto y las reglas; Pi lo carga solo. Además:
-
-| En Pi | Para qué |
-|---|---|
-| skill `agente-vigila2` | Implementar tu agente según el contrato y probarlo (`/skill:agente-vigila2`) |
-| `/subir` | Rama, commit, pull de main, push y PR, sin `--force` ni claves |
+`AGENTS.md` tiene el contexto, las reglas y los comandos; Pi y Claude lo cargan solos. Para subir tu trabajo, sigue **Reglas** al final de esta página.
 
 ## Quién hace qué
 
