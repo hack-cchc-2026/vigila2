@@ -40,3 +40,9 @@
 .nuc-tabla th, .nuc-tabla td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1B2C45; vertical-align: top; }
 .nuc-tabla th { color: #8FA3BC; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
 .nuc-tabla td:first-child { font-weight: 700; }
+
+.nuc-equipo { display: flex; flex-wrap: wrap; gap: 8px; }
+.nuc-equipo li { list-style: none; display: flex; align-items: center; gap: 8px; background: #0B1220; border: 1px solid #1B2C45; border-radius: 12px; padding: 8px 12px; font-size: 13.5px; color: #C9D5E3; }
+.nuc-equipo b { color: #fff; }
+.nuc-puntos { display: inline-flex; gap: 3px; }
+.nuc-equipo .nuc-punto { margin-top: 0; width: 10px; height: 10px; }

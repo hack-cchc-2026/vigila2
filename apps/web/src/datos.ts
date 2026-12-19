@@ -155,7 +155,7 @@ export function responderDemo(o: EstadoObra, id: string, respuesta: string): Est
       : o.aprobaciones,
     bitacora: [
       ...o.bitacora,
-      { hora: "11:02", agente: "canal", texto: `Capataz responde con un toque: «${respuesta}».` },
+      { hora: "11:02", agente: "whatsapp", texto: `Capataz responde con un toque: «${respuesta}».` },
       ...(rojo ? [{ hora: "11:05", agente: "orquestador", texto: "Piso 3 en rojo. Propuesta lista para firmar." }] : []),
     ],
   };

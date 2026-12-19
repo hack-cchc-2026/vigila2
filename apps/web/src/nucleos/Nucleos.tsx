@@ -1,6 +1,6 @@
-// Pestaña «Núcleos»: los 5 agentes + orquestador, con autor, fuentes y funcionalidades.
+// Pestaña «Núcleos»: los 6 agentes + orquestador, con autor, fuentes y funcionalidades.
 import { useState } from "react";
-import { ESTADOS, Estado, FUENTES, NUCLEOS } from "./datos";
+import { EQUIPO, ESTADOS, Estado, FUENTES, NUCLEOS } from "./datos";
 import "./nucleos.css";
 
 const ORDEN: Estado[] = ["hecho", "demo", "plan"];
@@ -15,7 +15,7 @@ export function Nucleos() {
       <header className="nuc-cab">
         <div>
           <div className="nuc-kicker">Vigila2 · Track 02 · Agentes para la obra</div>
-          <h1>Los 5 núcleos</h1>
+          <h1>Los núcleos: 6 agentes + orquestador</h1>
           <p className="nuc-sub">Quién lo hace, de dónde lee y qué hace cada agente. Proponer sí; comprar, liberar o cambiar stock lo firma una persona.</p>
         </div>
         <div className="nuc-filtros" role="group" aria-label="Filtrar funcionalidades por estado">
@@ -29,6 +29,19 @@ export function Nucleos() {
           ))}
         </div>
       </header>
+
+      <ul className="nuc-equipo" aria-label="Equipo">
+        {EQUIPO.map((e) => (
+          <li key={e.persona}>
+            <span className="nuc-puntos">
+              {e.colores.map((c) => (
+                <span key={c} className="nuc-punto" style={{ background: c }} />
+              ))}
+            </span>
+            <b>{e.persona}</b> {e.rol}
+          </li>
+        ))}
+      </ul>
 
       <div className="nuc-grilla">
         {NUCLEOS.map((n) => {

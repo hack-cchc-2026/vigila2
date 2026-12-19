@@ -8,7 +8,7 @@
   :root {
     --bg: #F6F5F1; --ink: #1C1917; --muted: #57534E; --line: #D6D3CB; --card: #FFFFFF;
     --dark: #1F2937; --gold: #FCD34D; --ok: #16A34A; --warn: #EAB308; --bad: #DC2626;
-    --vigia: #0F766E; --bodega: #B45309; --restr: #4338CA; --aviso: #B91C1C; --canal: #15803D;
+    --vigia: #0F766E; --bodega: #B45309; --restr: #4338CA; --aviso: #B91C1C; --canal: #15803D; --escaneo: #A21CAF; --whatsapp: #15803D;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #111; overflow: hidden; }
@@ -93,9 +93,9 @@
     <div class="row" style="margin-top:auto;gap:8px">
       <span class="chip" style="background:var(--vigia)">Vigía · Exequiel</span>
       <span class="chip" style="background:var(--bodega)">Bodega · Cristofer</span>
-      <span class="chip" style="background:var(--restr)">Restricciones · Mauricio</span>
-      <span class="chip" style="background:var(--aviso)">Aviso · Matías</span>
-      <span class="chip" style="background:var(--canal)">Canal · Diego</span>
+      <span class="chip" style="background:var(--restr)">Restricciones + Escaneo · Mauricio</span>
+      <span class="chip" style="background:var(--aviso)">Aviso + WhatsApp · Matías</span>
+      <span class="chip" style="background:#57534E">Presentación y demo · Diego</span>
     </div>
   </section>
 
@@ -128,10 +128,10 @@
       <div class="paso frag"><div class="n">1 · 8:00</div><div class="verbo">Detecta</div><span class="quien" style="background:var(--restr)">Restricciones</span><div class="que">Lee el Gantt: la tabiquería del piso 3 parte hoy.</div><div class="sale">necesidad del día: 120 planchas</div></div>
       <div class="paso frag"><div class="n">2 · 8:05</div><div class="verbo">Cruza</div><span class="quien" style="background:var(--bodega)">Bodega</span><div class="que">130 en stock − 30 reservadas = 100. <b>Faltan 20.</b> Piso 3 🟡</div><div class="sale"><code>faltante_previsto</code> · mapa 🟡</div></div>
       <div class="paso frag"><div class="n">3 · 11:00</div><div class="verbo">Ve</div><span class="quien" style="background:var(--vigia)">Vigía</span><div class="que">La cámara del acopio ve salir un pallet no programado.</div><div class="sale">no cambia el stock: <b>pregunta</b></div></div>
-      <div class="paso frag persona"><div class="n">4 · 11:02</div><div class="verbo">Pregunta</div><span class="quien" style="background:var(--canal)">Canal → capataz</span><div class="que">Por WhatsApp o en el mapa: <b>[Piso 2] [Piso 3] [Otro]</b>. Un toque.</div><div class="sale">👤 la persona confirma</div></div>
+      <div class="paso frag persona"><div class="n">4 · 11:02</div><div class="verbo">Pregunta</div><span class="quien" style="background:var(--whatsapp)">WhatsApp → capataz</span><div class="que">Por WhatsApp o en el mapa: <b>[Piso 2] [Piso 3] [Otro]</b>. Un toque.</div><div class="sale">👤 la persona confirma</div></div>
       <div class="paso frag"><div class="n">5 · 11:05</div><div class="verbo">Propone</div><span class="quien" style="background:#1C1917">Orquestador</span><div class="que">Junta todo en una voz: piso 3 tiene holgura, piso 7 no. Cerrar piso 2 y pedir 40 planchas.</div><div class="sale">pedido en <b>borrador</b></div></div>
       <div class="paso frag persona"><div class="n">6 · 11:10</div><div class="verbo">Firma</div><span class="quien" style="background:#57534E">Jefe de obra</span><div class="que">Firmar · corregir · rechazar. El caso queda <b>pausado</b> hasta que decide.</div><div class="sale">👤 la persona decide</div></div>
-      <div class="paso frag"><div class="n">7 · después</div><div class="verbo">Sigue</div><span class="quien" style="background:var(--canal)">Canal + Bodega</span><div class="que">Escanea la guía del camión, cierra la brecha con evidencia. 18:00: reporte por WhatsApp.</div><div class="sale">cierra solo con evidencia</div></div>
+      <div class="paso frag"><div class="n">7 · después</div><div class="verbo">Sigue</div><span class="quien" style="background:var(--escaneo)">Escaneo + Bodega</span><div class="que">Escanea la guía del camión, cierra la brecha con evidencia. 18:00: reporte por WhatsApp.</div><div class="sale">cierra solo con evidencia</div></div>
     </div>
     <p class="lead frag" style="margin-top:18px;font-size:19px"><b style="color:var(--ink)">Agéntico =</b> cada agente decide qué herramienta usar con su objetivo y sus límites; el orquestador reparte, consolida y <b style="color:var(--ink)">se detiene a pedir firma</b> cuando la decisión no es suya.</p>
   </section>
@@ -169,7 +169,8 @@
       <tr><td style="color:var(--bodega)">Bodega</td><td>Calcula el disponible neto, anticipa faltantes, deja pedidos en borrador</td><td>Emitir órdenes de compra</td></tr>
       <tr><td style="color:var(--restr)">Restricciones</td><td>Pone dueño y fecha, recuerda, pide evidencia, escala si vence</td><td>Liberar una faena</td></tr>
       <tr><td style="color:var(--aviso)">Aviso a tiempo</td><td>Recibe por voz o foto, enruta al rol correcto, recuerda al cierre</td><td>Detener o reanudar trabajos · sancionar (cultura justa)</td></tr>
-      <tr><td style="color:var(--canal)">Canal de terreno</td><td>Escanea guías, vales y QR · WhatsApp de entrada y salida · reporte 18:00</td><td>Dar por recibido un material sin guía o confirmación de bodega</td></tr>
+      <tr><td style="color:var(--escaneo)">Escaneo</td><td>Lee guías, vales, facturas y QR · avance con foto</td><td>Dar por recibido un material sin guía o confirmación de bodega</td></tr>
+      <tr><td style="color:var(--whatsapp)">WhatsApp</td><td>Recibe, clasifica y responde «¿cómo vamos?» · reporte 18:00</td><td>Escribir primero sin plantilla aprobada (regla de WhatsApp)</td></tr>
       <tr><td>Orquestador</td><td>Reparte, consolida, calcula holgura y costo de esperar</td><td>Reasignar cuadrillas o reprogramar: lo firma el jefe de obra</td></tr>
     </table>
   </section>
@@ -217,7 +218,7 @@
 
   <!-- 9 Núcleos -->
   <section class="slide">
-    <div class="kicker">Los cinco núcleos · quién, con qué datos, qué hace</div>
+    <div class="kicker">Los núcleos · quién, con qué datos, qué hace</div>
     <h2 style="margin-bottom:12px">Cada agente tiene dueño, fuente y límite</h2>
     <table class="nuc">
       <tr><th>Núcleo</th><th>Lee de</th><th>Hace</th><th>Estado</th></tr>
@@ -225,8 +226,9 @@
       <tr><td><span class="b" style="background:var(--bodega)"></span>Bodega<span class="au">Cristofer</span></td><td>Presupuesto (cubicaciones, APU) · <code>inventario</code>, <code>necesidades</code> · guías escaneadas</td><td>Disponible neto = stock − reservado + recibido con guía; faltantes por fecha; pedido en borrador</td><td class="st">🟡 demo fija</td></tr>
       <tr><td><span class="b" style="background:var(--restr)"></span>Restricciones<span class="au">Mauricio</span></td><td>Carta Gantt (corte 15-dic-2027) · lookahead de la reunión semanal</td><td>Fecha requerida por restricción, seguimiento con evidencia, escala si vence, planilla a 2 semanas, PPC</td><td class="st">🟡 demo fija</td></tr>
       <tr><td><span class="b" style="background:var(--aviso)"></span>Aviso a tiempo<span class="au">Matías</span></td><td>Voz o foto del terreno · <code>avisos</code></td><td>Qué, dónde y si hay peligro; enruta al rol con cultura justa; recuerda abiertos al cierre</td><td class="st">🟡 demo fija</td></tr>
-      <tr><td><span class="b" style="background:var(--canal)"></span>Canal de terreno<span class="au">Diego</span></td><td>Fotos de guías, vales y QR · WhatsApp vía Kapso</td><td>Escanea guía → material y cantidad, cruza con el pedido; «¿cómo vamos?» por WhatsApp; reporte 18:00</td><td class="st">✅ web · 🟡 función</td></tr>
-      <tr><td><span class="b" style="background:var(--ink)"></span>Orquestador<span class="au">Todo el equipo</span></td><td>Eventos de los cinco · holgura del Gantt</td><td>Llama solo a los necesarios, consolida en una propuesta, pide la firma. <code>informe</code> responde con datos de la base</td><td class="st">🟡 v0 · ✅ informe</td></tr>
+      <tr><td><span class="b" style="background:var(--escaneo)"></span>Escaneo<span class="au">Mauricio</span></td><td>Fotos de guías, vales, facturas y QR · planos</td><td>Lee la guía → material y cantidad, cruza con el pedido; QR del acopio; avance con foto</td><td class="st">✅ web · 🟡 función</td></tr>
+      <tr><td><span class="b" style="background:var(--whatsapp)"></span>WhatsApp<span class="au">Matías</span></td><td>Mensajes, audios y fotos vía Kapso</td><td>«¿Cómo vamos?» con <code>informe</code>; avisos a Aviso, guías a Escaneo; reporte 18:00</td><td class="st">✅ web · 🟡 función</td></tr>
+      <tr><td><span class="b" style="background:var(--ink)"></span>Orquestador<span class="au">Todo el equipo</span></td><td>Eventos de los seis · holgura del Gantt</td><td>Llama solo a los necesarios, consolida en una propuesta, pide la firma. <code>informe</code> responde con datos de la base</td><td class="st">🟡 v0 · ✅ informe</td></tr>
     </table>
     <p class="lead" style="margin-top:auto;font-size:15px">✅ funciona · 🟡 la función responde con un resultado de prueba. Ninguno compra, libera faenas ni cambia stock: eso lo firma una persona.</p>
   </section>
@@ -240,12 +242,12 @@
       <tr><td>Obra A · Mirador Los Aromos</td><td>CChC (ficticia)</td><td>14 pisos, 108 deptos · presupuesto con cubicaciones y APU · Gantt con ruta crítica y curva S · memorias · 8 planos DXF/PDF</td><td>Todos</td></tr>
       <tr><td>Obra B · Parque Los Boldos</td><td>CChC (ficticia)</td><td>3 pisos, mismo paquete</td><td>Prueba de que no está amarrado a una obra</td></tr>
       <tr><td>Bases Hack CChC 2026</td><td>CChC</td><td>Track 02, rúbrica, las cinco preguntas</td><td>Diseño y pitch</td></tr>
-      <tr><td><code>vigila2-example/</code></td><td>Mauricio</td><td>Contexto, actores, flujos, rutina de terreno, restricciones</td><td>Restricciones, Canal</td></tr>
+      <tr><td><code>vigila2-example/</code></td><td>Mauricio</td><td>Contexto, actores, flujos, rutina de terreno, restricciones</td><td>Restricciones, Escaneo</td></tr>
       <tr><td>Aviso a tiempo</td><td>Matías</td><td>Aviso por voz o foto, sin señal, cultura justa</td><td>Aviso</td></tr>
-      <tr><td>Sistema multiagente · Obra Continua</td><td>Diego</td><td>Disponible neto, una sola voz, costo de esperar, aprobación humana</td><td>Bodega, Orquestador, Canal</td></tr>
+      <tr><td>Sistema multiagente · Obra Continua</td><td>Diego</td><td>Disponible neto, una sola voz, costo de esperar, aprobación humana</td><td>Bodega, Orquestador, WhatsApp</td></tr>
       <tr><td>Libera · Edge Functions · pizarras</td><td>Exequiel</td><td>Cámara en el acopio, semáforo por frente, un agente por función</td><td>Vigía, arquitectura</td></tr>
       <tr><td>YOLOv8n (COCO)</td><td>Ultralytics, AGPL-3.0</td><td>Detección de objetos en el navegador (ONNX)</td><td>Cámara del Vigía</td></tr>
-      <tr><td>API de WhatsApp</td><td>Kapso</td><td>Entrada y salida de mensajes con webhooks firmados</td><td>Canal</td></tr>
+      <tr><td>API de WhatsApp</td><td>Kapso</td><td>Entrada y salida de mensajes con webhooks firmados</td><td>WhatsApp</td></tr>
     </table>
   </section>
 
@@ -257,7 +259,7 @@
       <div class="card grow"><div class="kicker" style="color:var(--ok);margin-bottom:6px">Hecho y probado</div>
         <ul class="estado ok">
           <li>Contrato de datos: 10 tablas + datos de la Obra A</li>
-          <li>7 funciones que responden (orquestador, 5 agentes, informe)</li>
+          <li>8 funciones que responden (orquestador, 6 agentes, informe)</li>
           <li>Mapa 2D desde el DXF + mapa 3D con el agente visible</li>
           <li>Cámara YOLO en el navegador · escáner de guías</li>
           <li>Dashboard, voz y WhatsApp simulado</li>
@@ -274,7 +276,7 @@
       <div class="card grow"><div class="kicker" style="color:var(--bad);margin-bottom:6px">Domingo antes de las 14:00</div>
         <ul class="estado dom">
           <li>Foto de la cámara → evento al Vigía</li>
-          <li>Lectura real de la guía en <code>canal</code></li>
+          <li>Lectura real de la guía en <code>escaneo</code></li>
           <li>Demo completa de punta a punta</li>
           <li>Ensayo del pitch</li>
         </ul>

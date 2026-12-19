@@ -15,7 +15,8 @@ const RUTA: Partial<Record<TipoEvento, Agente[]>> = {
   salida_confirmada: ["bodega", "restricciones"],
   guia_recibida: ["bodega"],
   faltante_previsto: ["restricciones"],
-  whatsapp_recibido: ["canal"],
+  whatsapp_recibido: ["whatsapp"],
+  documento_escaneado: ["bodega"],
   aviso_recibido: ["aviso"],
   reunion_semanal: ["restricciones", "bodega"],
 };

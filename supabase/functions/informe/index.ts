@@ -1,6 +1,6 @@
-// Informe · responde "¿cómo vamos?" con los datos de la base. Dueño: equipo (lo usan canal/WhatsApp y la voz).
+// Informe · responde "¿cómo vamos?" con los datos de la base. Dueño: equipo (lo usan whatsapp y la voz).
 // POST { "pregunta": "¿cómo vamos?" }  →  { "texto": "...", "datos": {...} }
-// canal (Diego) lo llama cuando un mensaje de WhatsApp pide estado, informe o pendientes.
+// whatsapp (Matías) lo llama cuando un mensaje de WhatsApp pide estado, informe o pendientes.
 import { db } from "../_shared/supabase.ts";
 
 const cors = {
