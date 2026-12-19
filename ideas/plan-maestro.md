@@ -1,6 +1,6 @@
 # Vigila2 · Plan maestro
 
-**Referencia final del equipo (v1, 19 de diciembre de 2026).** Junta todas las ideas del repo en un solo sistema: un orquestador y cinco agentes, uno por integrante, sobre el problema de la pizarra 2. Donde este documento choca con una propuesta anterior, manda este.
+**Referencia final del equipo (v1, 19 de diciembre de 2026).** Junta todas las ideas del repo en un solo sistema: un orquestador y cinco agentes, uno por integrante (Exequiel, Diego, Mauricio, Matías y Cristofer), sobre el problema de la pizarra 2. Donde este documento choca con una propuesta anterior, manda este.
 
 ![Plan maestro: problema base, entradas, orquestador con cinco agentes, estado compartido, salidas, continuidad, demo, stack y límites](graficos/plan-maestro.svg)
 
@@ -37,11 +37,11 @@ Todos los datos son ficticios. No se cargan datos personales reales.
 | 0 | **Orquestador** | Todo el equipo | `orquestador` | Coordina, decide a quién llamar y pide la firma |
 | 1 | **Vigía**: mapa 2D + cámara | **Exequiel** | `vigia` | Materiales: ver qué sale del acopio y preguntar |
 | 2 | **Bodega** | **Diego** | `bodega` | Materiales: disponible neto y faltantes |
-| 3 | **Restricciones** | **MauriiWhite** | `restricciones` | Tiempo: compromisos de la reunión semanal |
+| 3 | **Restricciones** | **Mauricio** | `restricciones` | Tiempo: compromisos de la reunión semanal |
 | 4 | **Aviso a tiempo** | **Matías** | `aviso` | Actores: lo que el terreno sabe y no ha dicho |
-| 5 | **Cuadrillas** | **Integrante 5** (por confirmar) | `cuadrillas` | Tiempo: qué frente avanza y cuánto cuesta esperar |
+| 5 | **Cuadrillas** | **Cristofer** | `cuadrillas` | Tiempo: qué frente avanza y cuánto cuesta esperar |
 
-La asignación sigue lo que cada uno ya trabajó: Diego escribió el ejemplo de materiales en [sistema-multiagente-para-la-obra.md](sistema-multiagente-para-la-obra.md), MauriiWhite investigó la reunión semanal y las restricciones en [vigila2-example/](vigila2-example/), y Matías propuso [aviso-a-tiempo-en-obra.md](aviso-a-tiempo-en-obra.md). Si el equipo es de cuatro, Cuadrillas se reparte entre Diego y MauriiWhite.
+La asignación sigue lo que cada uno ya trabajó: Diego escribió el ejemplo de materiales en [sistema-multiagente-para-la-obra.md](sistema-multiagente-para-la-obra.md), Mauricio investigó la reunión semanal y las restricciones en [vigila2-example/](vigila2-example/), y Matías propuso [aviso-a-tiempo-en-obra.md](aviso-a-tiempo-en-obra.md). Cristofer toma Cuadrillas, que cruza el Gantt con el costo de esperar.
 
 ---
 
@@ -83,7 +83,7 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 **Escucha:** `salida_confirmada`, `guia_recibida`, `restriccion_creada`. **Emite:** `faltante_previsto`, `stock_actualizado`.
 **Solo:** calcular y avisar. **No:** emitir órdenes de compra (deja el pedido en borrador para que una persona lo firme).
 
-### 3 · Restricciones (MauriiWhite)
+### 3 · Restricciones (Mauricio)
 
 **Qué resuelve:** entre una reunión semanal y la siguiente nadie sigue las restricciones.
 
@@ -110,7 +110,7 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 **Escucha:** `aviso_recibido`, `cierre_jornada`. **Emite:** `aviso_creado`, `aviso_cerrado`.
 **Solo:** recibir, ordenar, enrutar y recordar. **No:** detener ni reanudar trabajos, ni sancionar.
 
-### 5 · Cuadrillas (Integrante 5)
+### 5 · Cuadrillas (Cristofer)
 
 **Qué resuelve:** cuando falta algo, se para toda la cuadrilla aunque otro frente podría avanzar.
 
@@ -216,9 +216,9 @@ supabase/
     orquestador/          ← todo el equipo
     vigia/                ← Exequiel
     bodega/               ← Diego
-    restricciones/        ← MauriiWhite
+    restricciones/        ← Mauricio
     aviso/                ← Matías
-    cuadrillas/           ← Integrante 5
+    cuadrillas/           ← Cristofer
 scripts/
   dxf-a-mapa.ts           ← convierte el DXF de la planta a SVG para el mapa
 ideas/                    ← propuestas y material de referencia
