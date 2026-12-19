@@ -1,0 +1,71 @@
+# Vigila2 · instrucciones para agentes de código (Pi, Claude, etc.)
+
+Hack CChC 2026 · Track 02 «Agentes para la obra». Repo **público**. Entrega: domingo 20-dic-2026 antes de las 14:00.
+Plan completo: `ideas/plan-maestro.md` · Cómo partir: `EMPEZAR.md`.
+
+## Regla de oro
+
+Para la persona en obra, **un botón**: habla o saca una foto, y firma. Los agentes miran, cuentan, cruzan, preguntan y proponen.
+Si dudas entre dos diseños, gana el que deja menos trabajo a la persona.
+
+## Sistema
+
+Un orquestador + 5 agentes, cada uno una Supabase Edge Function (Deno + TypeScript):
+
+| Función | Agente | Dueño |
+|---|---|---|
+| `supabase/functions/orquestador` | Reparte, consolida en una voz, holgura del Gantt, pide la firma | Todos |
+| `supabase/functions/vigia` + `apps/web` | Mapa 2D/3D + cámara del acopio | Exequiel |
+| `supabase/functions/bodega` | Disponible neto, faltantes, pedidos en borrador | Cristofer |
+| `supabase/functions/restricciones` | Reunión semanal + Gantt, sigue cada restricción | Mauricio |
+| `supabase/functions/aviso` | Error, duda o riesgo por voz o foto, cultura justa | Matías |
+| `supabase/functions/canal` | Escaneo (guías, vales, QR) + WhatsApp con Kapso | Diego |
+
+Trabaja solo en la carpeta del agente que te pidieron. No toques la de otro dueño sin que lo pidan.
+
+## Contrato (no lo cambies sin un PR propio)
+
+- Tablas: `supabase/migrations/20261219000000_contrato.sql` (zonas, inventario, necesidades, movimientos, restricciones, avisos, preguntas, aprobaciones, eventos, auditoria).
+- Tipos Zod: `supabase/functions/_shared/contrato.ts` → `Mision` (lo que pide el orquestador) y `Resultado` (lo que devuelve el agente: `resumen`, `datos`, `evidencia`, `requierePersona`).
+- Cada agente se sirve con `servirAgente(nombre, resolver)` de `_shared/agente.ts`. Solo implementas `resolver(mision)`.
+- Cliente de base de datos: `db()` de `_shared/supabase.ts` (service role, solo en el servidor).
+- `zonas.poligono`: metros, origen en el cruce eje 1 / eje A de la Obra A; x hacia el eje 9, y hacia el eje D.
+
+## Límites de los agentes (no negociables)
+
+- Proponer sí; **comprar, liberar faenas, cambiar stock oficial o reasignar cuadrillas lo firma una persona** (`requierePersona: true` → tabla `aprobaciones`).
+- Todo resultado lleva `evidencia` (foto, guía, fila del Gantt). Si falta un dato, se pregunta a la persona: no se inventa.
+- La cámara encuadra material, **nunca identifica personas**. Avisos con cultura justa: se miran avisos, no personas.
+
+## Comandos
+
+```bash
+# agentes (Deno vía npx; no hace falta instalar nada)
+npx -y deno@2 check supabase/functions/<agente>/index.ts
+npx supabase functions serve <agente> --env-file .env
+curl -X POST http://localhost:54321/functions/v1/<agente> -H "Content-Type: application/json" \
+  -d '{"casoId":"demo-1","agente":"<agente>","pedido":"faltante_previsto","contexto":{}}'
+
+# web (React + Vite)
+cd apps/web && npm install && npm run dev      # ?vista=3d para el mapa 3D de Libera
+npx tsc --noEmit -p apps/web && (cd apps/web && npx vite build)
+```
+
+Antes de decir «listo»: corre el check o el build de lo que tocaste y prueba el caso de la demo.
+
+## Datos de la demo
+
+Obra A · Edificio Mirador Los Aromos (ficticia), corte del Gantt 15-dic-2027. Fuentes en `ideas/recursos/`.
+Caso principal: tabiquería piso 3 necesita 120 planchas; 130 en stock − 30 reservadas = faltan 20; la cámara ve salir un pallet; el capataz responde; el orquestador propone; el jefe de obra firma.
+
+## Git y seguridad (obligatorio)
+
+- Rama nueva por tarea (`agente/<nombre>`, `idea/<tema>`), commits pequeños, PR a `main`. Antes de subir: `git pull` de `main`.
+- **Nunca** `git push --force`, nunca subir `.env`, claves, tokens ni números de teléfono. Las claves van en `.env` (ignorado) o `npx supabase secrets set`.
+- Sin datos personales reales: el repo es público y las bases lo prohíben. Datos de demo ficticios.
+- `_laboratorio/` es local y no se sube.
+
+## Estilo
+
+- Español en código, comentarios, commits y textos de la interfaz.
+- Respuestas al equipo: cortas, directas y visuales (tablas, listas). Sin rodeos.
