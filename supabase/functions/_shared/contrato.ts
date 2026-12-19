@@ -2,7 +2,7 @@
 // Cualquier cambio a este archivo va en un PR propio, revisado por el equipo.
 import { z } from "npm:zod@3";
 
-export const Agente = z.enum(["vigia", "bodega", "restricciones", "aviso", "canal"]);
+export const Agente = z.enum(["vigia", "bodega", "restricciones", "aviso", "escaneo", "whatsapp"]);
 export type Agente = z.infer<typeof Agente>;
 
 export const TipoEvento = z.enum([

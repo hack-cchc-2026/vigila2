@@ -6,7 +6,7 @@ servirAgente("bodega", async (mision) => {
   // TODO(Cristofer):
   // 1. disponible_neto(material, fecha) = stock - reservado + recepciones con guía confirmada
   // 2. proyectar_faltantes: cruzar `necesidades` con lo disponible
-  // 3. registrar_recepcion: guías/vales que llegan escaneados desde `canal`
+  // 3. registrar_recepcion: guías/vales que llegan escaneados desde `escaneo`
   // 4. Si falta una cantidad en `necesidades`, preguntar a la OT: no inventar
   return {
     resumen: "Tabiquería piso 3 necesita 120 planchas; disponibles 100: faltan 20 (demo).",
