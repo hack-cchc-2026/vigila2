@@ -2,6 +2,8 @@
 
 **Idea para conversar; no es una decisión tomada.** Recoge lo que dibujamos en la pizarra (un orquestador al centro, agentes especializados alrededor y un solo repo donde cada integrante aporta funcionalidades) y le da una forma técnica que permita desarrollar en paralelo.
 
+Fotos de la pizarra: [problema y funcionalidades](pizarra-2-problema.jpeg) · [orquestador y agentes](pizarra-1-arquitectura.jpeg).
+
 Complementa a [sistema-multiagente-para-la-obra.md](sistema-multiagente-para-la-obra.md): ese documento dice **qué** hacen los agentes; este propone **cómo** se construyen y cómo mantienen la continuidad.
 
 ## Problema que atacamos
