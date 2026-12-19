@@ -3,7 +3,7 @@
 La jornada y la semana de una obra, con el momento exacto en que un agente podría entrar, y los quince procesos que hoy se hacen a mano. La indicación del Track pide partir de una rutina real: es esta.
 
 > **El momento que más valor pierde no está dentro del día: está entre una reunión semanal y la
-> siguiente** (§5.2). Ahí nadie sigue las restricciones.
+> siguiente** (§5.2). Ahí, a menudo, nadie sigue las restricciones de forma sistemática.
 
 ---
 
@@ -25,7 +25,7 @@ La jornada y la semana de una obra, con el momento exacto en que un agente podr�
 
 - **Reunión semanal de planificación (Last Planner)**: se revisa el PPC y las causas de no cumplimiento, se actualiza el lookahead, se **analizan las restricciones** y se fijan compromisos.
   - Este es el **momento de nacimiento** del Ejemplo 01: el agente "escucha" o lee el acta y desde ahí sigue cada restricción.
-- **Entre reuniones**: hoy nadie sigue las restricciones de forma sistemática. Se resuelven con llamadas y mensajes. Aquí es donde **se pierde la mayor cantidad de valor**.
+- **Entre reuniones**: a menudo nadie sigue las restricciones de forma sistemática y se resuelven con llamadas y mensajes (hipótesis por validar en obra). Aquí es donde creemos que **se pierde más valor**.
 - **Reunión con mandante o ITO** (semanal o quincenal): se prepara el informe.
 - **Cierre de mes**: estado de pago (Track 03), F30-1, inventario físico y estadísticas de seguridad.
 

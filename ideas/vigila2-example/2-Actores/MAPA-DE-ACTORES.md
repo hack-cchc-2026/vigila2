@@ -2,8 +2,8 @@
 
 Los roles de terreno —nueve principales, más los comités y los apoyos—, los cinco actores que rodean la obra, las ocho entidades que la fiscalizan, el ecosistema gremial y las soluciones que ya existen. Qué información mueve cada uno está en `FLUJOS-DE-INFORMACION.md`.
 
-> **El dato que cambia el diseño:** casi todo lo que producen los roles de terreno termina en la
-> oficina técnica, y llega en papel o por mensaje. La OT es el embudo (lámina 13 de la presentación).
+> **El dato que cambia el diseño:** en nuestro modelo, la oficina técnica aparece en 15 de los 22 flujos
+> de información de la obra, y 6 de ellos viajan en papel. La OT es el embudo (lámina 13 de la presentación).
 
 ---
 
@@ -25,7 +25,7 @@ Los roles de terreno —nueve principales, más los comités y los apoyos—, lo
 | **Subcontratistas de especialidad** (moldaje, enfierradura, hormigón, eléctrico, sanitario, clima, yeso-cartón, terminaciones…) | Ejecutan partidas con su propio administrador, capataces y prevencionista | Su dotación y secuencia | Avance, dotación, documentos laborales, compromisos semanales | Frentes liberados, materiales de la constructora, planos | Interferencias con otros subcontratos y frentes no liberados |
 | **Otros en obra** | Topógrafo, laboratorio (probetas), operador de grúa o rigger, control de acceso o guardia | — | Replanteos, ensayos, registros de acceso | — | — |
 
-> Según la CChC, el porcentaje promedio de subcontratación en edificación es de **36 %**, frente a **69 %** en los países referentes (**verificar**). La tendencia apunta a más coordinación entre empresas dentro de la misma obra.
+> Según Portal Innova (2023, contenido patrocinado), el porcentaje promedio de subcontratación en edificación es de **36 %**, frente a **69 %** en los países referentes. La tendencia apunta a más coordinación entre empresas dentro de la misma obra.
 
 ### 2.2 Alrededor de la obra: interacción frecuente
 
@@ -41,7 +41,7 @@ Los roles de terreno —nueve principales, más los comités y los apoyos—, lo
 
 | Entidad | Qué le importa de la obra |
 |---|---|
-| **Dirección del Trabajo (DT)** | Jornada (Ley 40 horas), subcontratación (Ley 20.123: certificados **F30 y F30-1**), cumplimiento del DS 44 (Formulario Único de Fiscalización). Desde 2025 intensificó las inspecciones |
+| **Dirección del Trabajo (DT)** | Jornada (Ley 40 horas), subcontratación (Ley 20.123: certificados **F30 y F30-1**), cumplimiento del DS 44 (Formulario Único de Fiscalización). Hizo 344 fiscalizaciones del DS 44 entre agosto de 2025 y enero de 2026 |
 | **SEREMI de Salud** | Condiciones sanitarias y ambientales (DS 594). Puede paralizar faenas |
 | **SUSESO** | Supervisa a las mutualidades. Mantiene el Observatorio SST y el sistema de registro de la gestión preventiva (Circular 3.855) |
 | **Mutualidades**: **Mutual de Seguridad CChC**, ACHS, IST, ISL | Asesoría, capacitación, DIAT, investigación de accidentes |
@@ -63,12 +63,12 @@ Los roles de terreno —nueve principales, más los comités y los apoyos—, lo
 
 | Solución | Foco | Nota |
 |---|---|---|
-| **Foco en Obra** | Suite de planificación, avance, calidad, productividad, prevención y costos, con app de terreno | Plataforma integral |
+| **Foco en Obra** | Control de avance según el programa y control de calidad, con app de terreno | Proyecta la fecha de término |
 | **LeanconApp** | Transformar la reportabilidad diaria en gestión (avance, productividad y evidencias) | Muy cercana al "parte diario" |
-| **Control ObraX** | Software para pymes constructoras: horas, inventario y programación | Precio fijo por empresa |
-| **Eskuad** | Plataforma no-code para procesos de terreno (Mapa Contech 2025) | Formularios de terreno |
-| **iConstruye** | Red de abastecimiento para la construcción | Más cercana al Track 03 |
-| **Delpro (ADVANCE PM)** | Capex industrial: avance, curvas, riesgos y observaciones con IA | Minería e industria |
+| **Control ObraX** | Software para pymes constructoras (**sin verificar**: su ficha no abrió) | — |
+| **Eskuad** | Plataforma no-code para procesos de terreno (Mapa Contech 2025) | Funciona sin internet |
+| **iConstruye** | Abastecimiento y logística: marketplace, control de stock de bodega y módulos de productividad en obra | Su control de stock es lo más cercano al Agente B; el resto es Track 03 |
+| **Delpro (ADVANCE PM)** | Capex minero: avance, curvas, riesgos y observaciones; consultas en lenguaje natural con IA | Minería |
 | Globales: Procore, Autodesk Construction Cloud, Aconex | Gestión documental y de obra | Referencia internacional; no las evaluamos |
 
 **Espacio diferenciador:** casi todas estas herramientas son **plataformas de registro** (formularios y dashboards). Casi ninguna **actúa** por sí sola: no persigue al responsable de una restricción, no cruza el programa con el stock para alertar un faltante y no acepta un audio en creole para convertirlo en reporte. Ese es el espacio para un **agente**.
