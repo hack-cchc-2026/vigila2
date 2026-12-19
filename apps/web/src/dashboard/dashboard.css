@@ -1,0 +1,78 @@
+.dash { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 16px; min-height: calc(100vh - 42px); background: #05070D; color: #E6EDF6; font-family: "Segoe UI", sans-serif; }
+.dash-principal { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dash-cab { background: transparent; padding: 0; color: inherit; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.dash-cab h1 { font-size: 30px; margin-top: 4px; }
+.dash-sub { color: #8FA3BC; font-size: 14px; margin-top: 2px; }
+.dash-acc { display: flex; gap: 8px; }
+.dash-acc select { background: #111C2E; color: #E6EDF6; border: 1px solid #22385A; border-radius: 10px; padding: 9px 10px; font: 14px "Segoe UI", sans-serif; }
+.dash-acc button { background: #F2A623; color: #0B1220; }
+
+.dash-kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.kpi { background: #0B1220; border: 1px solid #1B2C45; border-radius: 14px; padding: 14px; }
+.kpi b { display: flex; gap: 6px; align-items: center; font-size: 26px; color: #efefef; }
+.kpi b span { font-size: 18px; }
+.kpi p { font-size: 12.5px; color: #8FA3BC; margin-top: 4px; }
+.kpi small { font-size: 11.5px; color: #6F86A3; }
+
+.dash-graficos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dash-fig { margin: 0; background: #0B1220; border: 1px solid #1B2C45; border-radius: 14px; padding: 14px; min-width: 0; }
+.dash-fig.ancha { grid-column: 1 / -1; }
+.dash-fig figcaption { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.dash-fig figcaption b { font-size: 15px; }
+.dash-fig figcaption span { font-size: 12.5px; color: #8FA3BC; flex: 1; }
+.dash-fig figcaption button { background: transparent; border: 1px solid #22385A; color: #8FA3BC; padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+.dash-fig table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dash-fig th, .dash-fig td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1B2C45; }
+.dash-fig th { color: #8FA3BC; font-weight: 600; }
+.dash-svg { width: 100%; height: auto; display: block; }
+.dash-svg .grilla { stroke: #1B2C45; stroke-width: 1; }
+.dash-svg .eje { stroke: #2E4A6B; stroke-width: 1; }
+.dash-svg .tick { fill: #8FA3BC; font-size: 10px; font-family: "Segoe UI", sans-serif; }
+.dash-svg .valor { fill: #efefef; font-size: 11px; font-weight: 700; font-family: "Segoe UI", sans-serif; }
+.dash-svg .encurso { fill: none; stroke: #2E4A6B; stroke-dasharray: 4 3; }
+
+.dash-hbarras { display: flex; flex-direction: column; gap: 8px; }
+.hb { display: grid; grid-template-columns: 110px 1fr 36px 84px; gap: 8px; align-items: center; font-size: 13px; padding: 2px 0; }
+.hb-nom { color: #B9C7D8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-pista { height: 14px; display: block; }
+.hb-pista i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.hb b { color: #efefef; text-align: right; }
+.hb em { font-style: normal; font-size: 12px; color: #86EFAC; }
+.hb em.abierto { color: #FCD34D; }
+.dash-nota { font-size: 12px; color: #6F86A3; margin-top: 4px; }
+
+.dash-seg { display: flex; gap: 2px; height: 34px; }
+.dash-seg i { display: flex; align-items: center; justify-content: center; font-style: normal; }
+.dash-seg i:first-child { border-radius: 4px 0 0 4px; }
+.dash-seg i:last-child { border-radius: 0 4px 4px 0; }
+.dash-seg span { font-weight: 700; font-size: 13px; }
+.dash-leyenda { display: flex; gap: 16px; margin-top: 10px; font-size: 12.5px; color: #B9C7D8; }
+.dash-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+.dash-tip { position: fixed; z-index: 60; pointer-events: none; background: #0F1A2B; color: #efefef; border: 1px solid #2E4A6B; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; max-width: 320px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+
+/* WhatsApp simulado */
+.wa { display: flex; flex-direction: column; background: #0B141A; border-radius: 22px; border: 8px solid #1F2937; overflow: hidden; height: calc(100vh - 74px); position: sticky; top: 16px; }
+.wa-cab { display: flex; gap: 10px; align-items: center; padding: 10px 12px; background: #202C33; }
+.wa-cab b { display: block; font-size: 15px; }
+.wa-cab small { color: #8696A0; font-size: 12px; }
+.wa-avatar { width: 36px; height: 36px; border-radius: 50%; background: #F2A623; color: #0B1220; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.wa-chat { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; background: #0B141A; }
+.wa-msg { max-width: 86%; padding: 7px 10px 4px; border-radius: 10px; font-size: 13.5px; line-height: 1.4; }
+.wa-msg p { white-space: pre-line; }
+.wa-msg small { display: block; text-align: right; font-size: 10.5px; color: #8696A0; margin-top: 2px; }
+.wa-msg.obra { background: #202C33; align-self: flex-start; border-top-left-radius: 2px; }
+.wa-msg.yo { background: #005C4B; align-self: flex-end; border-top-right-radius: 2px; }
+.wa-msg.grabando { opacity: .75; }
+.wa-voz { display: block; font-size: 11.5px; color: #A7F3D0; margin-bottom: 2px; }
+.wa-rapidas { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px 0; background: #0B141A; }
+.wa-rapidas button { flex: none; background: #202C33; color: #E9EDEF; border: 1px solid #2A3942; font-size: 12.5px; padding: 6px 10px; border-radius: 99px; }
+.wa-barra { display: flex; gap: 8px; padding: 10px; background: #0B141A; }
+.wa-barra input { flex: 1; background: #202C33; border: 0; outline: 0; color: #E9EDEF; border-radius: 99px; padding: 10px 14px; font: 14px "Segoe UI", sans-serif; }
+.wa-mic { width: 42px; height: 42px; border-radius: 50%; padding: 0; background: #00A884; color: #fff; font-size: 18px; touch-action: none; }
+.wa-mic.on { background: #DC2626; animation: latido 1s ease-in-out infinite; }
+.wa-nota { font-size: 11px; color: #8696A0; padding: 0 12px 10px; background: #0B141A; }
+.wa-nota code { color: #E9EDEF; }
+
+@media (max-width: 1200px) { .dash-kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1000px) { .dash { grid-template-columns: 1fr; } .wa { height: 560px; position: static; } .dash-graficos { grid-template-columns: 1fr; } }
