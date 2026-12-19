@@ -39,3 +39,5 @@ Estas fuentes inspiran la idea; no prueban que el diseño esté validado ni impl
 - [Agente autónomo de prevención de errores en obra](Agente%20auto%CC%81nomo%20de%20prevencio%CC%81n%20de%20errores%20en%20obra.pdf)
 
 Como línea futura, podría explorarse el uso de errores históricos para prevenir recurrencias, sujeto a validación con el equipo y los datos disponibles.
+
+## Comentario Dummy
