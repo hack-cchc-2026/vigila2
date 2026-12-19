@@ -54,3 +54,19 @@
 .muro .celda .pie { padding: 8px 10px; font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; }
 .muro .celda .pie span { color: #8FA3BC; font-size: 11.5px; }
 @media (max-width: 900px) { .red-vista { grid-template-columns: 1fr; } .muro { grid-template-columns: 1fr 1fr; } }
+
+/* --- equipo en espera y control desde el mapa --- */
+.em-espera { display: flex; flex-direction: column; gap: 2px; background: #0B1220; border: 1px dashed #22385A; border-radius: 14px; padding: 12px 14px; }
+.em-espera span { color: #3FB950; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; }
+.em-espera b { font-size: 16px; }
+.em-espera small { color: #8FA3BC; font-size: 12.5px; }
+.em-encender { background: #F2A623; color: #0B1220; border: 0; border-radius: 12px; padding: 14px; font-weight: 700; font-size: 16px; }
+.equipos { padding: 0 14px 14px; }
+.equipos h4 { margin: 4px 0 8px; font-size: 13px; color: #8FA3BC; font-weight: 600; }
+.equipos .fila { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 10px; background: #0B1220; border: 1px solid #1B2C45; border-radius: 10px; margin-bottom: 6px; font-size: 12.5px; }
+.equipos .fila span { color: #8FA3BC; font-size: 11.5px; display: block; }
+.equipos select { background: #101B2E; color: #fff; border: 1px solid #22385A; border-radius: 8px; padding: 6px; }
+.equipos button { border: 0; border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; }
+.equipos .on { background: #F2A623; color: #0B1220; }
+.equipos .off { background: #22385A; color: #fff; }
+.equipos .vacio { color: #8FA3BC; font-size: 12.5px; }

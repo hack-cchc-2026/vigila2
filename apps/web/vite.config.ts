@@ -29,9 +29,35 @@ function redCamaras(): Plugin {
           .sort((a, b) => rango(a) - rango(b))
           .map((ip) => `${esquema()}://${ip}:${puerto()}/?emisor`);
 
+      // Equipos que abrieron ?emisor: quedan en espera y el visor puede encenderlos o apagarlos.
+      const equipos = new Map<string, { cliente: Cliente; estado: Record<string, unknown>; t: number }>();
+      const lista = () => [...equipos.values()].map((e) => e.estado);
+      const avisarEquipos = () => {
+        for (const v of visores) {
+          try {
+            v.send("camara:equipos", lista());
+          } catch {
+            visores.delete(v);
+          }
+        }
+      };
+      setInterval(() => {
+        let cambio = false;
+        for (const [id, e] of equipos) if (e.t < Date.now() - 8000) (equipos.delete(id), (cambio = true));
+        if (cambio) avisarEquipos();
+      }, 3000).unref?.();
+      server.ws.on("camara:hola", (d: { id: string }, cliente) => {
+        equipos.set(d.id, { cliente, estado: { ...d, ip: ipDe(cliente) }, t: Date.now() });
+        avisarEquipos();
+      });
+      server.ws.on("camara:orden", (d: { equipo: string; accion: "encender" | "apagar"; cam?: string }) => {
+        equipos.get(d.equipo)?.cliente.send("camara:orden", d);
+      });
+
       server.ws.on("camara:mirar", (_d, cliente) => {
         visores.add(cliente);
         cliente.send("camara:info", { direcciones: direcciones() });
+        cliente.send("camara:equipos", lista());
         for (const c of ultimo.values()) cliente.send("camara:cuadro", c);
       });
       server.ws.on("camara:dejar", (_d, cliente) => visores.delete(cliente));

@@ -2,7 +2,7 @@
 // YOLO corre en este equipo; lo que sale ya va anotado y con las personas difuminadas.
 import { useEffect, useRef, useState } from "react";
 import { contar, detectar, dibujar, esPersona, mejorModelo, COCO, type Modelo } from "../camara/yolo";
-import { enviarCuadro, PUNTOS, redDisponible, type CamaraId, type PuntoCamara } from "./camaras";
+import { alRecibirOrden, enviarCuadro, PUNTOS, redDisponible, saludar, type CamaraId, type PuntoCamara } from "./camaras";
 import "./red.css";
 
 const ANCHO_ENVIO = 480; // px de la miniatura que viaja por la red
@@ -17,9 +17,38 @@ function nombreEquipo() {
   return "Equipo";
 }
 
+/** Id estable de este equipo (no identifica a la persona: es un número al azar guardado en el navegador). */
+function idEquipo() {
+  let id = localStorage.getItem("vigila2-equipo");
+  if (!id) localStorage.setItem("vigila2-equipo", (id = crypto.randomUUID().slice(0, 4)));
+  return id;
+}
+const NOMBRE = `${nombreEquipo()} · ${idEquipo()}`;
+const yaDioPermiso = () => localStorage.getItem("vigila2-permiso") === "si";
+
 export function Emisor() {
   const q = new URLSearchParams(location.search);
-  const [punto, setPunto] = useState<PuntoCamara | null>(() => PUNTOS.find((p) => p.id === (q.get("emisor") as CamaraId)) ?? null);
+  const [punto, setPuntoBase] = useState<PuntoCamara | null>(() => PUNTOS.find((p) => p.id === (q.get("emisor") as CamaraId)) ?? null);
+  const setPunto = (p: PuntoCamara | null) => {
+    history.replaceState(null, "", p ? `?emisor=${p.id}` : "?emisor");
+    setPuntoBase(p);
+  };
+
+  // En espera: el notebook ve este equipo en la lista y puede encender o apagar su cámara.
+  useEffect(() => {
+    const hola = () => saludar({ id: idEquipo(), nombre: NOMBRE, cam: punto?.id ?? null, permiso: yaDioPermiso() });
+    hola();
+    const reloj = setInterval(hola, 3000);
+    return () => clearInterval(reloj);
+  }, [punto]);
+  useEffect(
+    () =>
+      alRecibirOrden((o) => {
+        if (o.accion === "apagar") setPunto(null);
+        else setPunto(PUNTOS.find((p) => p.id === o.cam) ?? null);
+      }),
+    [],
+  );
 
   if (!redDisponible) {
     return (
@@ -32,11 +61,16 @@ export function Emisor() {
   if (!punto) {
     return (
       <div className="emisor">
+        <div className="em-espera">
+          <span>● En espera</span>
+          <b>{NOMBRE}</b>
+          <small>Deja esta página abierta: el notebook del mapa puede encender esta cámara.</small>
+        </div>
         <h1>¿Dónde está esta cámara?</h1>
-        <p className="em-sub">Toca el punto de la obra que vas a encuadrar.</p>
+        <p className="em-sub">O tócalo tú: el punto de la obra que vas a encuadrar.</p>
         <div className="em-puntos">
           {PUNTOS.map((p) => (
-            <button key={p.id} onClick={() => { history.replaceState(null, "", `?emisor=${p.id}`); setPunto(p); }}>
+            <button key={p.id} onClick={() => setPunto(p)}>
               <b>{p.titulo}</b>
               <span>{p.espera.slice(0, 3).join(" · ")}</span>
             </button>
@@ -46,7 +80,7 @@ export function Emisor() {
       </div>
     );
   }
-  return <Transmision punto={punto} cambiar={() => { history.replaceState(null, "", "?emisor"); setPunto(null); }} />;
+  return <Transmision punto={punto} cambiar={() => setPunto(null)} />;
 }
 
 function Transmision({ punto, cambiar }: { punto: PuntoCamara; cambiar: () => void }) {
@@ -55,6 +89,7 @@ function Transmision({ punto, cambiar }: { punto: PuntoCamara; cambiar: () => vo
   const [estado, setEstado] = useState("Cargando el modelo…");
   const [modelo, setModelo] = useState<Modelo | null>(null);
   const [rapido, setRapido] = useState(false);
+  const [intento, setIntento] = useState(0);
   const [info, setInfo] = useState({ ms: 0, enviados: 0, conteo: [] as [string, number][], personas: 0 });
 
   useEffect(() => {
@@ -69,6 +104,7 @@ function Transmision({ punto, cambiar }: { punto: PuntoCamara; cambiar: () => vo
       setEstado("Pidiendo permiso para la cámara…");
       try {
         flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
+        localStorage.setItem("vigila2-permiso", "si");
       } catch {
         setEstado(window.isSecureContext ? "No diste permiso para la cámara." : "La cámara necesita HTTPS: abre la dirección https:// que muestra el mapa.");
         return;
@@ -108,7 +144,7 @@ function Transmision({ punto, cambiar }: { punto: PuntoCamara; cambiar: () => vo
       flujo?.getTracks().forEach((t) => t.stop());
       bloqueo?.release().catch(() => {});
     };
-  }, [punto.id, rapido]);
+  }, [punto.id, rapido, intento]);
 
   const transmitiendo = estado === "Transmitiendo";
   return (
@@ -136,6 +172,9 @@ function Transmision({ punto, cambiar }: { punto: PuntoCamara; cambiar: () => vo
         ))}
         {info.personas > 0 && <p className="em-priv">👤 {info.personas} difuminada{info.personas > 1 ? "s" : ""}, no se cuentan</p>}
       </div>
+      {/permiso|HTTPS|Error/.test(estado) && (
+        <button className="em-encender" onClick={() => setIntento((n) => n + 1)}>Encender la cámara</button>
+      )}
       {modelo && (
         <button className="em-modo" onClick={() => setRapido((r) => !r)}>
           {rapido ? "Usar el modelo de materiales de la obra" : "Ir más rápido (modelo genérico)"}

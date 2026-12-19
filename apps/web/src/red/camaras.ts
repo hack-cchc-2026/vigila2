@@ -44,12 +44,24 @@ export interface Cuadro {
   ip?: string;
 }
 
+/** Un celular o notebook con ?emisor abierto (en espera o transmitiendo). */
+export interface Equipo {
+  id: string;
+  nombre: string;
+  /** punto que transmite, o null si está en espera */
+  cam: CamaraId | null;
+  /** ya dio permiso de cámara antes: se puede encender sin tocar el teléfono */
+  permiso: boolean;
+  ip?: string;
+}
+
 export interface EstadoRed {
   /** hay servidor de cámaras (npm run camaras / npm run dev) */
   disponible: boolean;
   /** direcciones del servidor en la red local, para conectar los celulares */
   direcciones: string[];
   cuadros: Partial<Record<CamaraId, Cuadro>>;
+  equipos: Equipo[];
 }
 
 const hmr = import.meta.hot;
@@ -60,22 +72,44 @@ export function enviarCuadro(c: Cuadro) {
   hmr?.send("camara:cuadro", c);
 }
 
+/** Emisor: avisa que está conectado y en qué estado (cada 3 s). */
+export function saludar(e: Equipo) {
+  hmr?.send("camara:hola", e);
+}
+
+/** Emisor: recibe órdenes del visor. */
+export function alRecibirOrden(fn: (o: { accion: "encender" | "apagar"; cam?: CamaraId }) => void) {
+  hmr?.on("camara:orden", fn);
+  return () => hmr?.off?.("camara:orden", fn);
+}
+
+/** Visor: enciende la cámara de un equipo en un punto del mapa, o la apaga. */
+export function encender(equipo: string, cam: CamaraId) {
+  hmr?.send("camara:orden", { equipo, accion: "encender", cam });
+}
+export function apagar(equipo: string) {
+  hmr?.send("camara:orden", { equipo, accion: "apagar" });
+}
+
 /** Visor: escucha todas las cámaras. Un punto sin cuadro en 6 s se considera sin señal. */
 export function useRedCamaras(): EstadoRed & { vivo: (id: CamaraId) => boolean } {
-  const [estado, setEstado] = useState<EstadoRed>({ disponible: redDisponible, direcciones: [], cuadros: {} });
+  const [estado, setEstado] = useState<EstadoRed>({ disponible: redDisponible, direcciones: [], cuadros: {}, equipos: [] });
   const [, tic] = useState(0);
 
   useEffect(() => {
     if (!hmr) return;
     const alCuadro = (c: Cuadro) => setEstado((e) => ({ ...e, cuadros: { ...e.cuadros, [c.cam]: { ...c, t: Date.now() } } }));
     const alInfo = (i: { direcciones: string[] }) => setEstado((e) => ({ ...e, direcciones: i.direcciones }));
+    const alEquipos = (equipos: Equipo[]) => setEstado((e) => ({ ...e, equipos }));
     hmr.on("camara:cuadro", alCuadro);
     hmr.on("camara:info", alInfo);
+    hmr.on("camara:equipos", alEquipos);
     hmr.send("camara:mirar", {});
     const reloj = setInterval(() => tic((n) => n + 1), 2000);
     return () => {
       hmr.off?.("camara:cuadro", alCuadro);
       hmr.off?.("camara:info", alInfo);
+      hmr.off?.("camara:equipos", alEquipos);
       hmr.send("camara:dejar", {});
       clearInterval(reloj);
     };

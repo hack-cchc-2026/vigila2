@@ -1,7 +1,7 @@
 // Vista previa de una cámara de la red (al hacer clic en su miniatura del mapa) y muro con todas.
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { material, PUNTOS, type CamaraId, type Cuadro, type EstadoRed } from "./camaras";
+import { apagar, encender, material, PUNTOS, type CamaraId, type Cuadro, type Equipo, type EstadoRed } from "./camaras";
 import "../camara/camara.css";
 import "./red.css";
 
@@ -98,6 +98,41 @@ export function VistaCamara({ id, red, cerrar, usarEsteEquipo }: { id: CamaraId;
   );
 }
 
+/** Equipos de la WiFi con ?emisor abierto: elegir punto y encender, o apagar. */
+function Equipos({ red }: { red: Red }) {
+  const [eleccion, setEleccion] = useState<Record<string, CamaraId>>({});
+  const libre = () => PUNTOS.find((p) => !red.equipos.some((e) => e.cam === p.id))?.id ?? PUNTOS[0].id;
+  const punto = (e: Equipo) => eleccion[e.id] ?? e.cam ?? libre();
+  const titulo = (id: CamaraId) => PUNTOS.find((p) => p.id === id)?.titulo ?? id;
+  return (
+    <div className="equipos">
+      <h4>📡 Equipos en la WiFi · {red.equipos.length}</h4>
+      {red.equipos.length === 0 && <p className="vacio">Ninguno todavía. En cada celular abre la dirección del QR: queda en espera y aparece aquí.</p>}
+      {red.equipos.map((e) => (
+        <div key={e.id} className="fila">
+          <div>
+            <b>{e.cam ? "🔴" : "🟢"} {e.nombre}</b>
+            <span>
+              {e.ip} · {e.cam ? `transmitiendo en ${titulo(e.cam)}` : "en espera"}
+              {!e.cam && !e.permiso && " · la primera vez pide permiso en el teléfono"}
+            </span>
+          </div>
+          <select value={punto(e)} onChange={(ev) => setEleccion((x) => ({ ...x, [e.id]: ev.target.value as CamaraId }))} aria-label={`Punto para ${e.nombre}`}>
+            {PUNTOS.map((p) => (
+              <option key={p.id} value={p.id}>{p.titulo}</option>
+            ))}
+          </select>
+          {e.cam && e.cam === punto(e) ? (
+            <button className="off" onClick={() => apagar(e.id)}>Apagar</button>
+          ) : (
+            <button className="on" onClick={() => encender(e.id, punto(e))}>{e.cam ? "Mover" : "Encender"}</button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function MuroCamaras({ red, cerrar, abrir }: { red: Red; cerrar: () => void; abrir: (id: CamaraId) => void }) {
   const conectadas = PUNTOS.filter((p) => red.vivo(p.id)).length;
   return (
@@ -128,6 +163,7 @@ export function MuroCamaras({ red, cerrar, abrir }: { red: Red; cerrar: () => vo
             <Conectar red={red} />
           </div>
         </div>
+        <Equipos red={red} />
       </div>
     </div>
   );
