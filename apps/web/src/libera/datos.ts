@@ -51,6 +51,9 @@ export interface Paso {
   hace: string;
   /** Sacos de cemento en el acopio A (se necesitan 80). */
   stock: number;
+  /** Diferencia observada en cámara y aún pendiente de validación humana en la demo. */
+  salidaObservada?: number;
+  consumido?: boolean;
   aprobacion?: string;
   pines: [ZonaId, string, string, Semaforo][];
   flujos?: [ZonaId, ZonaId, string, string][];
@@ -75,12 +78,12 @@ export const PASOS: Paso[] = [
     flujos: [["acc", "acA", "40 sacos", "#FAC775"]], fichas: [["acA", "Camión 1", "#FAC775"]],
     pines: [["p4", "Cemento", "Cemento · llegaron 40 de 80 · medio", "a"], ["fach", "Andamio", "Certificación andamio · alta", "r"]] },
   { chip: "Consumo", titulo: "Se usan 15 sacos y nadie lo avisa", zonas: ["cam", "acA", "p3"], burbuja: ["p3", "La cámara vio 15 sacos menos."],
-    ve: "La foto horaria del acopio: faltan sacos no programados.", hace: "Descuenta el consumo sin que nadie lo reporte.", stock: 45,
+    ve: "La foto horaria del acopio: faltan sacos no programados.", hace: "Separa el conteo de cámara del saldo confirmado y pide verificar la salida.", stock: 45, salidaObservada: 15,
     flujos: [["acA", "p3", "15 sacos a radier", "#F0997B"]], fichas: [["p3", "Cuadrilla 1", "#5DCAA5"]],
     pines: [["p4", "Cemento", "Cemento · consumo no previsto · alto", "r"], ["fach", "Andamio", "Certificación andamio · alta", "r"]] },
-  { chip: "Cámara", titulo: "La cámara confirma lo que queda en el acopio", zonas: ["cam", "acA", "acB"], burbuja: ["acB", "Zona A ~45 sacos. Faltan 35."],
-    ve: "La foto de la cámara fija sobre las zonas A y B.", hace: "Estima el acopio y pide confirmar la zona B.", stock: 45,
-    pines: [["p4", "Crítico", "Cemento · faltan 35 para el jueves · crítico", "c"], ["acB", "Fierro ?", "Fierro zona B · confirmar conteo", "a"], ["fach", "Andamio", "Certificación andamio · alta", "r"]] },
+  { chip: "Cámara", titulo: "La cámara estima lo que queda en el acopio", zonas: ["cam", "acA", "acB"], burbuja: ["acA", "Zona A: ~45 sacos. Brecha estimada: 35."],
+    ve: "La foto de la cámara fija sobre las zonas A y B.", hace: "Compara la estimación con el último saldo de Bodega.", stock: 45, salidaObservada: 15,
+    pines: [["p4", "Crítico", "Cemento · riesgo de faltante para el jueves", "c"], ["acB", "Fierro ?", "Fierro zona B · confirmar conteo", "a"], ["fach", "Andamio", "Certificación andamio · alta", "r"]] },
   { chip: "Decide", titulo: "Luz roja en la losa y compra en borrador", zonas: ["ofi", "p4"], burbuja: ["ofi", "OC 40 sacos en borrador. Falta firma."],
     ve: "El riesgo crítico de la losa P4 y el stock real.", hace: "Pone roja la luz de la losa P4 y deja la OC lista para firmar.", stock: 45, aprobacion: "firmar la OC de 40 sacos",
     flujos: [["ofi", "acc", "OC firmada al proveedor", "#F2A623"]],
@@ -90,7 +93,7 @@ export const PASOS: Paso[] = [
     flujos: [["acc", "acA", "40 sacos", "#FAC775"]], fichas: [["acA", "Camión 2", "#FAC775"]],
     pines: [["p4", "Cemento", "Cemento · condición cumplida · bajo", "g"], ["fach", "Andamio", "Andamio · certificado, liberado", "g"]] },
   { chip: "Hormigonado", titulo: "Jueves: se hormigona la losa sin detenerse", zonas: ["bomba", "p4", "acA"], burbuja: ["bomba", "Luz verde. Hormigonado cumplido."],
-    ve: "La cámara: el cemento sale del acopio a la hora programada.", hace: "Marca la actividad cumplida y cierra la semana.", stock: 5,
+    ve: "La cámara: el cemento sale del acopio a la hora programada.", hace: "Marca la actividad cumplida y cierra la semana.", stock: 5, consumido: true,
     flujos: [["bomba", "p4", "Hormigón a losa P4", "#5DCAA5"]], fichas: [["bomba", "Camión bomba", "#5DCAA5"], ["p4", "Cuadrilla 1", "#5DCAA5"]],
     pines: [["p4", "Listo", "Hormigonado losa P4 · cumplido", "g"], ["p3", "Ducto P3", "Consulta ducto · sigue abierta", "a"]] },
 ];
@@ -119,8 +122,8 @@ export const AGENTES_POR_PASO: Partial<Record<AgenteId, string>>[] = [
   { restricciones: "extrae 5 restricciones del audio", orquestador: "pide confirmarlas" },
   { orquestador: "calcula frentes liberados y prende luces", restricciones: "andamio sigue sin certificar" },
   { escaneo: "lee la guía: 40 de 80 sacos", bodega: "registra la descarga" },
-  { vigia: "la cámara ve 15 sacos menos", bodega: "descuenta el consumo" },
-  { vigia: "estima ~45 sacos en zona A", bodega: "faltan 35 para el jueves" },
+  { vigia: "la cámara ve 15 sacos menos", bodega: "verifica el consumo" },
+  { vigia: "estima ~45 sacos en zona A", bodega: "proyecta el faltante" },
   { orquestador: "luz roja en P4 y pide firma", bodega: "OC de 40 sacos en borrador", whatsapp: "lleva la firma al jefe de obra" },
   { escaneo: "lee la segunda guía", vigia: "foto: ~85 sacos", bodega: "condición cumplida", restricciones: "propone liberar R-14" },
   { vigia: "el cemento sale a la hora", restricciones: "actividad cumplida, PPC", orquestador: "cierra la semana" },

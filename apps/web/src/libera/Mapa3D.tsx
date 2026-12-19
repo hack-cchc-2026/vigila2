@@ -4,11 +4,13 @@ import { PredictiveArcCanvas } from "@designcodeio/threeui";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Asistente } from "../voz/Asistente";
 import {
-  AGENTES, AGENTES_POR_PASO, CAMARAS, COLOR_SEMAFORO, PASOS, PEDIDO_CEMENTO, ZONAS,
+  AGENTES, AGENTES_POR_PASO, CAMARAS, COLOR_SEMAFORO, PASOS, ZONAS,
   historialZona, parosHasta, type ZonaId,
 } from "./datos";
 import { crearEscena, type Escena } from "./escena";
 import { responder } from "./informe";
+import { estadoBodega, pasoCamara, type EstadoBodega } from "./bodega";
+import { PanelBodega } from "./PanelBodega";
 import { PUNTOS, useRedCamaras, type CamaraId } from "../red/camaras";
 import "./mapa3d.css";
 import "../red/red.css";
@@ -41,6 +43,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
     return null;
   });
   const montaje = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const escena = useRef<Escena | null>(null);
 
   useEffect(() => {
@@ -73,9 +76,15 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   useEffect(() => {
     escena.current?.elegir(zona);
   }, [zona]);
+  useEffect(() => { panel.current?.scrollTo(0, 0); }, [zona, paso]);
 
   const p = PASOS[paso];
-  const falta = !!p.aprobacion && !firmados[paso];
+  const bodega = estadoBodega(paso, firmados);
+  const enBodega = zona === "bod" || zona === "acA";
+  const abrirBodega = () => setZona("bod");
+  const confirmar = () => setFirmados({ ...firmados, [pasoCamara]: true });
+  const revisar = paso === pasoCamara && bodega.pendiente > 0;
+  const falta = revisar || (!!p.aprobacion && !firmados[paso]);
 
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
@@ -97,16 +106,16 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
 
       <div className="m3d-pasos">
         {PASOS.map((q, i) => (
-          <button key={q.chip} className={i === paso ? "on" : i < paso ? "visto" : ""} onClick={() => setPaso(i)} disabled={i > paso && falta}>
+          <button key={q.chip} className={i === paso ? "on" : i < paso ? "visto" : ""} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoCamara && bodega.pendiente > 0)}>
             {i + 1} · {q.chip}
           </button>
         ))}
       </div>
 
-      <RedAgente activos={activos} />
+      <RedAgente activos={activos} bodega={bodega} abrir={abrirBodega} enBodega={enBodega} />
       <Asistente responder={(q) => responder(q, paso, firmados)} />
 
-      <aside className="m3d-panel">
+      <aside className="m3d-panel" ref={panel}>
         <div className="m3d-tabs">
           <button className={!zona ? "on" : ""} onClick={() => setZona(null)}>Paso {paso + 1}</button>
           <button className={zona ? "on" : ""} onClick={() => setZona(zona ?? p.burbuja[0])}>
@@ -114,7 +123,15 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
           </button>
         </div>
 
-        {zona ? (
+        {enBodega ? (
+          <>
+            <PanelBodega b={bodega} consumido={p.consumido} confirmar={confirmar} />
+            <details>
+              <summary>Ficha de zona · {zona === "bod" ? "Bodega" : "Acopio A"}</summary>
+              <FichaZona id={zona} paso={paso} abrir={setModal} />
+            </details>
+          </>
+        ) : zona ? (
           <FichaZona id={zona} paso={paso} abrir={setModal} />
         ) : (
           <>
@@ -123,10 +140,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
             <div className="m3d-fila"><span>👁 El agente ve</span><p>{p.ve}</p></div>
             <div className="m3d-fila"><span>⚙ El agente hace</span><p>{p.hace}</p></div>
 
-            <div className="m3d-stock">
-              <div><span>Cemento en acopio A</span><b>{p.stock} / {PEDIDO_CEMENTO} sacos</b></div>
-              <i><em style={{ width: `${Math.min(100, (p.stock / PEDIDO_CEMENTO) * 100)}%`, background: p.stock >= PEDIDO_CEMENTO ? COLOR_SEMAFORO.g : p.stock >= 45 ? COLOR_SEMAFORO.a : COLOR_SEMAFORO.r }} /></i>
-            </div>
+            <PanelBodega b={bodega} consumido={p.consumido} confirmar={confirmar} abrir={abrirBodega} />
 
             <div className="m3d-pines">
               <div className="m3d-kicker">Restricciones en el mapa</div>
@@ -150,8 +164,8 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
         </div>
         <div className="m3d-nav">
           <button className="sec" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0}>←</button>
-          <button onClick={() => setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || falta}>
-            {falta ? "Falta la firma" : "Siguiente →"}
+          <button onClick={() => falta ? setZona(null) : setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || (falta && !zona)}>
+            {revisar ? "Revisar salida" : falta ? (zona ? "Ver firma pendiente" : "Falta la firma") : "Siguiente →"}
           </button>
         </div>
         <p className="m3d-nota">Clic en una zona para ver su ficha · en una miniatura para ver su cámara · arrastra para girar · datos ficticios</p>
@@ -228,8 +242,13 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
 }
 
 /** La red del agente: el orquestador al centro y los 5 agentes; se encienden los que actúan en el paso. */
-function RedAgente({ activos }: { activos: Partial<Record<string, string>> }) {
-  const otros = AGENTES.filter((a) => a.id !== "orquestador");
+function RedAgente({ activos, bodega, abrir, enBodega }: {
+  activos: Partial<Record<string, string>>; bodega: EstadoBodega; abrir: () => void; enBodega: boolean;
+}) {
+  const color = { riesgo: "#ff8582", revisar: "#ffc05a", cubierto: "#4adea6" }[bodega.estado];
+  const otros = AGENTES.filter((a) => a.id !== "orquestador").map((a) =>
+    a.id === "bodega" && (activos.bodega || enBodega) ? { ...a, color } : a
+  );
   const pos = (i: number) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / otros.length;
     return [95 + 66 * Math.cos(a), 92 + 58 * Math.sin(a)] as const;
@@ -238,19 +257,27 @@ function RedAgente({ activos }: { activos: Partial<Record<string, string>> }) {
   return (
     <div className="red-agente">
       <div className="m3d-kicker">Red del agente</div>
-      <svg viewBox="0 0 190 178" role="img" aria-label="Agentes activos en este paso">
+      <svg viewBox="0 0 190 178" role="group" aria-label="Agentes activos en este paso">
         {otros.map((a, i) => {
           const [x, y] = pos(i);
-          const on = activos[a.id] !== undefined;
+          const on = activos[a.id] !== undefined || (a.id === "bodega" && enBodega);
           return <line key={a.id} x1={95} y1={92} x2={x} y2={y} stroke={on ? a.color : "#22385A"} strokeWidth={on ? 2 : 1} strokeDasharray={on ? "4 3" : undefined} className={on ? "flujo" : ""} />;
         })}
         <circle cx={95} cy={92} r={17} fill={orq ? "#F2A623" : "#16243A"} stroke="#F2A623" strokeWidth={1.5} />
         <text x={95} y={96} textAnchor="middle" fontSize={10} fontWeight={700} fill={orq ? "#0B1220" : "#B9C7D8"}>ORQ</text>
         {otros.map((a, i) => {
           const [x, y] = pos(i);
-          const on = activos[a.id] !== undefined;
+          const esBodega = a.id === "bodega";
+          const on = activos[a.id] !== undefined || (esBodega && enBodega);
           return (
-            <g key={a.id}>
+            <g key={a.id} className={esBodega ? "bod-nodo" : undefined}
+              role={esBodega ? "button" : undefined} tabIndex={esBodega ? 0 : undefined}
+              aria-label={esBodega ? `Abrir Bodega. ${bodega.mensaje}` : undefined}
+              onClick={esBodega ? abrir : undefined}
+              onKeyDown={esBodega ? (e) => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); }
+              } : undefined}>
+              {esBodega && <circle cx={x} cy={y} r={14} className="bod-onda" fill="none" stroke={a.color} />}
               {on && <circle cx={x} cy={y} r={17} fill={a.color} opacity={0.2} className="latido" />}
               <circle cx={x} cy={y} r={12} fill={on ? a.color : "#16243A"} stroke={a.color} strokeWidth={1.5} />
               <text x={x} y={y + (y < 92 ? -17 : 25)} textAnchor="middle" fontSize={10} fill={on ? "#fff" : "#6F86A3"} fontWeight={on ? 700 : 400}>{a.nombre}</text>
@@ -259,8 +286,8 @@ function RedAgente({ activos }: { activos: Partial<Record<string, string>> }) {
         })}
       </svg>
       <ul>
-        {AGENTES.filter((a) => activos[a.id]).map((a) => (
-          <li key={a.id}><i style={{ background: a.color }} /><b>{a.nombre}</b> {activos[a.id]}</li>
+        {AGENTES.filter((a) => activos[a.id] || (a.id === "bodega" && enBodega)).map((a) => (
+          <li key={a.id}><i style={{ background: a.id === "bodega" ? color : a.color }} /><b>{a.nombre}</b> {a.id === "bodega" ? bodega.mensaje : activos[a.id]}</li>
         ))}
       </ul>
     </div>
