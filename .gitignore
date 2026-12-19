@@ -26,3 +26,7 @@ Thumbs.db
 # Configuración local de Claude Code
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Transcripciones opcionales de Pi dentro del proyecto (normalmente se guardan en el directorio global)
+/.pi/agent/sessions/
+/.atl
