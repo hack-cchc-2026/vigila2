@@ -1,7 +1,7 @@
 # Vigila2 · instrucciones para agentes de código (Pi, Claude, etc.)
 
 Hack CChC 2026 · Track 02 «Agentes para la obra». Repo **público**. Entrega: domingo 20-dic-2026 antes de las 14:00.
-Plan completo: `ideas/plan-maestro.md` · Cómo partir: `EMPEZAR.md` · Reorganización prevista: `REMATCH.md` (aún sin ejecutar).
+Plan completo: `ideas/plan-maestro.md` · Cómo partir: `EMPEZAR.md` · Reorganización prevista: `REMATCH.md` (aún sin ejecutar) · Equipo, ramas y validación: `PLANNING.md`.
 
 ## Regla de oro
 
@@ -129,7 +129,7 @@ Siempre **roles, nunca nombres**. Fuente: mapa de actores de la investigación d
 
 | Carpeta | Contenido | Directriz |
 |---|---|---|
-| `/` | `AGENTS.md`, `REMATCH.md`, `.env.example` | Son los únicos Markdown de la raíz. Nunca `.env` ni claves |
+| `/` | `AGENTS.md`, `REMATCH.md`, `PLANNING.md`, `.env.example` | Son los únicos Markdown de la raíz. Nunca `.env` ni claves |
 | `.agents/` | `roles/` y `prompts/` | Para asistentes de código, no para los agentes desplegados. Cada rol declara rutas permitidas, límites y verificación |
 | `.skills/` | `implement-module`, `change-contract`, `verify-demo` | Un procedimiento por carpeta, con cuándo aplicarlo, pasos, comandos y resultado esperado |
 | `apps/web/src/app/` | Rutas, proveedores y pantallas que cruzan módulos | Compone pantallas; no contiene reglas de negocio |
@@ -177,9 +177,31 @@ Antes de decir «listo»: corre el check o el build de lo que tocaste y prueba e
 Obra A · Edificio Mirador Los Aromos (ficticia), corte del Gantt 15-dic-2027. Fuentes en `ideas/recursos/`.
 Caso principal: tabiquería piso 3 necesita 120 planchas; 130 en stock − 30 reservadas = faltan 20; la cámara ve salir un pallet; el capataz responde; el orquestador propone; el jefe de obra firma.
 
+## Equipo, ramas y validación (`PLANNING.md`)
+
+`PLANNING.md` está en `status: planned`: las ramas `feature/*`, la CI y las protecciones **todavía no existen** (pasos B01–B09 de su §9). Flujo: `feature/<module>` → `develop` → `main`.
+
+| ID | Módulo | Rama | Principal | Apoyo (revisa sus PR) |
+|---|---|---|---|---|
+| M1 | `site-monitoring` | `feature/site-monitoring` | Exequiel | Diego |
+| M2 | `inventory` | `feature/inventory` | Cristofer | Mauricio |
+| M3 | `planning` | `feature/planning` | Mauricio | Cristofer |
+| M4 | `document-processing` | `feature/document-processing` | Diego (propuesta, por confirmar) | Mauricio |
+| M5 | `case-management` | `feature/case-management` | Matías | Exequiel |
+
+Hasta confirmar M4, rige la tabla de **Módulos del REMATCH**: Mauricio es dueño del agente Escaneo y Exequiel del escáner web.
+
+- **Ramas:** `main` = producción, solo recibe `develop` o `hotfix/*`. `develop` = integración, solo recibe `feature/*`, `task/*`, `chore/*` y back-merges de `main`. Tareas cortas: `task/<module>-<topic>`; **nunca** `feature/<module>/<algo>` (Git no admite ambas a la vez).
+- **Sincronizar** con `git merge origin/develop`, nunca con rebase + force push. Integra seguido.
+- **Puerta 1 (`feature/*` → `develop`):** `deno check` y `deno test` del módulo, `npm run build` si cambió la web, pruebas web del módulo, escaneo de secretos y 1 aprobación del apoyo. Rutas y comandos por módulo: `PLANNING.md` §6.
+- **Puerta 2 (`develop` → `main`):** todas las funciones y pruebas, build web, base limpia con migraciones y seed, humo de la demo en modo demo (faltan 20), flujo de firma, demo guiada por Diego y 2 aprobaciones de módulos distintos. Detalle: `PLANNING.md` §5.2.
+- **Contrato** (`_shared/`, migraciones, `seed.sql`): rama `chore/contract-<topic>` desde `develop`, PR propio, suite completa y aprobación de los dueños afectados.
+- **Hotfix:** `hotfix/<topic>` desde `main` → PR a `main` → PR `main` → `develop` en seguida.
+- **Fusión:** merge commit para `feature/*` → `develop`, `develop` → `main` y `hotfix/*`; squash solo para `task/*` → `feature/*`.
+
 ## Git y seguridad (obligatorio)
 
-- Rama nueva por tarea (`agente/<nombre>`, `idea/<tema>`), commits pequeños, PR a `main`. Antes de subir: `git pull` de `main`.
+- Commits pequeños y PR según el flujo de **Equipo, ramas y validación**. Mientras las ramas `feature/*` no existan, rama por tarea y PR a `main` como hasta ahora. Antes de subir: `git pull` de la rama de destino.
 - **Nunca** `git push --force`, nunca subir `.env`, claves, tokens ni números de teléfono. Las claves van en `.env` (ignorado) o `npx supabase secrets set`.
 - Sin datos personales reales: el repo es público y las bases lo prohíben. Datos de demo ficticios.
 - `_laboratorio/` es local y no se sube.
