@@ -1,5 +1,5 @@
 // WhatsApp de la obra (simulado): preguntar "¿cómo vamos?", pedir el informe o mandar una nota de voz.
-// En vivo, el mismo mensaje entra por Kapso a la función `canal`, que pide la respuesta a `informe`.
+// En vivo, el mismo mensaje entra por Kapso a la función `whatsapp` (Matías), que pide la respuesta a `informe`.
 import { useEffect, useRef, useState } from "react";
 import { hayVivo, informeDelDia, preguntarEnVivo, responder } from "../libera/informe";
 import { escuchar, hablar, hayDictado } from "../voz/voz";
@@ -63,7 +63,7 @@ export function WhatsApp({ paso, firmados }: { paso: number; firmados: Record<nu
           onPointerLeave={() => oyendo && parar.current()}
         >🎙</button>
       </form>
-      <p className="wa-nota">En vivo: WhatsApp → Kapso → <code>canal</code> → <code>informe</code>. Las notas de voz se transcriben y se responden por texto.</p>
+      <p className="wa-nota">En vivo: WhatsApp → Kapso → <code>whatsapp</code> → <code>informe</code>. Las notas de voz se transcriben y se responden por texto.</p>
     </aside>
   );
 }

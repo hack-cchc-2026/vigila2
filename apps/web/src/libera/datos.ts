@@ -102,14 +102,15 @@ export function centro(z: Zona3D, arriba = true): [number, number, number] {
 
 // ---------- agentes, paros, cámaras e indicadores (demo, ficticio) ----------
 
-export type AgenteId = "orquestador" | "vigia" | "bodega" | "restricciones" | "aviso" | "canal";
+export type AgenteId = "orquestador" | "vigia" | "bodega" | "restricciones" | "aviso" | "escaneo" | "whatsapp";
 export const AGENTES: { id: AgenteId; nombre: string; color: string }[] = [
   { id: "orquestador", nombre: "Orquestador", color: "#E6EDF6" },
   { id: "vigia", nombre: "Vigía", color: "#2DD4BF" },
   { id: "bodega", nombre: "Bodega", color: "#F59E0B" },
   { id: "restricciones", nombre: "Restricciones", color: "#818CF8" },
   { id: "aviso", nombre: "Aviso", color: "#F87171" },
-  { id: "canal", nombre: "Canal", color: "#4ADE80" },
+  { id: "escaneo", nombre: "Escaneo", color: "#E879F9" },
+  { id: "whatsapp", nombre: "WhatsApp", color: "#4ADE80" },
 ];
 
 /** Qué agentes actúan en cada paso de la historia y qué hace cada uno (para el visualizador). */
@@ -117,11 +118,11 @@ export const AGENTES_POR_PASO: Partial<Record<AgenteId, string>>[] = [
   { restricciones: "importa 12 restricciones del Excel", orquestador: "ubica cada una en su zona" },
   { restricciones: "extrae 5 restricciones del audio", orquestador: "pide confirmarlas" },
   { orquestador: "calcula frentes liberados y prende luces", restricciones: "andamio sigue sin certificar" },
-  { canal: "lee la guía: 40 de 80 sacos", bodega: "registra la descarga" },
+  { escaneo: "lee la guía: 40 de 80 sacos", bodega: "registra la descarga" },
   { vigia: "la cámara ve 15 sacos menos", bodega: "descuenta el consumo" },
   { vigia: "estima ~45 sacos en zona A", bodega: "faltan 35 para el jueves" },
-  { orquestador: "luz roja en P4 y pide firma", bodega: "OC de 40 sacos en borrador" },
-  { canal: "lee la segunda guía", vigia: "foto: ~85 sacos", bodega: "condición cumplida", restricciones: "propone liberar R-14" },
+  { orquestador: "luz roja en P4 y pide firma", bodega: "OC de 40 sacos en borrador", whatsapp: "lleva la firma al jefe de obra" },
+  { escaneo: "lee la segunda guía", vigia: "foto: ~85 sacos", bodega: "condición cumplida", restricciones: "propone liberar R-14" },
   { vigia: "el cemento sale a la hora", restricciones: "actividad cumplida, PPC", orquestador: "cierra la semana" },
 ];
 

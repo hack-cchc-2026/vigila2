@@ -1,5 +1,5 @@
 // Escáner de guías de despacho, facturas y vales: foto → lectura → cruce con el pedido → confirmar.
-// En vivo llama a la función `canal` (Diego) con pedido "escanear_documento". Sin Supabase, usa una lectura de demo.
+// En vivo llama a la función `escaneo` (Mauricio) con pedido "escanear_documento". Sin Supabase, usa una lectura de demo.
 import { useState } from "react";
 import "../camara/camara.css";
 
@@ -13,15 +13,15 @@ export interface Lectura {
   confianza: number;
 }
 
-/** Contrato con `canal`: Resultado.datos debe traer una Lectura. */
-async function leerConCanal(imagen: string): Promise<{ lectura: Lectura; demo: boolean }> {
+/** Contrato con `escaneo`: Resultado.datos debe traer una Lectura. */
+async function leerConEscaneo(imagen: string): Promise<{ lectura: Lectura; demo: boolean }> {
   const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
   if (url && anon) {
-    const r = await fetch(`${url}/functions/v1/canal`, {
+    const r = await fetch(`${url}/functions/v1/escaneo`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${anon}` },
-      body: JSON.stringify({ casoId: `guia-${Date.now()}`, agente: "canal", pedido: "escanear_documento", contexto: { imagen } }),
+      body: JSON.stringify({ casoId: `guia-${Date.now()}`, agente: "escaneo", pedido: "escanear_documento", contexto: { imagen } }),
     });
     if (r.ok) {
       const res = await r.json();
@@ -68,7 +68,7 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
     setFoto(datos);
     setLeyendo(true);
     try {
-      setRes(await leerConCanal(datos));
+      setRes(await leerConEscaneo(datos));
     } finally {
       setLeyendo(false);
     }
@@ -77,7 +77,7 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
     setFoto(null);
     setDecision(null);
     setLeyendo(true);
-    setRes(await leerConCanal("demo"));
+    setRes(await leerConEscaneo("demo"));
     setLeyendo(false);
   };
 
@@ -110,7 +110,7 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
             {res && (
               <>
                 <div className="cam-conteo">
-                  <div className="m3d-kicker">Leído {res.demo ? "(demo)" : "por Canal"} · confianza {Math.round(res.lectura.confianza * 100)}%</div>
+                  <div className="m3d-kicker">Leído {res.demo ? "(demo)" : "por el agente Escaneo"} · confianza {Math.round(res.lectura.confianza * 100)}%</div>
                   <p><span>Tipo</span><b>{res.lectura.tipo}</b></p>
                   <p><span>N°</span><b>{res.lectura.numero}</b></p>
                   <p><span>Proveedor</span><b>{res.lectura.proveedor}</b></p>
@@ -138,7 +138,7 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
                 )}
               </>
             )}
-            <p className="nota3d">La lectura la hace el agente Canal con un LLM de visión. Un material no se da por recibido sin la guía o la confirmación de bodega.</p>
+            <p className="nota3d">La lectura la hace el agente Escaneo con un LLM de visión. Un material no se da por recibido sin la guía o la confirmación de bodega.</p>
           </aside>
         </div>
       </div>

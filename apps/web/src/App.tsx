@@ -6,7 +6,7 @@ import {
 } from "./datos";
 
 const COLOR_AGENTE: Record<string, string> = {
-  vigia: "#0F766E", bodega: "#B45309", restricciones: "#4338CA", aviso: "#B91C1C", canal: "#15803D",
+  vigia: "#0F766E", bodega: "#B45309", restricciones: "#4338CA", aviso: "#B91C1C", escaneo: "#A21CAF", whatsapp: "#15803D",
   orquestador: "#1C1917", "jefe de obra": "#57534E",
 };
 
