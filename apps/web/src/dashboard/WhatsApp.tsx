@@ -16,7 +16,9 @@ export function WhatsApp({ paso, firmados }: { paso: number; firmados: Record<nu
   const parar = useRef<() => void>(() => {});
   const fin = useRef<HTMLDivElement>(null);
 
-  useEffect(() => fin.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [msgs]);
+  useEffect(() => {
+    fin.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [msgs]);
 
   const enviar = (texto: string, voz = false) => {
     if (!texto.trim()) return;
