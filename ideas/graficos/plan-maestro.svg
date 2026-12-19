@@ -59,14 +59,14 @@
     <text x="56" y="476" class="cs">o audio de la reunión</text>
 
     <rect x="40" y="496" width="250" height="70" rx="10" class="card"/>
-    <text x="56" y="523" class="ct">Guía de despacho</text>
-    <text x="56" y="543" class="cs">Foto al recibir en bodega</text>
-    <text x="56" y="558" class="cs">o en la caseta</text>
+    <text x="56" y="523" class="ct">Escaneo con el celular</text>
+    <text x="56" y="543" class="cs">Guías, vales, QR de pallets</text>
+    <text x="56" y="558" class="cs">y fotos del avance</text>
 
     <rect x="40" y="578" width="250" height="70" rx="10" class="card"/>
-    <text x="56" y="605" class="ct">Voz o foto en terreno</text>
-    <text x="56" y="625" class="cs">30 s, con guantes; sin señal</text>
-    <text x="56" y="640" class="cs">queda en cola en el teléfono</text>
+    <text x="56" y="605" class="ct">WhatsApp del capataz</text>
+    <text x="56" y="625" class="cs">Voz, foto o texto vía Kapso;</text>
+    <text x="56" y="640" class="cs">sin señal, sale al volver</text>
   </g>
   <!-- bus izquierdo -->
   <path class="line" d="M290,285 H316 M290,367 H316 M290,449 H316 M290,531 H316 M290,613 H316"/>
@@ -80,7 +80,7 @@
   <text x="800" y="268" font-size="21" font-weight="800" text-anchor="middle" style="fill:#FFFFFF">ORQUESTADOR</text>
   <text x="800" y="292" font-size="13" text-anchor="middle" class="mono" style="fill:#FCD34D">supervisor LangGraph · functions/orquestador</text>
   <text x="800" y="314" font-size="12.5" text-anchor="middle" style="fill:#D6D3D1">Recibe el evento · decide a quién llamar · junta respuestas · pide la firma</text>
-  <text x="800" y="333" font-size="12" text-anchor="middle" style="fill:#A8A29E">Dueño: todo el equipo (se arma junto en la hora 0)</text>
+  <text x="800" y="333" font-size="12" text-anchor="middle" style="fill:#A8A29E">Además: frentes, holgura del Gantt y costo de esperar · dueño: el equipo</text>
 
   <!-- Reparto a agentes -->
   <path class="line" d="M800,342 V370 M428,370 H1172"/>
@@ -172,18 +172,18 @@
     <rect x="1084" y="400" width="176" height="250" rx="14" fill="#FFFFFF" stroke="#15803D" stroke-width="2.5"/>
     <path d="M1084,414 a14,14 0 0 1 14,-14 h148 a14,14 0 0 1 14,14 v38 h-176 z" fill="#15803D"/>
     <text x="1098" y="421" font-size="11" font-weight="700" letter-spacing="1.2" style="fill:#DCFCE7">AGENTE 5</text>
-    <text x="1098" y="442" font-size="17" font-weight="800" style="fill:#FFFFFF">Cuadrillas</text>
+    <text x="1098" y="442" font-size="17" font-weight="800" style="fill:#FFFFFF">Canal de terreno</text>
     <text x="1098" y="474" font-size="15" font-weight="800" style="fill:#15803D">Diego</text>
-    <text x="1098" y="492" font-size="12.5" fill="#44403C">Tiempo y costo</text>
-    <text x="1098" y="512" font-size="11.5" class="mono" fill="#78716C">functions/cuadrillas</text>
+    <text x="1098" y="492" font-size="12.5" fill="#44403C">Escaneo + WhatsApp</text>
+    <text x="1098" y="512" font-size="11.5" class="mono" fill="#78716C">functions/canal</text>
     <path d="M1098,522 H1246" stroke="#E7E5E4"/>
     <text x="1098" y="540" class="tag">HACE</text>
-    <text x="1098" y="558" class="hace">Qué frentes pueden</text>
-    <text x="1098" y="574" class="hace">avanzar, qué alternativa</text>
-    <text x="1098" y="590" class="hace">hay y cuánto cuesta</text>
-    <text x="1098" y="606" class="hace">esperar o reasignar.</text>
+    <text x="1098" y="558" class="hace">Escanea guías, vales,</text>
+    <text x="1098" y="574" class="hace">QR, planos y avance.</text>
+    <text x="1098" y="590" class="hace">Recibe y envía por</text>
+    <text x="1098" y="606" class="hace">WhatsApp (Kapso).</text>
     <text x="1098" y="626" class="tag">EMITE</text>
-    <text x="1098" y="642" font-size="11" class="mono" fill="#15803D">frente_bloqueado</text>
+    <text x="1098" y="642" font-size="11" class="mono" fill="#15803D">documento_escaneado</text>
   </g>
 
   <!-- Agentes <-> estado -->
@@ -229,9 +229,9 @@
     <text x="1326" y="394" class="cs">o rechazar con un toque</text>
 
     <rect x="1310" y="414" width="250" height="70" rx="10" class="card"/>
-    <text x="1326" y="441" class="ct">Mensaje al capataz</text>
-    <text x="1326" y="461" class="cs">Corto, antes de partir:</text>
-    <text x="1326" y="476" class="cs">qué revisar, dónde y por qué</text>
+    <text x="1326" y="441" class="ct">WhatsApp (Kapso)</text>
+    <text x="1326" y="461" class="cs">Reporte del día, preguntas</text>
+    <text x="1326" y="476" class="cs">y firmas con botones</text>
 
     <rect x="1310" y="496" width="250" height="70" rx="10" class="card"/>
     <text x="1326" y="523" class="ct">Planilla de la reunión</text>
@@ -325,11 +325,11 @@
 
     <circle cx="600" cy="1100" r="9" fill="#78716C"/>
     <text x="600" y="1128" font-weight="800" style="fill:#57534E">11:02 · Capataz</text>
-    <text x="600" y="1146" fill="#44403C">responde con un toque:</text>
+    <text x="600" y="1146" fill="#44403C">responde por WhatsApp:</text>
     <text x="600" y="1162" fill="#44403C">fue al piso 2 (atrasado)</text>
 
-    <circle cx="760" cy="1100" r="9" fill="#15803D"/>
-    <text x="760" y="1128" font-weight="800" style="fill:#15803D">11:05 · Cuadrillas</text>
+    <circle cx="760" cy="1100" r="9" fill="#1C1917"/>
+    <text x="760" y="1128" font-weight="800">11:05 · Orquestador</text>
     <text x="760" y="1146" fill="#44403C">piso 3 tiene holgura en el</text>
     <text x="760" y="1162" fill="#44403C">Gantt: cerrar piso 2 primero</text>
 
@@ -338,7 +338,7 @@
     <text x="920" y="1146" fill="#44403C">aprueba el cambio y el</text>
     <text x="920" y="1162" fill="#44403C">pedido: el mapa se actualiza</text>
   </g>
-  <text x="40" y="1196" font-size="12.5" fill="#57534E">En paralelo, Aviso a tiempo recibe "me entregaron fierro de otro diámetro" y lo enruta a bodega y al capataz.</text>
+  <text x="40" y="1196" font-size="12.5" fill="#57534E">En paralelo, Aviso a tiempo enruta "me entregaron fierro de otro diámetro". A las 18:00, Canal envía el reporte del día por WhatsApp.</text>
 
   <!-- Stack -->
   <rect x="1030" y="850" width="530" height="196" rx="14" fill="#FFFFFF" stroke="#C9C4B8"/>
@@ -346,8 +346,8 @@
   <g font-size="13" fill="#292524">
     <text x="1052" y="906"><tspan font-weight="700">React + Vite</tspan> → apps/web: mapa 2D, bandeja, cámara</text>
     <text x="1052" y="930"><tspan font-weight="700">Edge Functions (Deno)</tspan> → un agente por función</text>
-    <text x="1052" y="954"><tspan font-weight="700">LangChain.js + LangGraph.js</tspan> → agentes y orquestador</text>
-    <text x="1052" y="978"><tspan font-weight="700">Zod</tspan> → los mismos tipos en el front y en los agentes</text>
+    <text x="1052" y="954"><tspan font-weight="700">LangChain.js + LangGraph.js + Zod</tspan> → agentes y contrato</text>
+    <text x="1052" y="978"><tspan font-weight="700">Kapso</tspan> → WhatsApp: mensajes, fotos y reporte diario</text>
     <text x="1052" y="1002"><tspan font-weight="700">Supabase</tspan> → Postgres, Storage, Realtime, pg_cron</text>
     <text x="1052" y="1026"><tspan font-weight="700">LLM con visión y tools</tspan> → clave como secret, nunca en el repo</text>
   </g>

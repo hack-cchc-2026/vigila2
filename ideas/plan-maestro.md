@@ -22,8 +22,8 @@ Usamos el paquete ficticio de la organización en [recursos/](recursos/LEEME.md)
 | Edificio | 14 pisos + 2 subterráneos, 108 deptos, 8 por piso | todos |
 | Planta tipo | 34 × 18 m, DXF en metros con capas `A-MURO-HA`, `A-TABIQUE`, `A-NUCLEO`, `A-EJES` | Vigía (mapa 2D) |
 | Fecha de corte del Gantt | **15-dic-2027**: es el "hoy" de la demo | todos |
-| Ruta crítica | Obra gruesa piso 7 parte el 15-dic, **holgura 0** | Cuadrillas, Restricciones |
-| Atrasos reales al corte | Tabiquería pisos 1 y 2 al ~80 % de lo planificado | Cuadrillas, Bodega |
+| Ruta crítica | Obra gruesa piso 7 parte el 15-dic, **holgura 0** | Orquestador, Restricciones |
+| Atrasos reales al corte | Tabiquería pisos 1 y 2 al ~80 % de lo planificado | Orquestador, Bodega |
 | Presupuesto | Itemizado, cubicaciones, APU: cantidades por partida | Bodega |
 
 La **Obra B** (Condominio Parque Los Boldos, 3 pisos) sirve para mostrar que el sistema no está amarrado a un solo proyecto.
@@ -34,14 +34,14 @@ Todos los datos son ficticios. No se cargan datos personales reales.
 
 | # | Agente | Dueño | Edge Function | Parte del problema |
 |---|---|---|---|---|
-| 0 | **Orquestador** | Todo el equipo | `orquestador` | Coordina, decide a quién llamar y pide la firma |
+| 0 | **Orquestador** | Todo el equipo | `orquestador` | Coordina, decide a quién llamar, ve qué frente avanza y pide la firma |
 | 1 | **Vigía**: mapa 2D + cámara | **Exequiel** | `vigia` | Materiales: ver qué sale del acopio y preguntar |
 | 2 | **Bodega** | **Cristofer** | `bodega` | Materiales: disponible neto y faltantes |
 | 3 | **Restricciones** | **Mauricio** | `restricciones` | Tiempo: compromisos de la reunión semanal |
 | 4 | **Aviso a tiempo** | **Matías** | `aviso` | Actores: lo que el terreno sabe y no ha dicho |
-| 5 | **Cuadrillas** | **Diego** | `cuadrillas` | Tiempo: qué frente avanza y cuánto cuesta esperar |
+| 5 | **Canal de terreno**: escaneo + WhatsApp | **Diego** | `canal` | Actores: la información entra y sale sin apps nuevas |
 
-La asignación sigue lo que cada uno ya trabajó: Mauricio investigó la reunión semanal y las restricciones en [vigila2-example/](vigila2-example/), Matías propuso [aviso-a-tiempo-en-obra.md](aviso-a-tiempo-en-obra.md) y Diego definió el impacto en cuadrillas y secuencia y el costo de esperar en [sistema-multiagente-para-la-obra.md](sistema-multiagente-para-la-obra.md) y [Obra Continua](obra-continua.html). Cristofer toma Bodega, usando las reglas de disponibilidad de ese mismo documento.
+La asignación sigue lo que cada uno ya trabajó: Mauricio investigó la reunión semanal y las restricciones en [vigila2-example/](vigila2-example/), Matías propuso [aviso-a-tiempo-en-obra.md](aviso-a-tiempo-en-obra.md) y Diego toma el Canal de terreno: el escaneo y WhatsApp con Kapso, que es la puerta de entrada de casi todo lo demás. Cristofer toma Bodega, usando las reglas de disponibilidad de [sistema-multiagente-para-la-obra.md](sistema-multiagente-para-la-obra.md). Lo que antes era el agente Cuadrillas (frentes habilitados, holgura del Gantt y costo de esperar) pasa al orquestador.
 
 ---
 
@@ -79,7 +79,7 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 - Calcula el **disponible neto** para una fecha: stock − reservas + lo que llega con guía confirmada. Una promesa del proveedor no es recepción.
 - Proyecta faltantes cruzando la tabla `necesidades` (qué pide cada actividad del Gantt) con lo disponible. Si una cantidad no está en las cubicaciones, la pide a la oficina técnica: no la inventa.
 - Una recepción parcial baja la brecha (faltan 20, llegan 12: faltan 8) y bodega confirma el saldo antes de que el frente parta.
-- Registra la guía de despacho desde una foto.
+- Recibe las guías y vales ya escaneados por el Canal de terreno y los cruza con lo pedido.
 
 **Tools:** `consultar_stock`, `disponible_neto`, `registrar_movimiento`, `registrar_recepcion`, `proyectar_faltantes`.
 **Escucha:** `salida_confirmada`, `guia_recibida`, `restriccion_creada`. **Emite:** `faltante_previsto`, `stock_actualizado`.
@@ -112,18 +112,27 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 **Escucha:** `aviso_recibido`, `cierre_jornada`. **Emite:** `aviso_creado`, `aviso_cerrado`.
 **Solo:** recibir, ordenar, enrutar y recordar. **No:** detener ni reanudar trabajos, ni sancionar.
 
-### 5 · Cuadrillas (Diego)
+### 5 · Canal de terreno: escaneo + WhatsApp (Diego)
 
-**Qué resuelve:** cuando falta algo, se para toda la cuadrilla aunque otro frente podría avanzar.
+**Qué resuelve:** en terreno nadie va a instalar otra app ni llenar formularios. La información entra y sale por lo que ya se usa: la cámara del celular y WhatsApp.
 
-- Sabe qué frente está habilitado, qué dependencias tiene cada actividad y cuánta **holgura** le queda en el Gantt.
-- Si un sector puede avanzar, no se detiene toda la cuadrilla: informa qué sigue habilitado, hasta cuándo y qué falta.
-- Propone alternativas: mover la cuadrilla a otro frente o reordenar pisos.
-- Compara el costo de esperar contra el de reasignar, con la mano de obra del APU. Lo presenta como **exposición estimada**, nunca como horas ahorradas.
+**Escaneo** (foto o QR desde el celular, convertido en datos con un LLM con visión y salida estructurada):
+- **Guías de despacho y vales de bodega:** material, cantidad, proveedor y número de guía. Pasa a Bodega como `guia_recibida` o `vale_registrado`.
+- **QR de materiales:** cada pallet o zona del acopio tiene un QR; escanearlo registra la entrada o salida y la ubica en el mapa.
+- **Planos:** lee el DXF o el PDF para sacar zonas del mapa de Vigía y cantidades para la tabla `necesidades`. Si una cantidad no está clara, pregunta a la OT.
+- **Avance en terreno:** una foto del frente queda como avance por piso y partida, con evidencia, para Restricciones y el orquestador.
 
-**Tools:** `frentes_habilitados`, `holgura_actividad`, `dependencias`, `costo_espera`, `comparar_alternativas`.
-**Escucha:** `faltante_previsto`, `restriccion_en_riesgo`. **Emite:** `frente_bloqueado`, `frente_habilitado`, `alternativa_propuesta`.
-**Solo:** calcular y proponer. **No:** reasignar ni reprogramar (lo aprueba el jefe de obra).
+**WhatsApp con [Kapso](https://kapso.ai/whatsapp-api-for-developers)** (SDK en TypeScript `@kapso/whatsapp-cloud-api`, webhooks firmados):
+- **Entrada:** el capataz manda texto, audio o foto a un número de la obra. Un webhook de Kapso llega a `functions/canal`, que verifica la firma y clasifica: documento a escanear, aviso (lo pasa a Aviso a tiempo), respuesta a una pregunta o parte diario.
+- **Parte diario por voz:** al cierre, un audio de 30 a 60 segundos se convierte en avance, dotación e interferencias. Si falta algo, hace una sola pregunta.
+- **Salida:** el reporte del día al jefe de obra (18:00, con `pg_cron`), las preguntas de Vigía y las solicitudes de aprobación con botones de respuesta.
+- **Ojo:** WhatsApp solo permite escribir primero con plantillas aprobadas o dentro de las 24 h desde el último mensaje del usuario. Para la demo usamos los números del equipo, que nunca se guardan en el repo.
+
+**Tools:** `escanear_documento`, `leer_qr`, `leer_plano`, `registrar_avance`, `recibir_whatsapp`, `enviar_whatsapp`, `reporte_diario`.
+**Escucha:** `whatsapp_recibido`, `pregunta_creada`, `aprobacion_pedida`, `cierre_jornada`. **Emite:** `documento_escaneado`, `guia_recibida`, `vale_registrado`, `qr_leido`, `avance_reportado`, `aviso_recibido`, `pregunta_respondida`, `reporte_enviado`.
+**Solo:** leer, transcribir, enrutar y enviar. **No:** dar por recibido un material sin la guía o la confirmación de bodega.
+
+**Límite con Aviso a tiempo:** Canal es la puerta de entrada y salida. Si un mensaje es un error, una duda o un riesgo, Canal lo entrega a Aviso, que aplica la cultura justa y decide a quién avisar.
 
 ### 0 · Orquestador (todo el equipo)
 
@@ -141,6 +150,7 @@ clasificar_evento → despachar ──(Send en paralelo)──> agentes
 - **`interrupt()`** pausa el caso hasta que el jefe de obra aprueba, corrige o rechaza en la bandeja. La respuesta entra con `Command({ resume })`.
 - **Una sola voz:** consolida lo que dicen los agentes en una propuesta, no cinco alertas.
 - **`pg_cron`** lo despierta cada 15 minutos para retomar casos trabados y cerrar solo con evidencia.
+- **Frentes y tiempo** (antes era el agente Cuadrillas): sabe qué frente está habilitado, qué dependencias y cuánta **holgura** tiene cada actividad en el Gantt. Si un sector puede avanzar, no se detiene toda la cuadrilla. Compara el costo de esperar con el de reasignar usando la mano de obra del APU, siempre como **exposición estimada**, nunca como horas ahorradas. Tools: `frentes_habilitados`, `holgura_actividad`, `costo_espera`, `comparar_alternativas`. Proponer sí; reasignar o reprogramar lo aprueba el jefe de obra.
 
 ---
 
@@ -168,7 +178,7 @@ Es lo único que todos tocan. Vive en `supabase/migrations/` y `supabase/functio
 ```ts
 const Mision = z.object({
   casoId: z.string(),
-  agente: z.enum(["vigia", "bodega", "restricciones", "aviso", "cuadrillas"]),
+  agente: z.enum(["vigia", "bodega", "restricciones", "aviso", "canal"]),
   pedido: z.string(),             // qué necesita saber el orquestador
   contexto: z.record(z.unknown()), // ids de zona, material, actividad, etc.
 });
@@ -183,7 +193,7 @@ const Resultado = z.object({
 });
 ```
 
-**Tipos de evento:** `foto_acopio`, `salida_detectada`, `salida_confirmada`, `pregunta_creada`, `pregunta_respondida`, `guia_recibida`, `stock_actualizado`, `faltante_previsto`, `reunion_semanal`, `restriccion_creada`, `restriccion_en_riesgo`, `restriccion_liberada`, `aviso_recibido`, `aviso_creado`, `aviso_cerrado`, `frente_bloqueado`, `frente_habilitado`, `alternativa_propuesta`, `aprobacion_pedida`, `aprobacion_resuelta`, `cierre_jornada`.
+**Tipos de evento:** `foto_acopio`, `salida_detectada`, `salida_confirmada`, `pregunta_creada`, `pregunta_respondida`, `guia_recibida`, `stock_actualizado`, `faltante_previsto`, `reunion_semanal`, `restriccion_creada`, `restriccion_en_riesgo`, `restriccion_liberada`, `aviso_recibido`, `aviso_creado`, `aviso_cerrado`, `whatsapp_recibido`, `documento_escaneado`, `vale_registrado`, `qr_leido`, `avance_reportado`, `reporte_enviado`, `frente_bloqueado`, `frente_habilitado`, `alternativa_propuesta`, `aprobacion_pedida`, `aprobacion_resuelta`, `cierre_jornada`.
 
 ---
 
@@ -201,6 +211,7 @@ const Resultado = z.object({
 | Front | React + Vite en `apps/web`: mapa 2D (SVG), bandeja de aprobaciones, página de cámara |
 | Agentes | Supabase Edge Functions (Deno), una por agente |
 | IA | LangChain.js + LangGraph.js, con un LLM con visión y *tool calling* |
+| WhatsApp | [Kapso](https://docs.kapso.ai/docs/whatsapp/introduction): SDK TypeScript `@kapso/whatsapp-cloud-api` y webhooks con firma HMAC hacia `functions/canal` |
 | Datos | Supabase: Postgres, Storage (fotos, guías, planos), Realtime, `pg_cron` |
 | Contrato | Zod en `supabase/functions/_shared/` |
 | Secretos | `supabase secrets set` o `.env` (ya ignorado). Nunca en el repo: es público |
@@ -222,7 +233,7 @@ supabase/
     bodega/               ← Cristofer
     restricciones/        ← Mauricio
     aviso/                ← Matías
-    cuadrillas/           ← Diego
+    canal/                ← Diego (escaneo + WhatsApp)
 scripts/
   dxf-a-mapa.ts           ← convierte el DXF de la planta a SVG para el mapa
 ideas/                    ← propuestas y material de referencia
@@ -243,7 +254,7 @@ ideas/                    ← propuestas y material de referencia
 | Sábado, primera hora | Contrato, `supabase init`, esqueleto de las 6 funciones, prueba de LangGraph en Edge | Todos |
 | Sábado, mañana y tarde | Cada agente con sus tools y datos de la Obra A; mapa 2D desde el DXF | Cada dueño |
 | Sábado, cierre | **Control de avance**: un ciclo Vigía → Bodega → Orquestador funcionando | Todos |
-| Sábado, noche | Sumar Restricciones, Cuadrillas y Aviso; aprobación con `interrupt()` | Todos |
+| Sábado, noche | Sumar Restricciones, Aviso y el Canal por WhatsApp; aprobación con `interrupt()` | Todos |
 | Domingo, mañana | Demo completa de la sección 10, ensayo del pitch, README final | Todos |
 | Domingo, antes del cierre | Entrega en el repo y material de presentación | Todos |
 
@@ -254,9 +265,11 @@ Obra A, **15-dic-2027**, fecha de corte del Gantt. Datos ficticios.
 1. **8:00 · Restricciones.** La tabiquería del piso 3 parte hoy y necesita 120 planchas de yeso-cartón.
 2. **8:05 · Bodega.** Hay 130 en stock, pero 30 están reservadas: faltan 20. El frente del piso 3 se pone amarillo en el mapa.
 3. **11:00 · Vigía.** La cámara ve salir un pallet del acopio A, que no estaba programado. Aparece una pregunta en el mapa.
-4. **11:02 · Capataz.** Responde con un toque: fue al piso 2, que viene atrasado. El faltante sube y el piso 3 se pone rojo.
-5. **11:05 · Cuadrillas.** La tabiquería del piso 3 tiene holgura en el Gantt; la obra gruesa del piso 7 no. Propone cerrar el piso 2 primero y dejar el pedido de planchas en borrador.
-6. **11:10 · Jefe de obra.** Aprueba en la bandeja. El orquestador retoma el caso, el mapa se actualiza y queda el seguimiento hasta que llegue la guía.
+4. **11:02 · Capataz.** La pregunta le llega por WhatsApp y responde con un botón: fue al piso 2, que viene atrasado. El faltante sube y el piso 3 se pone rojo en el mapa.
+5. **11:05 · Orquestador.** La tabiquería del piso 3 tiene holgura en el Gantt; la obra gruesa del piso 7 no. Propone cerrar el piso 2 primero y dejar el pedido de planchas en borrador.
+6. **11:10 · Jefe de obra.** Aprueba en la bandeja o por WhatsApp. El orquestador retoma el caso, el mapa se actualiza y queda el seguimiento hasta que llegue la guía.
+7. **Al día siguiente · Canal.** Llega el camión; bodega fotografía la guía, el Canal la escanea y Bodega cierra la brecha con evidencia.
+8. **18:00 · Canal.** El jefe de obra recibe por WhatsApp el reporte del día: avance, faltantes, restricciones y avisos abiertos.
 
 En paralelo, un maestro avisa por voz *"me entregaron fierro de otro diámetro"*. Aviso a tiempo lo enruta a bodega y al capataz del piso 7, que está en la ruta crítica.
 
@@ -275,7 +288,7 @@ En paralelo, un maestro avisa por voz *"me entregaron fierro de otro diámetro"*
 | ¿Cuándo actúa? | Cuando entra un evento (foto, guía, aviso, reunión) y cada 15 minutos para el seguimiento. |
 | ¿Hasta dónde llega solo? | Mira, cuenta, calcula, pregunta, avisa y sigue. Comprar, reprogramar, reasignar y detener los firma una persona. |
 | ¿Cómo se corrige? | Respondiendo la pregunta del mapa, corrigiendo un dato o rechazando la propuesta. El caso se recalcula y queda en la auditoría. |
-| ¿Qué necesita en una empresa real? | El Excel del lookahead, el Gantt, el stock de bodega, una cámara en el acopio, el plano de planta y un responsable que firme. |
+| ¿Qué necesita en una empresa real? | El Excel del lookahead, el Gantt, el stock de bodega, una cámara en el acopio, el plano de planta, un número de WhatsApp de la obra y un responsable que firme. |
 
 ## 12. De dónde sale cada pieza
 
@@ -286,6 +299,7 @@ En paralelo, un maestro avisa por voz *"me entregaron fierro de otro diámetro"*
 | [Obra Continua](obra-continua.html) | Estado compartido, misiones, costo de esperar y aprobación humana |
 | [Sistema multiagente](sistema-multiagente-para-la-obra.md) | Disponible neto, una sola voz y no inventar cantidades |
 | [Aviso a tiempo](aviso-a-tiempo-en-obra.md) | Aviso por voz o foto sin conexión y cultura justa |
+| Parte diario por voz ([vigila2-example](vigila2-example/4-Propuesta/AGENTES-PROPUESTOS.md)) | El reporte por WhatsApp del Canal de terreno |
 | [vigila2-example](vigila2-example/) | Rutina real, actores, flujos y restricciones del Track 02 |
 | [Prevención de errores (PDF)](Agente%20auto%CC%81nomo%20de%20prevencio%CC%81n%20de%20errores%20en%20obra.pdf) | Aprender de errores anteriores (línea futura de Aviso) |
 | [Arquitectura con Edge Functions](arquitectura-edge-functions.md) | Un agente por función y continuidad en Postgres |
