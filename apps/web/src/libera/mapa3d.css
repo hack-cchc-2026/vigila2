@@ -52,3 +52,52 @@
   .m3d-panel { top: auto; left: 10px; right: 10px; width: auto; height: 46%; }
   .m3d-pasos { right: 16px; }
 }
+
+/* etiquetas clicables y el agente */
+.etq-zona { pointer-events: auto; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.etq-zona:hover { background: rgba(242, 166, 35, .15); }
+.etq-zona.elegida { background: rgba(242, 166, 35, .9); color: #0B1220; text-shadow: none; }
+.etq-zona.elegida b { color: #0B1220; }
+.etq-agente { font: 600 11.5px "Segoe UI", sans-serif; color: #FFE7B3; text-align: center; white-space: nowrap; text-shadow: 0 1px 4px #000; }
+.etq-agente b { display: block; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #F2A623; }
+.etq-agente span { display: inline-block; margin: 2px 2px 0; padding: 1px 7px; border-radius: 99px; background: rgba(11, 18, 32, .85); border: 1px solid #F2A623; }
+
+/* pestañas, herramientas */
+.m3d-tabs { display: flex; gap: 4px; background: #0F1A2B; padding: 4px; border-radius: 10px; }
+.m3d-tabs button { flex: 1; background: transparent; color: #8FA3BC; padding: 7px 8px; font-size: 13px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m3d-tabs button.on { background: #1E3047; color: #fff; }
+.m3d-herr { display: flex; gap: 8px; }
+.m3d-herr button { flex: 1; background: #1E3047; color: #E6EDF6; font-size: 13.5px; padding: 10px 8px; border: 1px solid #2E4A6B; }
+.m3d-herr button:hover { border-color: #F2A623; }
+.m3d-pines p.clic { cursor: pointer; }
+.m3d-pines p.clic:hover { color: #F2A623; }
+
+/* ficha de zona */
+.ficha { display: flex; flex-direction: column; gap: 10px; }
+.ficha-sub { color: #8FA3BC; font-size: 13.5px; margin-top: -6px; }
+.ficha-estado { font-weight: 700; font-size: 14px; padding: 8px 10px; border-radius: 10px; }
+.ficha-estado.rojo { background: rgba(220, 60, 61, .18); color: #FCA5A5; }
+.ficha-estado.amarillo { background: rgba(251, 179, 21, .15); color: #FCD34D; }
+.ficha-estado.verde { background: rgba(10, 172, 35, .15); color: #86EFAC; }
+.ficha section { background: #111C2E; border-radius: 12px; padding: 10px 12px; }
+.ficha-item { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-top: 1px solid #1B2C45; font-size: 13px; }
+.ficha-item b { color: #fff; }
+.ficha-item span { color: #B9C7D8; }
+.ficha-item em { font-style: normal; font-size: 11.5px; font-weight: 700; }
+.ficha-item em.abierto { color: #FCA5A5; }
+.ficha-item em.cerrado { color: #86EFAC; }
+.ficha-pin { font-size: 13px; padding: 4px 0; display: flex; gap: 8px; align-items: baseline; }
+.ficha-pin i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.ficha-hist { padding-left: 0; list-style: none; font-size: 13px; line-height: 1.4; }
+.ficha-hist li { padding: 5px 0; border-top: 1px solid #1B2C45; color: #B9C7D8; }
+.ficha-hist b { color: #F2A623; }
+
+/* red del agente */
+.red-agente { position: absolute; top: 58px; left: 16px; width: 240px; z-index: 2; background: rgba(11, 18, 32, .8); border: 1px solid #22385A; border-radius: 14px; padding: 10px 12px; font-family: "Segoe UI", sans-serif; }
+.red-agente svg { width: 100%; height: auto; display: block; }
+.red-agente .flujo { animation: flujo 1s linear infinite; }
+@keyframes flujo { to { stroke-dashoffset: -14; } }
+.red-agente ul { list-style: none; padding: 0; margin-top: 4px; font-size: 12px; line-height: 1.35; color: #B9C7D8; }
+.red-agente li { padding: 3px 0; }
+.red-agente li i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.red-agente li b { color: #fff; margin-right: 4px; }

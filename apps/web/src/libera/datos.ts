@@ -99,3 +99,93 @@ export const PASOS: Paso[] = [
 export function centro(z: Zona3D, arriba = true): [number, number, number] {
   return [z.x + z.w / 2 - SITIO.w / 2, z.y0 + (arriba ? z.h : 0), z.z + z.d / 2 - SITIO.d / 2];
 }
+
+// ---------- agentes, paros, cámaras e indicadores (demo, ficticio) ----------
+
+export type AgenteId = "orquestador" | "vigia" | "bodega" | "restricciones" | "aviso" | "canal";
+export const AGENTES: { id: AgenteId; nombre: string; color: string }[] = [
+  { id: "orquestador", nombre: "Orquestador", color: "#E6EDF6" },
+  { id: "vigia", nombre: "Vigía", color: "#2DD4BF" },
+  { id: "bodega", nombre: "Bodega", color: "#F59E0B" },
+  { id: "restricciones", nombre: "Restricciones", color: "#818CF8" },
+  { id: "aviso", nombre: "Aviso", color: "#F87171" },
+  { id: "canal", nombre: "Canal", color: "#4ADE80" },
+];
+
+/** Qué agentes actúan en cada paso de la historia y qué hace cada uno (para el visualizador). */
+export const AGENTES_POR_PASO: Partial<Record<AgenteId, string>>[] = [
+  { restricciones: "importa 12 restricciones del Excel", orquestador: "ubica cada una en su zona" },
+  { restricciones: "extrae 5 restricciones del audio", orquestador: "pide confirmarlas" },
+  { orquestador: "calcula frentes liberados y prende luces", restricciones: "andamio sigue sin certificar" },
+  { canal: "lee la guía: 40 de 80 sacos", bodega: "registra la descarga" },
+  { vigia: "la cámara ve 15 sacos menos", bodega: "descuenta el consumo" },
+  { vigia: "estima ~45 sacos en zona A", bodega: "faltan 35 para el jueves" },
+  { orquestador: "luz roja en P4 y pide firma", bodega: "OC de 40 sacos en borrador" },
+  { canal: "lee la segunda guía", vigia: "foto: ~85 sacos", bodega: "condición cumplida", restricciones: "propone liberar R-14" },
+  { vigia: "el cemento sale a la hora", restricciones: "actividad cumplida, PPC", orquestador: "cierra la semana" },
+];
+
+export interface Paro {
+  zona: ZonaId;
+  /** Paso desde el que aparece registrado. */
+  paso: number;
+  horas: number;
+  personas: number;
+  causa: string;
+  /** Paso en que se resolvió (si se resolvió). */
+  resuelto?: number;
+}
+
+// Paros de la semana (ficticios). El de la losa P4 no ocurre: es el que Libera evita.
+export const PAROS: Paro[] = [
+  { zona: "fach", paso: 0, horas: 6, personas: 4, causa: "Andamio sin certificación", resuelto: 7 },
+  { zona: "p3", paso: 0, horas: 4, personas: 3, causa: "Consulta de interferencia del ducto sin respuesta" },
+  { zona: "p2", paso: 1, horas: 1.5, personas: 6, causa: "Planchas de yeso-cartón llegaron tarde", resuelto: 2 },
+  { zona: "acA", paso: 4, horas: 0.5, personas: 2, causa: "Reconteo de sacos tras consumo no avisado", resuelto: 5 },
+];
+
+/** Zonas que tienen cámara (o donde se escanean documentos). */
+export const CAMARAS: Partial<Record<ZonaId, { titulo: string; escanea?: boolean }>> = {
+  cam: { titulo: "Cámara fija · acopios A y B" },
+  acA: { titulo: "Cámara fija · acopio A" },
+  acB: { titulo: "Cámara fija · acopio B" },
+  acc: { titulo: "Cámara de la caseta · guías", escanea: true },
+  bod: { titulo: "Bodega · vales y guías", escanea: true },
+};
+
+/** Indicadores de la semana por paso (ficticios, coherentes con la historia). */
+export const SEMANA = {
+  restricciones: [
+    { total: 12, vencidas: 3, enRiesgo: 2, liberadas: 7 },
+    { total: 17, vencidas: 3, enRiesgo: 5, liberadas: 9 },
+    { total: 17, vencidas: 2, enRiesgo: 5, liberadas: 10 },
+    { total: 17, vencidas: 2, enRiesgo: 5, liberadas: 10 },
+    { total: 17, vencidas: 2, enRiesgo: 6, liberadas: 9 },
+    { total: 17, vencidas: 2, enRiesgo: 6, liberadas: 9 },
+    { total: 17, vencidas: 2, enRiesgo: 6, liberadas: 9 },
+    { total: 17, vencidas: 1, enRiesgo: 3, liberadas: 13 },
+    { total: 17, vencidas: 1, enRiesgo: 1, liberadas: 15 },
+  ],
+  /** PPC de semanas anteriores; la semana 23 se calcula al cerrar (paso 9). */
+  ppc: [
+    { semana: "S19", valor: 61 },
+    { semana: "S20", valor: 58 },
+    { semana: "S21", valor: 66 },
+    { semana: "S22", valor: 64 },
+  ],
+  ppcCierre: { semana: "S23", valor: 78 },
+};
+
+export const PEDIDO_CEMENTO = 80;
+
+/** Paros visibles hasta el paso n (0-based), con su estado. */
+export function parosHasta(n: number) {
+  return PAROS.filter((p) => p.paso <= n).map((p) => ({ ...p, abierto: p.resuelto === undefined || p.resuelto > n }));
+}
+
+/** Pasos en que el agente actuó sobre una zona, hasta el paso n. */
+export function historialZona(id: ZonaId, n: number) {
+  return PASOS.slice(0, n + 1)
+    .map((p, i) => ({ i, p }))
+    .filter(({ p }) => p.zonas.includes(id) || p.burbuja[0] === id || p.pines.some((x) => x[0] === id));
+}
