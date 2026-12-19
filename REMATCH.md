@@ -191,12 +191,12 @@ Mover `_shared/contrato.ts` a `contracts/`, `_shared/agente.ts` a `infrastructur
 | `AGENTS.md` | Entrada corta: lenguaje, reglas de seguridad, comandos vigentes, límites de cambios y tabla tarea → ruta → skill. Sustituir la instrucción antigua de programar en español. |
 | `REMATCH.md` | Decisiones de migración, mapa de rutas, orden, pruebas y estado. Al terminar, marcar `status: completed` y enlazar la arquitectura vigente. |
 | `.agents/roles/*.md` | Por rol: objetivo, rutas permitidas, límites, entradas, salida y verificación. Separar los asistentes de desarrollo de los agentes desplegados. |
-| `.agents/prompts/submit-changes.md` | Flujo revisado de `.pi/prompts/subir.md`. Respetar autorizaciones de Git. |
-| `.skills/<name>/SKILL.md` | Procedimiento reutilizable con `name`, `description`, cuándo aplicarlo, pasos, comandos y resultado esperado. Adaptar `.pi/skills/agente-vigila2/SKILL.md` a `implement-module`. |
+| `.agents/prompts/submit-changes.md` | Flujo revisado de `.pi/prompts/subir.md` (carpeta `.pi/` retirada el 19-dic-2026; el archivo está en el historial de git). Respetar autorizaciones de Git. |
+| `.skills/<name>/SKILL.md` | Procedimiento reutilizable con `name`, `description`, cuándo aplicarlo, pasos, comandos y resultado esperado. Adaptar `.pi/skills/agente-vigila2/SKILL.md` (también en el historial) a `implement-module`. |
 | `ideas/index.md` | Índice breve por tarea y módulo. Enlazar fuentes y distinguir material vigente, propuesto e histórico. |
 | `ideas/modules/<module>.md` | Una ficha por ID de §2: responsabilidad, API, eventos, tablas, dependencias, errores, evidencia, estado y pruebas. |
 
-Referenciar `.agents/` y `.skills/` explícitamente desde `AGENTS.md`. Comprobar el descubrimiento en las herramientas utilizadas. Si alguna requiere `.pi/` u otra ruta convencional, configurar un enlace o adaptador mínimo hacia la fuente canónica. Validarlo antes de retirar la configuración anterior. Retirar `CLAUDE.md` tras comprobar que las instrucciones sigan accesibles desde `AGENTS.md`.
+Referenciar `.agents/` y `.skills/` explícitamente desde `AGENTS.md`. Comprobar el descubrimiento en las herramientas utilizadas. Si alguna requiere `.pi/` u otra ruta convencional, configurar un enlace o adaptador mínimo hacia la fuente canónica. `.pi/` ya se retiró; validar el resto antes de retirar la configuración anterior. Retirar `CLAUDE.md` tras comprobar que las instrucciones sigan accesibles desde `AGENTS.md`.
 
 **Formato:** Markdown UTF-8, títulos descriptivos, rutas relativas, IDs estables, tablas para correspondencias y listas verificables. Para fichas nuevas, usar metadatos `id`, `status`, `module`, `source` y `verified_at` cuando se conozcan. Evitar instrucciones contradictorias, copias del contrato y bloques largos de contexto repetido. Conservar la prosa y los textos del producto en español. Usar nombres técnicos en inglés.
 
