@@ -3,6 +3,35 @@
 Recibe `Mision` y devuelve `Resultado` mediante `servirAgente`. Solo lee datos. No registra
 recepciones, modifica stock, compra ni escribe aprobaciones. El Orquestador gestiona la firma.
 
+## Simulación operativa aislada · cemento, losa P4
+
+Usa el mismo `resolver` de Bodega con movimientos ficticios en memoria. No necesita
+Docker, Supabase, Claude ni los demás agentes. No hay que desplegar el simulador.
+Desde la raíz del repositorio, en dos terminales:
+
+```powershell
+npx -y deno@2 run --no-lock --allow-net=127.0.0.1:8787 --allow-env=MODELO_AGENTES supabase/functions/bodega/simulacion/servidor.ts
+```
+
+```powershell
+npm --prefix apps/web run dev -- --port 5173 --strictPort
+```
+
+Abrir [Simulación de Bodega](http://localhost:5173/?vista=3d&bodega=simulacion).
+Si la web ya está en el puerto 5173, solo hace falta el primer comando.
+
+1. Indicar la reserva inicial (0 a 20 sacos) y pulsar **Iniciar simulación**.
+2. Cada 5 segundos avanza un evento: guía de 40 y luego observación de una posible salida.
+   Confirmar la cantidad, corregirla o descartar. Una observación no descuenta stock.
+3. El agente prepara el borrador según el faltante. Se puede ingresar otra guía antes
+   de decidir. La firma simulada habilita las entregas, no cambia el saldo.
+4. Con reserva cero y salida de 15: 45 disponibles de 80, faltan 35. Tras la firma,
+   llegan 12 y luego 23. Si se rechaza, el faltante queda abierto.
+
+El proceso local envía eventos al navegador (SSE) y mantiene una sesión por equipo,
+incluso al recargar o salir del mapa. **Reiniciar simulación** o detener Deno con
+`Ctrl+C` borra solo la sesión ficticia. Las cantidades nunca llegan a la base de la obra.
+
 ## Demo local sin secretos
 
 Desde la raíz, sin `SUPABASE_URL` ni `SUPABASE_SERVICE_ROLE_KEY`, en dos terminales PowerShell:

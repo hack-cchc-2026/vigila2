@@ -11,6 +11,8 @@ import { crearEscena, type Escena } from "./escena";
 import { responder } from "./informe";
 import { estadoBodega, pasoCamara, type EstadoBodega } from "./bodega";
 import { PanelBodega } from "./PanelBodega";
+import { SimulacionBodega } from "./PanelSimulacionBodega";
+import { admiteSimulacion, escenaBodega, indicador, resumenSimulado, useSimulacionBodega } from "./simulacionBodega";
 import { PUNTOS, useRedCamaras, type CamaraId } from "../red/camaras";
 import "./mapa3d.css";
 import "../red/red.css";
@@ -34,6 +36,16 @@ export interface EstadoHistoria {
 
 export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria) {
   const [zona, setZona] = useState<ZonaId | null>(() => (new URLSearchParams(location.search).get("zona") as ZonaId) || null);
+  const [simulando, setSimulando] = useState(() => admiteSimulacion && new URLSearchParams(location.search).get("bodega") === "simulacion");
+  const control = useSimulacionBodega(simulando);
+  const sim = control.estado;
+  const cambiarSimulacion = (activa: boolean) => {
+    const url = new URL(location.href);
+    if (activa) url.searchParams.set("bodega", "simulacion");
+    else url.searchParams.delete("bodega");
+    history.replaceState(null, "", url);
+    setSimulando(activa);
+  };
   const [modal, setModal] = useState<Modal | null>(() => {
     const q = new URLSearchParams(location.search);
     if (q.get("cam")) return { tipo: "red", cam: q.get("cam") as CamaraId };
@@ -71,8 +83,12 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   });
   const activos = AGENTES_POR_PASO[paso];
   useEffect(() => {
+    if (simulando) {
+      if (sim) escena.current?.mostrar(escenaBodega(sim), ["Bodega"]);
+      return;
+    }
     escena.current?.mostrar(PASOS[paso], Object.keys(activos).map((a) => AGENTES.find((x) => x.id === a)!.nombre));
-  }, [paso, activos]);
+  }, [paso, activos, simulando, sim]);
   useEffect(() => {
     escena.current?.elegir(zona);
   }, [zona]);
@@ -87,6 +103,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   const falta = revisar || (!!p.aprobacion && !firmados[paso]);
 
   useEffect(() => {
+    if (simulando) return;
     const tecla = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === "INPUT" || modal) return;
       if (e.key === "ArrowRight" && !falta) setPaso((n) => Math.min(PASOS.length - 1, n + 1));
@@ -95,7 +112,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
     };
     addEventListener("keydown", tecla);
     return () => removeEventListener("keydown", tecla);
-  }, [falta, modal, setPaso]);
+  }, [falta, modal, setPaso, simulando]);
 
   return (
     <div className="m3d">
@@ -104,17 +121,18 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
       </div>
       <div className="m3d-lienzo" ref={montaje} />
 
-      <div className="m3d-pasos">
+      {!simulando && <div className="m3d-pasos">
         {PASOS.map((q, i) => (
           <button key={q.chip} className={i === paso ? "on" : i < paso ? "visto" : ""} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoCamara && bodega.pendiente > 0)}>
             {i + 1} · {q.chip}
           </button>
         ))}
-      </div>
+      </div>}
 
-      <RedAgente activos={activos} bodega={bodega} abrir={abrirBodega} enBodega={enBodega} />
-      <Asistente responder={(q) => responder(q, paso, firmados)} />
+      <RedAgente activos={simulando ? {} : activos} bodega={simulando ? indicador(sim) : bodega} abrir={abrirBodega} enBodega={simulando || enBodega} />
+      <Asistente key={String(simulando)} responder={(q) => simulando ? resumenSimulado(sim) : responder(q, paso, firmados)} />
 
+      {simulando ? <SimulacionBodega control={control} salir={() => cambiarSimulacion(false)} /> : (
       <aside className="m3d-panel" ref={panel}>
         <div className="m3d-tabs">
           <button className={!zona ? "on" : ""} onClick={() => setZona(null)}>Paso {paso + 1}</button>
@@ -123,6 +141,9 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
           </button>
         </div>
 
+        {admiteSimulacion && (enBodega || !zona) && (
+          <button className="bod-sim-abrir" onClick={() => cambiarSimulacion(true)}>▶ Simulación de Bodega</button>
+        )}
         {enBodega ? (
           <>
             <PanelBodega b={bodega} consumido={p.consumido} confirmar={confirmar} />
@@ -169,7 +190,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
           </button>
         </div>
         <p className="m3d-nota">Clic en una zona para ver su ficha · en una miniatura para ver su cámara · arrastra para girar · datos ficticios</p>
-      </aside>
+      </aside>)}
 
       <Suspense fallback={null}>
         {modal?.tipo === "camara" && <CamaraYolo titulo={modal.titulo} fuenteInicial={modal.fuente} cerrar={() => setModal(null)} />}
@@ -243,7 +264,7 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
 
 /** La red del agente: el orquestador al centro y los 5 agentes; se encienden los que actúan en el paso. */
 function RedAgente({ activos, bodega, abrir, enBodega }: {
-  activos: Partial<Record<string, string>>; bodega: EstadoBodega; abrir: () => void; enBodega: boolean;
+  activos: Partial<Record<string, string>>; bodega: Pick<EstadoBodega, "estado" | "mensaje">; abrir: () => void; enBodega: boolean;
 }) {
   const color = { riesgo: "#ff8582", revisar: "#ffc05a", cubierto: "#4adea6" }[bodega.estado];
   const otros = AGENTES.filter((a) => a.id !== "orquestador").map((a) =>
