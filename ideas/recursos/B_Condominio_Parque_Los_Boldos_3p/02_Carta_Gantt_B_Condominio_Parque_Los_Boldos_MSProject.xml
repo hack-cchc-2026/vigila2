@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Project xmlns="http://schemas.microsoft.com/project">
+<Name>Condominio Parque Los Boldos</Name><Title>Condominio Parque Los Boldos (FICTICIO - Hack 2026 CChC)</Title>
+<StartDate>2027-04-05T08:00:00</StartDate><ScheduleFromStart>1</ScheduleFromStart>
+<MinutesPerDay>540</MinutesPerDay><MinutesPerWeek>2700</MinutesPerWeek><DaysPerMonth>21</DaysPerMonth>
+<Tasks>
+<Task>
+<UID>1</UID><ID>1</ID><Name>Hito: Inicio de obra (entrega de terreno)</Name><WBS>0</WBS>
+<Start>2027-04-05T08:00:00</Start><Finish>2027-04-05T18:00:00</Finish>
+<Duration>PT0H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>1</Milestone><PercentComplete>100</PercentComplete>
+<Critical>1</Critical><Cost>0.0</Cost>
+</Task>
+<Task>
+<UID>2</UID><ID>2</ID><Name>Instalación de faenas y cierros provisorios</Name><WBS>1.1</WBS>
+<Start>2027-04-05T08:00:00</Start><Finish>2027-04-16T18:00:00</Finish>
+<Duration>PT90H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>100</PercentComplete>
+<Critical>1</Critical><Cost>652.37</Cost>
+<PredecessorLink><PredecessorUID>1</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>3</UID><ID>3</ID><Name>Empalmes provisorios (agua, alcantarillado, electricidad)</Name><WBS>1.2</WBS>
+<Start>2027-04-12T08:00:00</Start><Finish>2027-04-27T18:00:00</Finish>
+<Duration>PT108H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>100</PercentComplete>
+<Critical>0</Critical><Cost>782.84</Cost>
+<PredecessorLink><PredecessorUID>1</PredecessorUID><Type>1</Type><LinkLag>27000</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>4</UID><ID>4</ID><Name>Trazado, escarpe y despeje</Name><WBS>2.1</WBS>
+<Start>2027-04-14T08:00:00</Start><Finish>2027-04-20T18:00:00</Finish>
+<Duration>PT45H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>98</PercentComplete>
+<Critical>1</Critical><Cost>33.6</Cost>
+<PredecessorLink><PredecessorUID>2</PredecessorUID><Type>1</Type><LinkLag>-16200</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>5</UID><ID>5</ID><Name>Excavación y mejoramiento de suelo compactado (control de densidades)</Name><WBS>2.2</WBS>
+<Start>2027-04-21T08:00:00</Start><Finish>2027-05-11T18:00:00</Finish>
+<Duration>PT135H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>99</PercentComplete>
+<Critical>1</Critical><Cost>604.85</Cost>
+<PredecessorLink><PredecessorUID>4</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>6</UID><ID>6</ID><Name>Emplantillado y fundaciones corridas</Name><WBS>3.2</WBS>
+<Start>2027-05-07T08:00:00</Start><Finish>2027-05-28T18:00:00</Finish>
+<Duration>PT135H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>100</PercentComplete>
+<Critical>1</Critical><Cost>717.22</Cost>
+<PredecessorLink><PredecessorUID>5</PredecessorUID><Type>1</Type><LinkLag>-16200</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>7</UID><ID>7</ID><Name>Radier e instalaciones bajo radier</Name><WBS>3.3</WBS>
+<Start>2027-05-31T08:00:00</Start><Finish>2027-06-09T18:00:00</Finish>
+<Duration>PT72H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>90</PercentComplete>
+<Critical>1</Critical><Cost>191.26</Cost>
+<PredecessorLink><PredecessorUID>6</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>8</UID><ID>8</ID><Name>Obra gruesa piso 1 (muros + losa)</Name><WBS>3.11</WBS>
+<Start>2027-06-10T08:00:00</Start><Finish>2027-07-01T18:00:00</Finish>
+<Duration>PT126H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>92</PercentComplete>
+<Critical>1</Critical><Cost>1004.11</Cost>
+<PredecessorLink><PredecessorUID>7</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>9</UID><ID>9</ID><Name>Obra gruesa piso 2 (muros + losa)</Name><WBS>3.12</WBS>
+<Start>2027-07-02T08:00:00</Start><Finish>2027-07-22T18:00:00</Finish>
+<Duration>PT126H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>90</PercentComplete>
+<Critical>1</Critical><Cost>1004.11</Cost>
+<PredecessorLink><PredecessorUID>8</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>10</UID><ID>10</ID><Name>Obra gruesa piso 3 (muros + losa)</Name><WBS>3.13</WBS>
+<Start>2027-07-23T08:00:00</Start><Finish>2027-08-11T18:00:00</Finish>
+<Duration>PT126H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>100</PercentComplete>
+<Critical>1</Critical><Cost>1004.11</Cost>
+<PredecessorLink><PredecessorUID>9</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>11</UID><ID>11</ID><Name>Losa de techo y antepechos</Name><WBS>3.30</WBS>
+<Start>2027-08-12T08:00:00</Start><Finish>2027-08-23T18:00:00</Finish>
+<Duration>PT72H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>93</PercentComplete>
+<Critical>1</Critical><Cost>382.52</Cost>
+<PredecessorLink><PredecessorUID>10</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>12</UID><ID>12</ID><Name>Tabiquería y shafts piso 1</Name><WBS>4.1.1</WBS>
+<Start>2027-07-23T08:00:00</Start><Finish>2027-08-12T18:00:00</Finish>
+<Duration>PT135H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>80</PercentComplete>
+<Critical>0</Critical><Cost>640.14</Cost>
+<PredecessorLink><PredecessorUID>9</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>13</UID><ID>13</ID><Name>Instalaciones embutidas (sanitarias, eléctricas, gas) piso 1</Name><WBS>4.1.2</WBS>
+<Start>2027-08-09T08:00:00</Start><Finish>2027-08-20T18:00:00</Finish>
+<Duration>PT90H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>83</PercentComplete>
+<Critical>0</Critical><Cost>531.6</Cost>
+<PredecessorLink><PredecessorUID>12</PredecessorUID><Type>1</Type><LinkLag>-21600</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>14</UID><ID>14</ID><Name>Cielos, revestimientos y pinturas piso 1</Name><WBS>4.1.3</WBS>
+<Start>2027-08-23T08:00:00</Start><Finish>2027-09-07T18:00:00</Finish>
+<Duration>PT108H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>73</PercentComplete>
+<Critical>0</Critical><Cost>512.11</Cost>
+<PredecessorLink><PredecessorUID>13</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>15</UID><ID>15</ID><Name>Ventanas, puertas, muebles y artefactos piso 1</Name><WBS>4.1.4</WBS>
+<Start>2027-09-06T08:00:00</Start><Finish>2027-09-16T18:00:00</Finish>
+<Duration>PT81H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>78</PercentComplete>
+<Critical>0</Critical><Cost>384.08</Cost>
+<PredecessorLink><PredecessorUID>14</PredecessorUID><Type>1</Type><LinkLag>-10800</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>16</UID><ID>16</ID><Name>Pisos, quincallería y aseo piso 1</Name><WBS>4.1.5</WBS>
+<Start>2027-09-20T08:00:00</Start><Finish>2027-10-01T18:00:00</Finish>
+<Duration>PT90H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>70</PercentComplete>
+<Critical>0</Critical><Cost>284.5</Cost>
+<PredecessorLink><PredecessorUID>15</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>17</UID><ID>17</ID><Name>Tabiquería y shafts piso 2</Name><WBS>4.2.1</WBS>
+<Start>2027-08-12T08:00:00</Start><Finish>2027-09-01T18:00:00</Finish>
+<Duration>PT135H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>74</PercentComplete>
+<Critical>1</Critical><Cost>640.14</Cost>
+<PredecessorLink><PredecessorUID>10</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+<PredecessorLink><PredecessorUID>12</PredecessorUID><Type>1</Type><LinkLag>-37800</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>18</UID><ID>18</ID><Name>Instalaciones embutidas (sanitarias, eléctricas, gas) piso 2</Name><WBS>4.2.2</WBS>
+<Start>2027-08-27T08:00:00</Start><Finish>2027-09-09T18:00:00</Finish>
+<Duration>PT90H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>71</PercentComplete>
+<Critical>0</Critical><Cost>531.6</Cost>
+<PredecessorLink><PredecessorUID>17</PredecessorUID><Type>1</Type><LinkLag>-21600</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>19</UID><ID>19</ID><Name>Cielos, revestimientos y pinturas piso 2</Name><WBS>4.2.3</WBS>
+<Start>2027-09-10T08:00:00</Start><Finish>2027-09-28T18:00:00</Finish>
+<Duration>PT108H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>79</PercentComplete>
+<Critical>0</Critical><Cost>512.11</Cost>
+<PredecessorLink><PredecessorUID>18</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>20</UID><ID>20</ID><Name>Ventanas, puertas, muebles y artefactos piso 2</Name><WBS>4.2.4</WBS>
+<Start>2027-09-27T08:00:00</Start><Finish>2027-10-07T18:00:00</Finish>
+<Duration>PT81H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>74</PercentComplete>
+<Critical>0</Critical><Cost>384.08</Cost>
+<PredecessorLink><PredecessorUID>19</PredecessorUID><Type>1</Type><LinkLag>-10800</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>21</UID><ID>21</ID><Name>Pisos, quincallería y aseo piso 2</Name><WBS>4.2.5</WBS>
+<Start>2027-10-08T08:00:00</Start><Finish>2027-10-22T18:00:00</Finish>
+<Duration>PT90H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>81</PercentComplete>
+<Critical>0</Critical><Cost>284.5</Cost>
+<PredecessorLink><PredecessorUID>20</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>22</UID><ID>22</ID><Name>Tabiquería y shafts piso 3</Name><WBS>4.3.1</WBS>
+<Start>2027-08-24T08:00:00</Start><Finish>2027-09-13T18:00:00</Finish>
+<Duration>PT135H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>81</PercentComplete>
+<Critical>1</Critical><Cost>640.14</Cost>
+<PredecessorLink><PredecessorUID>11</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+<PredecessorLink><PredecessorUID>17</PredecessorUID><Type>1</Type><LinkLag>-37800</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>23</UID><ID>23</ID><Name>Instalaciones embutidas (sanitarias, eléctricas, gas) piso 3</Name><WBS>4.3.2</WBS>
+<Start>2027-09-08T08:00:00</Start><Finish>2027-09-22T18:00:00</Finish>
+<Duration>PT90H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>79</PercentComplete>
+<Critical>1</Critical><Cost>531.6</Cost>
+<PredecessorLink><PredecessorUID>22</PredecessorUID><Type>1</Type><LinkLag>-21600</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>24</UID><ID>24</ID><Name>Cielos, revestimientos y pinturas piso 3</Name><WBS>4.3.3</WBS>
+<Start>2027-09-23T08:00:00</Start><Finish>2027-10-08T18:00:00</Finish>
+<Duration>PT108H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>67</PercentComplete>
+<Critical>1</Critical><Cost>512.11</Cost>
+<PredecessorLink><PredecessorUID>23</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>25</UID><ID>25</ID><Name>Ventanas, puertas, muebles y artefactos piso 3</Name><WBS>4.3.4</WBS>
+<Start>2027-10-07T08:00:00</Start><Finish>2027-10-20T18:00:00</Finish>
+<Duration>PT81H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>77</PercentComplete>
+<Critical>1</Critical><Cost>384.08</Cost>
+<PredecessorLink><PredecessorUID>24</PredecessorUID><Type>1</Type><LinkLag>-10800</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>26</UID><ID>26</ID><Name>Pisos, quincallería y aseo piso 3</Name><WBS>4.3.5</WBS>
+<Start>2027-10-21T08:00:00</Start><Finish>2027-11-04T18:00:00</Finish>
+<Duration>PT90H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>56</PercentComplete>
+<Critical>1</Critical><Cost>284.5</Cost>
+<PredecessorLink><PredecessorUID>25</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>27</UID><ID>27</ID><Name>Fachada: pasta, pintura y sellos</Name><WBS>4.91</WBS>
+<Start>2027-08-31T08:00:00</Start><Finish>2027-09-28T18:00:00</Finish>
+<Duration>PT180H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>81</PercentComplete>
+<Critical>0</Critical><Cost>1138.02</Cost>
+<PredecessorLink><PredecessorUID>11</PredecessorUID><Type>1</Type><LinkLag>27000</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>28</UID><ID>28</ID><Name>Tablero general y servicios comunes</Name><WBS>6.90</WBS>
+<Start>2027-09-07T08:00:00</Start><Finish>2027-09-23T18:00:00</Finish>
+<Duration>PT108H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>100</PercentComplete>
+<Critical>0</Critical><Cost>446.4</Cost>
+<PredecessorLink><PredecessorUID>11</PredecessorUID><Type>1</Type><LinkLag>54000</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>29</UID><ID>29</ID><Name>Empalme eléctrico definitivo (tramitación + conexión distribuidora)</Name><WBS>6.91</WBS>
+<Start>2027-09-09T08:00:00</Start><Finish>2027-10-22T18:00:00</Finish>
+<Duration>PT270H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>100</PercentComplete>
+<Critical>0</Critical><Cost>1116.0</Cost>
+<PredecessorLink><PredecessorUID>28</PredecessorUID><Type>1</Type><LinkLag>-54000</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>30</UID><ID>30</ID><Name>Obras exteriores, pavimentos y paisajismo</Name><WBS>8.1</WBS>
+<Start>2027-09-07T08:00:00</Start><Finish>2027-10-13T18:00:00</Finish>
+<Duration>PT225H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>100</PercentComplete>
+<Critical>0</Critical><Cost>1303.83</Cost>
+<PredecessorLink><PredecessorUID>11</PredecessorUID><Type>1</Type><LinkLag>54000</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>31</UID><ID>31</ID><Name>Recepción interna y levantamiento de observaciones (postventa)</Name><WBS>9.1</WBS>
+<Start>2027-11-05T08:00:00</Start><Finish>2027-11-18T18:00:00</Finish>
+<Duration>PT90H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>0</PercentComplete>
+<Critical>1</Critical><Cost>326.19</Cost>
+<PredecessorLink><PredecessorUID>21</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+<PredecessorLink><PredecessorUID>26</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+<PredecessorLink><PredecessorUID>27</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+<PredecessorLink><PredecessorUID>29</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+<PredecessorLink><PredecessorUID>30</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>32</UID><ID>32</ID><Name>Certificados: TE1 SEC, sanitarios y gas TC6</Name><WBS>9.2</WBS>
+<Start>2027-11-12T08:00:00</Start><Finish>2027-12-02T18:00:00</Finish>
+<Duration>PT135H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>0</PercentComplete>
+<Critical>1</Critical><Cost>0.0</Cost>
+<PredecessorLink><PredecessorUID>31</PredecessorUID><Type>1</Type><LinkLag>-27000</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>33</UID><ID>33</ID><Name>Solicitud y obtención de Recepción Final DOM</Name><WBS>9.3</WBS>
+<Start>2027-12-03T08:00:00</Start><Finish>2027-12-31T18:00:00</Finish>
+<Duration>PT180H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>0</Milestone><PercentComplete>0</PercentComplete>
+<Critical>1</Critical><Cost>0.0</Cost>
+<PredecessorLink><PredecessorUID>32</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+<Task>
+<UID>34</UID><ID>34</ID><Name>Hito: Recepción municipal / término de obra</Name><WBS>9.4</WBS>
+<Start>2028-01-03T08:00:00</Start><Finish>2028-01-03T18:00:00</Finish>
+<Duration>PT0H0M0S</Duration><DurationFormat>7</DurationFormat>
+<Milestone>1</Milestone><PercentComplete>0</PercentComplete>
+<Critical>1</Critical><Cost>0.0</Cost>
+<PredecessorLink><PredecessorUID>33</PredecessorUID><Type>1</Type><LinkLag>0</LinkLag><LagFormat>7</LagFormat></PredecessorLink>
+</Task>
+</Tasks></Project>
