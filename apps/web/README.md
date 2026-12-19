@@ -29,6 +29,15 @@ Fondo: `PredictiveArcCanvas` de `@designcodeio/threeui` (es un efecto de fondo, 
 | **Escáner de guía/factura** | Foto → `functions/escaneo` (`escanear_documento`) → cruce con el pedido. Sin Supabase usa una lectura demo | `?escaner=1` |
 | **Voz** | Mantener 🎙 y preguntar ("¿cómo vamos?", "¿qué falta para el jueves?"); responde y lo lee en voz alta | barra inferior |
 | **Dashboard + WhatsApp** | KPIs, PPC por semana, paros por zona, restricciones por estado; chat que contesta el informe (en vivo: Kapso → `functions/whatsapp` → `functions/informe`) | `?vista=dash` |
+| **Núcleos** | Vista de los núcleos de la obra | `?vista=nucleos` |
+
+## Modelo 3D · Mirador Los Aromos (`?vista=mirador`)
+
+Modelo Three.js de la Obra A, derivado de planos y acompañado por un contexto sintético, local y explícitamente ficticio; no usa georreferenciación. Permite recorrer planta/orbital, mostrar u ocultar el contexto, consultar cortes horizontales y verticales de ARQ-03 y ubicar una incidencia de demostración por piso y sector.
+
+La vista completa la geometría del modelo; la vista según plan usa las fechas y categorías de tareas de la fuente Gantt, sin representar avance ejecutado. La fecha inicial es 15-dic-2027. Datos del modelo y plan: `public/modelos/mirador-los-aromos/`; código: `src/mirador/`.
+
+**Prueba de navegador:** con Vite disponible, `node scripts/pruebas-mirador/visor.mjs` verifica navegación, la vista Mirador, controles y presentación móvil mediante Edge y CDP nativo. Acepta `MIRADOR_URL` para apuntar al preview local; el valor predeterminado es `http://127.0.0.1:5196/`.
 
 ### Red de cámaras en la WiFi (`npm run camaras`)
 
