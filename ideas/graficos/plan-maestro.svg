@@ -26,7 +26,7 @@
 
   <!-- Encabezado -->
   <text x="40" y="56" font-size="30" font-weight="800">Vigila2 · Plan maestro</text>
-  <text x="40" y="84" font-size="15" fill="#57534E">Track 02 · Agentes para la obra — un orquestador, cinco agentes, un solo repo en TypeScript</text>
+  <text x="40" y="84" font-size="15" fill="#57534E">Track 02 · Agentes para la obra — para la persona, un botón: habla o saca una foto, y firma. Los agentes hacen el resto.</text>
 
   <!-- Problema base -->
   <rect x="40" y="106" width="1520" height="90" rx="14" fill="#1F2937"/>
