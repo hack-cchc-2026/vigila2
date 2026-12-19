@@ -58,58 +58,58 @@ Trabaja solo en la carpeta del agente que te pidieron. No toques la de otro due�
 
 ## Módulos del REMATCH (M1–M5)
 
-`REMATCH.md` está en `status: planned`: **nada se ha movido todavía**. Los nombres en inglés son el destino; hoy se trabaja en las rutas actuales de esta tabla. Un módulo agrupa una regla de negocio con un solo responsable; los demás reutilizan su resultado.
+`REMATCH.md` está en `status: planned`: **las carpetas de esta sección todavía no existen**. Es el destino acordado. Las rutas vigentes son las de **Sistema** y **Comandos**. Un módulo agrupa una regla de negocio con un solo responsable; los demás reutilizan su resultado.
 
-| ID | Módulo (destino) | Hoy en el repo | Dueño | Estado en `main` |
+| ID | Módulo | Agente de hoy | Dueño | Estado en `main` |
 |---|---|---|---|---|
-| M1 | `site-monitoring` | `supabase/functions/vigia` + `apps/web/src/{App,Mapa}.tsx`, `libera/`, `mirador/`, `camara/`, `red/` | Exequiel | Web hecha; función `vigia` responde una demo fija |
-| M2 | `inventory` | `supabase/functions/bodega` | Cristofer | Implementado y con pruebas |
-| M3 | `planning` | `supabase/functions/restricciones` | Mauricio | Implementado, con pruebas y simulación |
-| M4 | `document-processing` | `supabase/functions/escaneo` + `apps/web/src/escaner` | Mauricio (función) · Exequiel (web) | Escáner web hecho; función responde una demo fija |
-| M5 | `case-management` | `supabase/functions/orquestador`, `aviso` (→ `field-reports`), `informe` (→ `reporting`) | Todos · Matías · Exequiel | Orquestador v0 servido; `aviso` demo fija; `informe` hecho |
-| — | Integración `whatsapp` | `supabase/functions/whatsapp` | Matías | Webhook de Kapso y envío en el código; derivar avisos y fotos, pendiente |
+| M1 | `site-monitoring` | Vigía + mapas y cámaras de la web | Exequiel | Web hecha; el agente responde una demo fija |
+| M2 | `inventory` | Bodega | Cristofer | Implementado y con pruebas |
+| M3 | `planning` | Restricciones | Mauricio | Implementado, con pruebas y simulación |
+| M4 | `document-processing` | Escaneo + escáner de la web | Mauricio (agente) · Exequiel (web) | Escáner web hecho; el agente responde una demo fija |
+| M5 | `case-management`, con `field-reports` y `reporting` | Orquestador, Aviso e Informe | Todos · Matías · Exequiel | Orquestador v0 servido; Aviso demo fija; Informe hecho |
+| — | Integración `whatsapp` | WhatsApp | Matías | Webhook de Kapso y envío en el código; derivar avisos y fotos, pendiente |
 
 WhatsApp, voz y cámara son **canales**, no módulos: adaptan el protocolo y entregan el evento al módulo que tiene la regla. Cobertura de las diez funciones del plan maestro 2: `REMATCH.md` §2.
 
 ### M1 · `site-monitoring` · zonas, mapas y cámara
 
-- **Fuentes:** planos `ARQ-01_Planta_Tipo.dxf` y `ARQ-03_Corte.dxf` de `ideas/recursos/A_…/planos/` (→ `apps/web/public/planos/*.svg` con `npm run planos`) · tabla `zonas` (polígono en metros y semáforo) · cámaras del equipo con YOLO en el navegador (`public/modelos/yolo-obra.onnx`, vocabulario de 20 materiales del presupuesto en `src/red/vocabulario-obra.json`) · modelo del edificio en `public/modelos/mirador-los-aromos/` · evento `foto_acopio`. Para mostrar, la web lee además `inventario`, `preguntas` y `aprobaciones` (clave anon + Realtime).
-- **Funciones:** mapa 2D con semáforo por piso, mapa 3D, visor Mirador, ficha de zona, conteo de materiales por cámara y la pregunta de un toque («¿a qué piso fue?»). Pendiente: comparar fotos, emitir `salida_detectada` y dejar el movimiento sin confirmar.
+- **Fuentes:** planos ARQ-01 (planta tipo) y ARQ-03 (corte) de la Obra A, convertidos a SVG con `npm run planos` · tabla `zonas` (polígono en metros y semáforo) · cámaras del equipo con YOLO en el navegador, con un vocabulario de 20 materiales del presupuesto · modelo 3D del edificio · evento `foto_acopio`. Para mostrar, la web lee además `inventario`, `preguntas` y `aprobaciones` (clave anon + Realtime).
+- **Funciones:** mapa 2D con semáforo por piso, mapa 3D, visor del edificio, ficha de zona, conteo de materiales por cámara y la pregunta de un toque («¿a qué piso fue?»). Pendiente: comparar fotos, emitir `salida_detectada` y dejar el movimiento sin confirmar.
 - **Actores:** capataz (responde destino y cantidad) · bodega (acopio observado) · jefe de terreno y jefe de obra (leen el mapa).
 - **Límite:** mira, cuenta y pregunta. No modifica existencias ni identifica personas.
 
 ### M2 · `inventory` · existencias, movimientos y faltantes
 
-- **Fuentes:** tablas `inventario` (stock, reservado, corte `actualizado`), `necesidades` (actividad, cantidad, fecha) y `movimientos` (solo confirmados y con evidencia), todas en **solo lectura** · cubicaciones y APU de `01_Presupuesto_A_….xlsx`, origen de `necesidades` · lecturas de M4 y respuestas confirmadas de terreno, que solo cuentan cuando existen como fila de `movimientos` (`contexto.movimientoId`).
-- **Funciones** (`pedido`): `consultar_stock`, `disponible_neto`, `proyectar_faltantes`, `faltante_previsto`, `reunion_semanal`, `restriccion_creada`, `preparar_pedido` (borrador → `requierePersona: true`), `consulta` (Claude elige la herramienta; los números los calcula TypeScript) y los eventos `salida_confirmada`, `guia_recibida`, `documento_escaneado`, `vale_registrado`. Detalle en `supabase/functions/bodega/README.md`.
+- **Fuentes:** tablas `inventario` (stock, reservado, corte `actualizado`), `necesidades` (actividad, cantidad, fecha) y `movimientos` (solo confirmados y con evidencia), todas en **solo lectura** · cubicaciones y APU del presupuesto de la Obra A, origen de `necesidades` · lecturas de M4 y respuestas confirmadas de terreno, que solo cuentan cuando existen como fila de `movimientos` (`contexto.movimientoId`).
+- **Funciones** (`pedido`): `consultar_stock`, `disponible_neto`, `proyectar_faltantes`, `faltante_previsto`, `reunion_semanal`, `restriccion_creada`, `preparar_pedido` (borrador → `requierePersona: true`), `consulta` (Claude elige la herramienta; los números los calcula TypeScript) y los eventos `salida_confirmada`, `guia_recibida`, `documento_escaneado`, `vale_registrado`. Detalle en el README del agente.
 - **Actores:** bodega (confirma recepciones y saldo) · capataz (confirma salidas) · oficina técnica (cantidades que faltan en las cubicaciones) · jefe de obra (firma el pedido en borrador) · adquisiciones y proveedores (compran y despachan, fuera del sistema).
 - **Límite:** calcula y propone. No compra, no cambia el stock oficial y no supone cuánto trae un pallet.
 
 ### M3 · `planning` · Gantt, restricciones y compromisos
 
-- **Fuentes:** `02_Carta_Gantt_A_….xlsx` → `restricciones/gantt_obra_a.ts` (se regenera con `extraer_gantt.py`), corte 15-dic-2027 · compromisos de la reunión semanal (`contexto.compromisos`) · tablas `restricciones` (lee y escribe), `necesidades`, `zonas` y `aprobaciones` (lee la decisión en la base) · faltantes de M2, evidencia de M4 y avisos de M5 · investigación en `ideas/vigila2-example/`.
-- **Funciones** (`pedido`): `reunion_semanal` / `importar_lookahead`, `listar_en_riesgo`, `revisar_vencimientos`, `faltante_previsto`, `salida_confirmada`, `aviso_creado`, `guia_recibida` y afines, `avance_reportado`, `aprobacion_resuelta`, `liberar_restriccion`. Escribe `preguntas`, `eventos` y `auditoria`. Detalle en `supabase/functions/restricciones/README.md`.
-- **Actores:** jefe de obra (dirige la reunión y firma la liberación) · oficina técnica (programa y lookahead) · jefe de terreno, capataces y subcontratistas (compromisos) · adquisiciones, proveedor, proyectista, ITO y mandante (dueños externos de una restricción). Responsable = **rol del catálogo** de `reglas.ts`, nunca un nombre.
+- **Fuentes:** Carta Gantt de la Obra A, convertida a datos TypeScript por un script, corte 15-dic-2027 · compromisos de la reunión semanal (`contexto.compromisos`) · tablas `restricciones` (lee y escribe), `necesidades`, `zonas` y `aprobaciones` (lee la decisión en la base) · faltantes de M2, evidencia de M4 y avisos de M5 · investigación del Track 02.
+- **Funciones** (`pedido`): `reunion_semanal` / `importar_lookahead`, `listar_en_riesgo`, `revisar_vencimientos`, `faltante_previsto`, `salida_confirmada`, `aviso_creado`, `guia_recibida` y afines, `avance_reportado`, `aprobacion_resuelta`, `liberar_restriccion`. Escribe `preguntas`, `eventos` y `auditoria`. Detalle en el README del agente.
+- **Actores:** jefe de obra (dirige la reunión y firma la liberación) · oficina técnica (programa y lookahead) · jefe de terreno, capataces y subcontratistas (compromisos) · adquisiciones, proveedor, proyectista, ITO y mandante (dueños externos de una restricción). Responsable = **rol del catálogo** del agente, nunca un nombre.
 - **Límite:** registra, recuerda e insiste. No libera faenas; cerrar una restricción no autoriza iniciar el trabajo.
 
 ### M4 · `document-processing` · guías, vales, QR, planos y avance
 
-- **Fuentes:** foto de guía, vale o factura (`contexto.imagen`, dataURL JPEG desde `apps/web/src/escaner/Escaner.tsx`). Previstas: QR de pallets y zonas, planos DXF/PDF de `ideas/recursos/` y fotos de avance.
+- **Fuentes:** foto de guía, vale o factura tomada con el escáner de la web (`contexto.imagen`, dataURL JPEG). Previstas: QR de pallets y zonas, planos DXF/PDF de la obra y fotos de avance.
 - **Funciones:** `escanear_documento` → `{tipo, numero, proveedor, fecha, items, confianza}`. Previstas: `leer_qr`, `leer_plano`, `registrar_avance` y emitir `guia_recibida` o `vale_registrado`.
 - **Actores:** bodega (fotografía la guía) · capataz (vale y avance) · proveedor (emite la guía) · oficina técnica (aclara cantidades del plano).
 - **Límite:** lee y entrega evidencia. No acepta entregas ni las contabiliza: eso es de M2 con confirmación de bodega.
 
 ### M5 · `case-management` · casos, avisos, firma e informes
 
-- **Fuentes:** tabla `eventos` (evento directo o sobre `{ record }` de Supabase) · `Resultado` de M1–M4 · tablas `aprobaciones`, `preguntas`, `avisos` y `auditoria` · mensajes de texto, audio transcrito o foto por el webhook firmado de Kapso · voz del navegador. `informe` lee `restricciones`, `avisos`, `aprobaciones`, `inventario`, `necesidades` y `zonas`.
-- **Funciones:** `orquestador` reparte según `ruta.ts`, llama a los agentes en paralelo, escribe `auditoria` y crea la fila de `aprobaciones` · `aviso` responde hoy una demo fija (previsto: qué, dónde, si hay peligro y derivar al rol) · `informe` responde `{pregunta}` → `{texto, datos}` · `whatsapp` verifica la firma, clasifica (pregunta, aviso, guía), responde y atiende `enviar_whatsapp` y `reporte_diario`.
+- **Fuentes:** tabla `eventos` (evento directo o sobre `{ record }` de Supabase) · `Resultado` de M1–M4 · tablas `aprobaciones`, `preguntas`, `avisos` y `auditoria` · mensajes de texto, audio transcrito o foto por el webhook firmado de Kapso · voz del navegador. Informe lee `restricciones`, `avisos`, `aprobaciones`, `inventario`, `necesidades` y `zonas`.
+- **Funciones:** el Orquestador reparte cada evento a los agentes necesarios, los llama en paralelo, escribe `auditoria` y crea la fila de `aprobaciones` · Aviso (`field-reports`) responde hoy una demo fija (previsto: qué, dónde, si hay peligro y derivar al rol) · Informe (`reporting`) responde `{pregunta}` → `{texto, datos}` · WhatsApp verifica la firma, clasifica (pregunta, aviso, guía), responde y atiende `enviar_whatsapp` y `reporte_diario`.
 - **Actores:** jefe de obra (dueño del sistema: aprueba, corrige o rechaza) · capataz y maestros (avisan y responden) · bodega, calidad y prevención (reciben avisos según rol).
 - **Límite:** coordina y propone con una sola voz. No recalcula las reglas de M2 ni de M3.
-- **Pendiente conocido:** `requierePersona` mezcla «pregunta» y «firma». El REMATCH lo separa en `humanAction: "none" | "question" | "approval"` (§6). Hoy el orquestador crea una aprobación con cualquier `requierePersona: true`, incluida la pregunta de Vigía.
+- **Pendiente conocido:** `requierePersona` mezcla «pregunta» y «firma». El REMATCH lo separa en `humanAction: "none" | "question" | "approval"` (§6). Hoy el Orquestador crea una aprobación con cualquier `requierePersona: true`, incluida la pregunta de Vigía.
 
 ## Actores de la obra
 
-Siempre **roles, nunca nombres**. Fuente: `ideas/vigila2-example/2-Actores/MAPA-DE-ACTORES.md`.
+Siempre **roles, nunca nombres**. Fuente: mapa de actores de la investigación del Track 02.
 
 | Actor | Qué hace con el sistema | Módulos |
 |---|---|---|
@@ -123,31 +123,34 @@ Siempre **roles, nunca nombres**. Fuente: `ideas/vigila2-example/2-Actores/MAPA-
 | Subcontratistas | Comprometen y cumplen lo de la semana | M3 |
 | Externos: proveedores, proyectistas, ITO, mandante, adquisiciones | No usan el sistema. Originan guías, restricciones y órdenes de compra | M2, M3, M4 |
 
-## Carpetas: qué hay y qué regla aplica
+## Carpetas del REMATCH: qué va en cada una y qué regla aplica
 
-| Carpeta | Contenido | Directriz | Destino REMATCH |
-|---|---|---|---|
-| `/` | `AGENTS.md`, `REMATCH.md`, `README.md`, `EMPEZAR.md`, `CLAUDE.md`, `.env.example` | No agregar Markdown nuevos a la raíz. Nunca `.env` | Solo `AGENTS.md` y `REMATCH.md`; el resto pasa a `ideas/` |
-| `.pi/` | Prompt `/subir` y skill `agente-vigila2` | Son para asistentes de código, no agentes desplegados | `.agents/`, `.skills/` |
-| `apps/web/src/` | Una carpeta por vista: `libera/`, `mirador/`, `camara/`, `red/`, `escaner/`, `dashboard/`, `voz/`, `nucleos/`, `arquitectura/` | Solo presentación y clientes; la regla oficial vive en el servidor. Solo variables `VITE_` con clave anon. Marcar lo que es demo | `app/`, `modules/<módulo>/`, `integrations/`, `shared/`, `demo/` |
-| `apps/web/plugins/` | Red de cámaras y enlace entre notebooks | Solo desarrollo y WiFi de confianza | `camera-network`, `camera-link` |
-| `apps/web/public/` | `planos/`, `modelos/`, `iconos/`, manifiesto y `sw.js` | No editar los SVG a mano: regenerar. `public/ort/` no se sube | `drawings/`, `models/`, `icons/` |
-| `apps/web/scripts/` | Conversión DXF → SVG, exportar YOLO, modelo Mirador y pruebas | Scripts de generación; sin datos reales | Mismos, con nombres en inglés |
-| `supabase/migrations/` | Contrato SQL: 10 tablas, RLS y Realtime | PR propio. No reescribir una migración aplicada: agregar otra | Migración nueva `*_translate_contract.sql` |
-| `supabase/seed.sql` | Datos de la Obra A | Solo datos ficticios | Se actualiza junto con la migración |
-| `supabase/functions/_shared/` | `contrato.ts`, `agente.ts`, `supabase.ts`, `llm.ts` | PR propio para el contrato. El modelo se usa solo por `llm.ts`. Service role solo aquí | `contracts/`, `infrastructure/`, `modules/` |
-| `supabase/functions/<agente>/` | Un agente por carpeta; `index.ts` es la entrada | Solo la toca su dueño. `index.ts` valida y delega; reglas puras separadas de la base y del modelo; pruebas junto al código | Ocho rutas: `site-monitoring`, `inventory`, `planning`, `document-processing`, `case-management`, `field-reports`, `reporting`, `whatsapp` |
-| `supabase/functions/bodega/` | `dominio/` (reglas), `aplicacion/` (resolver, propuestas), `infraestructura/` (base y demo), `ia/`, `pruebas/` | Solo lectura de la base. Un error de Supabase nunca se reemplaza por la demo | `_shared/modules/inventory/` |
-| `supabase/functions/restricciones/` | `reglas.ts`, `gantt*.ts`, `repositorio.ts`, `memoria.ts`, `simulacion/` | `gantt_obra_a.ts` es generado: no editar a mano | `_shared/modules/planning/` |
-| `supabase/functions/orquestador/` | `index.ts` (v0 servida), `ruta.ts`, `grafo.ts` | Qué agentes atiende cada evento se define solo en `ruta.ts` | `_shared/modules/case-management/orchestration/` |
-| `supabase/functions/whatsapp/` | Webhook de Kapso y misiones de envío | Único lugar que habla con Kapso. Sin teléfonos en el repo | `integrations/whatsapp/` |
-| `scripts/` | `conectar-kapso.mjs` | Cambia la configuración real de Kapso: solo con permiso de Matías | `connect-kapso.mjs` |
-| `ideas/` | Plan maestro, propuestas, investigación y presentaciones | Manda `plan-maestro.md`. Presentaciones: Diego | `architecture/`, `modules/`, `research/`, `presentations/`, `archive/` |
-| `ideas/recursos/` | Paquete original de la CChC: presupuesto, Gantt, memorias y planos de las obras A y B | Fuente de verdad de la demo. No modificar los originales | `ideas/sources/{site-a,site-b}/` |
-| `design/`, `odd/` | Diseño de la presentación y tarea del modelo Mirador | Material de apoyo | `ideas/assets/`, `ideas/archive/` |
-| `_laboratorio/` | Borradores de cada uno | Local. No se sube | — |
+Árbol completo y mapa de migración: `REMATCH.md` §3–§5. `<module>` es uno de los cinco nombres de la tabla de módulos.
 
-Reglas de importación del destino (web, servidor, contratos, integraciones y demo): `REMATCH.md` §3.
+| Carpeta | Contenido | Directriz |
+|---|---|---|
+| `/` | `AGENTS.md`, `REMATCH.md`, `.env.example` | Son los únicos Markdown de la raíz. Nunca `.env` ni claves |
+| `.agents/` | `roles/` y `prompts/` | Para asistentes de código, no para los agentes desplegados. Cada rol declara rutas permitidas, límites y verificación |
+| `.skills/` | `implement-module`, `change-contract`, `verify-demo` | Un procedimiento por carpeta, con cuándo aplicarlo, pasos, comandos y resultado esperado |
+| `apps/web/src/app/` | Rutas, proveedores y pantallas que cruzan módulos | Compone pantallas; no contiene reglas de negocio |
+| `apps/web/src/modules/<module>/` | Componentes, hooks, clientes y tipos de un módulo | Publica su interfaz en `index.ts`. Ningún módulo importa archivos internos de otro. Solo presentación: la regla oficial vive en el servidor |
+| `apps/web/src/integrations/` | Voz, transporte de cámara e interfaz de WhatsApp | Adaptan protocolos. Qué hacer con un evento lo decide el módulo |
+| `apps/web/src/shared/` | Primitivas de interfaz e infraestructura | Sin conocimiento del negocio |
+| `apps/web/src/demo/` | Datos fijos y escenarios guiados | Separados de los conectores reales y siempre marcados como demo. Mapas y dashboard leen el mismo escenario |
+| `apps/web/plugins/` | `camera-link`, `camera-network` | Solo en desarrollo y en una WiFi de confianza |
+| `apps/web/public/` | `icons/`, `models/`, `drawings/` | Los planos se regeneran desde la fuente: no se editan a mano |
+| `apps/web/scripts/`, `apps/web/tests/` | Generación de recursos y pruebas de la web | Sin datos reales |
+| `supabase/functions/<ruta>/index.ts` | Ocho entradas: `site-monitoring`, `inventory`, `planning`, `document-processing`, `case-management`, `field-reports`, `reporting`, `whatsapp` | Valida el transporte y delega. Sin reglas de negocio |
+| `supabase/functions/_shared/contracts/` | Definición única de misión, resultado y eventos | PR propio. Sin copias del contrato. Nada de SDK de servidor, claves ni código Deno hacia la web |
+| `supabase/functions/_shared/modules/<module>/` | Reglas puras, casos de uso y repositorios, con sus pruebas | M5 usa las interfaces de M1–M4; estos no importan M5. Lo que cruza de un módulo a otro viaja como datos explícitos. Las cuentas las hace el código |
+| `supabase/functions/_shared/integrations/whatsapp/` | Webhook entrante y misiones salientes de Kapso | Único lugar que habla con Kapso. Sin teléfonos en el repo |
+| `supabase/functions/_shared/infrastructure/` | `serve-agent`, cliente de Supabase y adaptador del modelo | El SDK del modelo se usa en un solo adaptador. Service role solo en el servidor |
+| `supabase/migrations/`, `supabase/seed.sql` | Contrato SQL y datos de la Obra A | PR propio. No reescribir una migración aplicada: agregar otra. Solo datos ficticios |
+| `scripts/` | `connect-kapso.mjs` | Cambia la configuración real de Kapso: solo con permiso de Matías |
+| `ideas/` | `index.md`, `getting-started/`, `architecture/`, `modules/`, `decisions/`, `research/`, `demo/`, `presentations/`, `assets/`, `archive/` | Toda guía editable va aquí, en Markdown. Una ficha por módulo en `modules/`. Distinguir vigente, propuesto e histórico |
+| `ideas/sources/` | Paquete original de la CChC: presupuesto, Gantt, memorias y planos de las obras A y B | Fuente de verdad de la demo. Conservar los formatos originales y no modificarlos |
+
+Idioma al ejecutar el REMATCH: nombres de archivos, carpetas, identificadores y comentarios en inglés; textos para la persona en español (`REMATCH.md` §6). Hasta entonces rige **Estilo**.
 
 ## Comandos
 
