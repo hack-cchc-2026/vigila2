@@ -41,18 +41,23 @@ La vista completa la geometría del modelo; la vista según plan usa las fechas 
 
 ### Red de cámaras en la WiFi (`npm run camaras`)
 
-Cada celular del equipo es una cámara en un punto distinto del mapa 3D.
+Cada notebook y cada celular del equipo es una cámara en un punto distinto del mapa 3D. **Todos en la misma WiFi.**
 
-| Paso | Dónde | Qué hacer |
-|---|---|---|
-| 1 | Notebook del mapa | `npm run camaras` (HTTPS en la red local) y abrir `?vista=3d` → botón **🎥 Cámaras** |
-| 2 | Cada celular | Misma WiFi → escanear el QR (`https://<ip>:5173/?emisor`) y aceptar el aviso del certificado (es local) |
-| 3 | Notebook | En **📡 Equipos en la WiFi** elegir el punto y **Encender**. También **Mover** y **Apagar** |
+| Quién | Qué hace |
+|---|---|
+| Cada notebook | `npm run camaras` y abrir `https://localhost:5173/?vista=3d` (aceptar el aviso del certificado: es local) |
+| Para usar su propia cámara | Clic en una miniatura del mapa → **🎥 Usar la cámara de este equipo**. Queda en vivo en el mapa aunque cierres la ventana; se apaga con el aviso rojo de abajo |
+| Cada celular | Escanear el QR del muro **🎥 Cámaras** (`https://<ip>:5173/?emisor`) y aceptar el aviso del certificado |
+| Desde cualquier notebook | En **📡 Equipos en la WiFi** elegir el punto y **Encender**, **Mover** o **Apagar** la cámara de cualquier equipo |
 
-- El celular queda **en espera** con la página abierta. La primera vez pide permiso de cámara en el propio teléfono: el navegador no deja encenderla sin eso. Solo aparecen los equipos que abrieron la página.
-- YOLO corre en cada celular. Viaja una miniatura ya anotada, con las personas difuminadas, más el conteo.
-- Clic en una miniatura del mapa: vista previa, equipo e IP, y los materiales que se esperan en ese punto con su ítem del presupuesto.
-- Solo funciona con el servidor de desarrollo (`npm run camaras` o `npm run dev`). En el sitio publicado la red queda apagada.
+- **Los notebooks se enlazan solos.** Cada servidor se anuncia en la WiFi (UDP 47474) y se conecta con los demás (TCP 47474): todos ven las mismas cámaras aunque cada uno corra su propio servidor. El muro muestra **🛜 Notebooks enlazados**.
+- **Con `npm run dev` no hay red:** el servidor queda solo en ese notebook y el muro lo dice. Para verse hay que correr `npm run camaras`.
+- **Si no se encuentran:** la WiFi no deja que los equipos se vean entre sí, o el firewall de Windows bloquea a Node. Basta con que un notebook deje entrar a Node; en los demás se escribe su IP en «Enlazar». Si ni eso funciona, usen el hotspot de un celular.
+- Un equipo aparece en la lista solo cuando su dueño encendió su cámara una vez o abrió la página del QR. La primera vez el navegador pide permiso en ese mismo equipo.
+- YOLO corre en cada equipo. Viaja una miniatura ya anotada, con las personas difuminadas, más el conteo.
+- Es para una WiFi de confianza: no hay clave. Solo acepta direcciones de red privada.
+- Solo funciona con el servidor de desarrollo. En el sitio publicado cada equipo ve únicamente su propia cámara.
+- Prueba del enlace sin navegador: `node scripts/probar-enlace.mjs`.
 
 **Modelo de materiales:** `public/modelos/yolo-obra.onnx` es YOLO-World (`yolov8s-worldv2`) exportado con el vocabulario de `src/red/vocabulario-obra.json` (20 materiales del presupuesto de la Obra A). Se regenera con `python scripts/exportar-yolo-obra.py` (necesita `ultralytics`). Reconoce bien sacos, camiones y mixer; **fierro y andamios todavía no**: para eso hay que entrenar con fotos de obra.
 

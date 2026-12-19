@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import App from "./App";
+import { IndicadorCamara } from "./red/IndicadorCamara";
 
 // El 3D (three + ThreeUI) y el dashboard se cargan solo cuando se abre su pestaña.
 const Mapa3D = lazy(() => import("./libera/Mapa3D").then((m) => ({ default: m.Mapa3D })));
@@ -44,6 +45,7 @@ export default function Raiz() {
         {vista === "arq" && <Arquitectura />}
         {vista === "mirador" && <Mirador />}
       </Suspense>
+      <IndicadorCamara />
     </>
   );
 }
