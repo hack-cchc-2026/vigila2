@@ -7,10 +7,10 @@
     "dev": "vite",
     "build": "tsc --noEmit -p . && vite build",
     "preview": "vite preview",
-    "planos": "node scripts/dxf-a-svg.mjs ../../ideas/recursos/A_Edificio_Mirador_Los_Aromos_14p/planos/ARQ-01_Planta_Tipo.dxf public/planos/obra-a-planta-tipo.svg && node scripts/dxf-a-svg.mjs ../../ideas/recursos/A_Edificio_Mirador_Los_Aromos_14p/planos/ARQ-03_Corte.dxf public/planos/obra-a-corte.svg",
-    "predev": "node scripts/copiar-ort.mjs",
-    "prebuild": "node scripts/copiar-ort.mjs",
-    "camaras": "node scripts/copiar-ort.mjs && vite --mode camaras"
+    "drawings": "node scripts/dxf-to-svg.mjs ../../ideas/sources/site-a/drawings/arq-01-typical-floor.dxf public/drawings/site-a-typical-floor.svg && node scripts/dxf-to-svg.mjs ../../ideas/sources/site-a/drawings/arq-03-section.dxf public/drawings/site-a-section.svg",
+    "predev": "node scripts/copy-ort.mjs",
+    "prebuild": "node scripts/copy-ort.mjs",
+    "cameras": "node scripts/copy-ort.mjs && vite --mode camaras"
   },
   "dependencies": {
     "@designcodeio/threeui": "^1.2.0",

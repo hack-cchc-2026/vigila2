@@ -1,7 +1,8 @@
-# Vigila2 · instrucciones para agentes de código (Pi, Claude, etc.)
+# Vigila2 · instrucciones para agentes de código
 
 Hack CChC 2026 · Track 02 «Agentes para la obra». Repo **público**. Entrega: domingo 20-dic-2026 antes de las 14:00.
-Plan completo: `ideas/plan-maestro.md` · Cómo partir: `EMPEZAR.md`.
+
+Arquitectura vigente: `REMATCH.md` · índice: `ideas/index.md` · equipo y ramas: `PLANNING.md`.
 
 ## Regla de oro
 
@@ -10,85 +11,89 @@ Si dudas entre dos diseños, gana el que deja menos trabajo a la persona.
 
 ## Sistema
 
-Un orquestador + 6 agentes, cada uno una Supabase Edge Function (Deno + TypeScript):
+Cinco módulos de negocio. Ocho rutas de transporte. WhatsApp, voz y cámara son canales.
 
-| Función | Agente | Dueño |
-|---|---|---|
-| `supabase/functions/orquestador` | Reparte, consolida en una voz, holgura del Gantt, pide la firma | Todos |
-| `supabase/functions/vigia` + `apps/web` | Mapa 2D/3D + cámara del acopio | Exequiel |
-| `supabase/functions/bodega` | Disponible neto, faltantes, pedidos en borrador | Cristofer |
-| `supabase/functions/restricciones` | Reunión semanal + Gantt, sigue cada restricción | Mauricio |
-| `supabase/functions/aviso` | Error, duda o riesgo por voz o foto, cultura justa | Matías |
-| `supabase/functions/escaneo` | Guías, vales, facturas, QR, planos y avance con foto | Mauricio |
-| `supabase/functions/whatsapp` | WhatsApp de la obra con Kapso: entra, clasifica, responde, reporte 18:00 | Matías |
-| `supabase/functions/informe` | Responde "¿cómo vamos?" con datos de la base (web, voz y WhatsApp) | Exequiel |
+| ID | Módulo | Ruta | Dueño |
+|---|---|---|---|
+| M1 | `site-monitoring` | `supabase/functions/site-monitoring` | Exequiel |
+| M2 | `inventory` | `supabase/functions/inventory` | Cristofer |
+| M3 | `planning` | `supabase/functions/planning` | Mauricio |
+| M4 | `document-processing` | `supabase/functions/document-processing` | Mauricio (agente) · Exequiel (web) |
+| M5 | `case-management` | `supabase/functions/case-management` | Todos |
+| — | avisos | `supabase/functions/field-reports` | Matías |
+| — | informes | `supabase/functions/reporting` | Exequiel |
+| — | WhatsApp | `supabase/functions/whatsapp` | Matías |
 
-Trabaja solo en la carpeta del agente que te pidieron. No toques la de otro dueño sin que lo pidan.
+Las reglas viven en `supabase/functions/_shared/modules/<module>/`. Cada `index.ts` valida el transporte y delega.
+Trabaja solo en la carpeta del módulo que te pidieron. No toques la de otro dueño sin que lo pidan.
 
-## Contrato (no lo cambies sin un PR propio)
+## Contrato
 
-- Tablas: `supabase/migrations/20261219000000_contrato.sql` (zonas, inventario, necesidades, movimientos, restricciones, avisos, preguntas, aprobaciones, eventos, auditoria).
-- Tipos Zod: `supabase/functions/_shared/contrato.ts` → `Mision` (lo que pide el orquestador) y `Resultado` (lo que devuelve el agente: `resumen`, `datos`, `evidencia`, `requierePersona`).
-- Cada agente se sirve con `servirAgente(nombre, resolver)` de `_shared/agente.ts`. Solo implementas `resolver(mision)`.
-- Cliente de base de datos: `db()` de `_shared/supabase.ts` (service role, solo en el servidor).
-- `zonas.poligono`: metros, origen en el cruce eje 1 / eje A de la Obra A; x hacia el eje 9, y hacia el eje D.
-
-**Diego:** presentación, guion y demo (`ideas/presentacion-*.html`). Roles reestructurados el 19-dic-2026: `canal` se separó en `escaneo` y `whatsapp`.
+- Tablas: `zones`, `inventory`, `requirements`, `stock_movements`, `constraints`, `field_reports`, `questions`, `approvals`, `events`, `audit_log`. Migración histórica `20261219000000_contrato.sql`; traducción `20261219180000_translate_contract.sql`.
+- Tipos Zod 3: `supabase/functions/_shared/contracts/mission.ts` → `Mission` (`caseId`, `agent`, `request`, `context`) y `Result` (`summary`, `data`, `evidence`, `humanAction`).
+- `humanAction`: `"none" | "question" | "approval"`. Solo `approval` abre una aprobación. Una pregunta de `site-monitoring` crea una pregunta.
+- Cada agente se sirve con `serveAgent(name, resolve)` de `_shared/infrastructure/serve-agent.ts`.
+- Cliente de base: `db()` de `_shared/infrastructure/supabase.ts` (service role, solo en el servidor).
+- `zones.polygon`: metros, origen en el cruce eje 1 / eje A de la Obra A; x hacia el eje 9, y hacia el eje D.
+- Correspondencia completa: `ideas/architecture/contracts.md`. Mapa de rutas: `ideas/decisions/path-map.md`.
 
 ### Contratos que ya usa la web
 
-- `escaneo` · `pedido: "escanear_documento"`, `contexto.imagen` (dataURL JPEG) → `Resultado.datos` = `{tipo, numero, proveedor, fecha, items:[{material,cantidad,unidad}], confianza}`.
-- `whatsapp` · mensaje con una pregunta → POST a `functions/v1/informe` con `{pregunta}` → `{texto}`; `whatsapp` reenvía `texto` por Kapso. Si es un error o riesgo → evento `aviso_recibido`; si es una foto de guía → `escaneo`.
+- `document-processing` · `request: "scan_document"`, `context.image` (dataURL JPEG) → `Result.data` = `{type, number, supplier, date, items:[{material, quantity, unit}], confidence}`.
+- `whatsapp` · pregunta → POST a `functions/v1/reporting` con `{question}` → `{text}`; `whatsapp` reenvía `text` por Kapso.
 
-## Modelo y parte agéntica
+## Modelo
 
-- El modelo es Claude, con el SDK oficial, y se usa solo a través de `supabase/functions/_shared/llm.ts`:
-  `extraer(esquema, {...})` (texto o foto → objeto validado), `redactar({...})` (texto) y `conHerramientas({...})` (el modelo consulta tus funciones).
-- Los esquemas que van al modelo usan el `z` que exporta `llm.ts` (Zod 4). El contrato sigue en Zod 3.
-- Modelo por defecto `claude-opus-5-5` (secreto `MODELO_AGENTES`). Clave en `ANTHROPIC_API_KEY`. Sin clave, `hayLLM()` es false y el agente devuelve su demo.
+- Claude, SDK oficial, solo a través de `supabase/functions/_shared/infrastructure/model.ts`: `extraer`, `redactar`, `conHerramientas`.
+- Esquemas del modelo: Zod 4 exportado por `model.ts`. El contrato sigue en Zod 3.
+- Modelo por defecto `claude-opus-5-5` (`AGENT_MODEL`). Clave en `ANTHROPIC_API_KEY`. Sin clave, `hayLLM()` es false y el agente devuelve su demo.
 - Las cuentas (stock neto, faltantes, holguras) las hace el código, no el modelo.
-- Orquestador: `orquestador/grafo.ts` (LangGraph.js: reparte, una voz, `interrupt()` para la firma). `index.ts` sigue con la versión 0 hasta tener el checkpointer Postgres.
-- Mapa de quién escribe dónde: pestaña **Arquitectura** de la web (`?vista=arq`).
+- Grafo: `_shared/modules/case-management/orchestration/graph.ts`. La versión servida está en `serve.ts`.
 
-## Límites de los agentes (no negociables)
+## Límites (no negociables)
 
-- Proponer sí; **comprar, liberar faenas, cambiar stock oficial o reasignar cuadrillas lo firma una persona** (`requierePersona: true` → tabla `aprobaciones`).
-- Todo resultado lleva `evidencia` (foto, guía, fila del Gantt). Si falta un dato, se pregunta a la persona: no se inventa.
-- La cámara encuadra material, **nunca identifica personas**. Avisos con cultura justa: se miran avisos, no personas.
+- Proponer sí; **comprar, liberar faenas, cambiar stock oficial o reasignar cuadrillas lo firma una persona**.
+- Todo resultado lleva `evidence`. Si falta un dato, se pregunta: no se inventa.
+- La cámara encuadra material, **nunca identifica personas**. Avisos con cultura justa.
+
+## Tarea → ruta → skill
+
+| Tarea | Ruta | Skill |
+|---|---|---|
+| Implementar o corregir un módulo | `_shared/modules/<module>/` y `apps/web/src/modules/<module>/` | `.skills/implement-module/SKILL.md` |
+| Cambiar el contrato | `_shared/contracts/`, migraciones, `seed.sql` | `.skills/change-contract/SKILL.md` |
+| Verificar la demo | raíz del repo | `.skills/verify-demo/SKILL.md` |
+| Subir cambios | rama de la tarea | `.agents/prompts/submit-changes.md` |
+
+Roles de asistentes: `.agents/roles/{web,backend,reviewer}.md`.
 
 ## Comandos
 
 ```bash
-# agentes (Deno vía npx; no hace falta instalar nada)
-npx -y deno@2 check supabase/functions/<agente>/index.ts
-npx supabase functions serve <agente> --env-file .env
-curl -X POST http://localhost:54321/functions/v1/<agente> -H "Content-Type: application/json" \
-  -d '{"casoId":"demo-1","agente":"<agente>","pedido":"faltante_previsto","contexto":{}}'
-
-# pruebas del modelo (API simulada) y del grafo
-npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/_shared/ supabase/functions/orquestador/
-
-# web (React + Vite)
-cd apps/web && npm install && npm run dev      # ?vista=3d para el mapa 3D de Libera
-(cd apps/web && npm run build)                              # revisa tipos y compila; tsc solo existe dentro de apps/web
-(cd apps/web && npm run camaras)                            # red de cámaras: abierto a la WiFi y enlazado con los otros notebooks
+npx -y deno@2 check supabase/functions/site-monitoring/index.ts supabase/functions/inventory/index.ts supabase/functions/planning/index.ts supabase/functions/document-processing/index.ts supabase/functions/case-management/index.ts supabase/functions/field-reports/index.ts supabase/functions/reporting/index.ts supabase/functions/whatsapp/index.ts
+npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/
+npm --prefix apps/web run build
+node --test apps/web/tests/site-environment.test.mjs
+node apps/web/tests/camera-link.mjs
+node apps/web/tests/building-model.mjs
 ```
 
-Antes de decir «listo»: corre el check o el build de lo que tocaste y prueba el caso de la demo.
+Web: `cd apps/web && npm install && npm run dev`. Vistas: `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=modules`, `?view=architecture`, `?view=building`. Emisor: `?sender=<camera-id>`.
 
-## Datos de la demo
+## Demo
 
-Obra A · Edificio Mirador Los Aromos (ficticia), corte del Gantt 15-dic-2027. Fuentes en `ideas/recursos/`.
-Caso principal: tabiquería piso 3 necesita 120 planchas; 130 en stock − 30 reservadas = faltan 20; la cámara ve salir un pallet; el capataz responde; el orquestador propone; el jefe de obra firma.
+Obra A · Edificio Mirador Los Aromos (ficticia), corte 15-dic-2027. Fuentes: `ideas/sources/site-a/`.
+Caso: tabiquería piso 3 necesita 120 planchas; 130 en stock − 30 reservadas = 100 utilizables; faltan 20.
 
-## Git y seguridad (obligatorio)
+## Git y seguridad
 
-- Rama nueva por tarea (`agente/<nombre>`, `idea/<tema>`), commits pequeños, PR a `main`. Antes de subir: `git pull` de `main`.
-- **Nunca** `git push --force`, nunca subir `.env`, claves, tokens ni números de teléfono. Las claves van en `.env` (ignorado) o `npx supabase secrets set`.
-- Sin datos personales reales: el repo es público y las bases lo prohíben. Datos de demo ficticios.
-- `_laboratorio/` es local y no se sube.
+- Nadie trabaja directo en `main`. Una tarea = una rama. Commit claro. Push. Pull request.
+- **Nunca** `git push --force`, nunca subir `.env`, claves, tokens ni números de teléfono.
+- Sin datos personales reales. `_laboratorio/` es local y no se sube.
+- `scripts/connect-kapso.mjs` cambia Kapso real: solo con permiso de Matías.
 
 ## Estilo
 
-- Español en código, comentarios, commits y textos de la interfaz.
-- Respuestas al equipo: cortas, directas y visuales (tablas, listas). Sin rodeos.
+- Inglés en archivos, carpetas, identificadores, comentarios, SQL, eventos y rutas.
+- Español en textos para la persona, commits y respuestas al equipo.
+- Respuestas cortas, directas y visuales (tablas, listas).
