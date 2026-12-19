@@ -92,7 +92,7 @@
       <span class="chip" style="background:var(--bodega)">Cristofer</span>
       <span class="chip" style="background:var(--restr)">Mauricio</span>
       <span class="chip" style="background:var(--aviso)">Matías</span>
-      <span class="chip" style="background:var(--canal)">Diego</span>
+      <span class="chip" style="background:#57534E">Diego</span>
     </div>
   </section>
 
@@ -152,7 +152,7 @@
           <div style="background:var(--bodega);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px">Bodega</div>
           <div style="background:var(--restr);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:13px">Restric.</div>
           <div style="background:var(--aviso);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px">Aviso</div>
-          <div style="background:var(--canal);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px">Canal</div>
+          <div style="background:var(--canal);color:#fff;border-radius:10px;padding:10px 4px;text-align:center;font-weight:700;font-size:14px">Escaneo · WhatsApp</div>
         </div>
         <div style="background:#E9E5DA;border:1.5px solid #C9C4B8;border-radius:16px;padding:16px;font-size:16px;line-height:1.5"><b>Supabase</b> · Postgres + checkpointer LangGraph<br><span style="color:var(--muted)">la continuidad vive aquí: si algo se cae, el caso sigue donde quedó</span></div>
       </div>
@@ -170,7 +170,7 @@
       <div class="ag" style="border-color:var(--bodega)"><div class="hd" style="background:var(--bodega)"><small>AGENTE 2</small><b>Bodega</b></div><div class="bd"><div class="who" style="color:var(--bodega)">Cristofer</div><div class="fn mono">functions/bodega</div>Disponible neto = stock − reservas + recepciones. Anticipa faltantes.</div></div>
       <div class="ag" style="border-color:var(--restr)"><div class="hd" style="background:var(--restr)"><small>AGENTE 3</small><b>Restricciones</b></div><div class="bd"><div class="who" style="color:var(--restr)">Mauricio</div><div class="fn mono">functions/restricciones</div>Reunión semanal + Gantt. Dueño y fecha a cada restricción; la sigue hasta liberarla.</div></div>
       <div class="ag" style="border-color:var(--aviso)"><div class="hd" style="background:var(--aviso)"><small>AGENTE 4</small><b>Aviso a tiempo</b></div><div class="bd"><div class="who" style="color:var(--aviso)">Matías</div><div class="fn mono">functions/aviso</div>Error, duda o riesgo por voz o foto. Cultura justa: se miran avisos, no personas.</div></div>
-      <div class="ag" style="border-color:var(--canal)"><div class="hd" style="background:var(--canal)"><small>AGENTE 5</small><b>Canal de terreno</b></div><div class="bd"><div class="who" style="color:var(--canal)">Diego</div><div class="fn mono">functions/canal</div>Escaneo (guías, vales, QR, planos, avance) + WhatsApp con Kapso.</div></div>
+      <div class="ag" style="border-color:var(--canal)"><div class="hd" style="background:var(--canal)"><small>AGENTES 5 Y 6</small><b>Escaneo + WhatsApp</b></div><div class="bd"><div class="who" style="color:var(--canal)">Mauricio · Matías</div><div class="fn mono">functions/escaneo · functions/whatsapp</div>Escaneo (guías, vales, QR, planos, avance) + WhatsApp con Kapso.</div></div>
       <div class="ag" style="border-color:#1C1917"><div class="hd" style="background:#1C1917"><small>AGENTE 0</small><b>Orquestador</b></div><div class="bd"><div class="who">Todos</div><div class="fn mono">functions/orquestador</div>Reparte, junta en una voz, frentes y holgura del Gantt, pide la firma.</div></div>
     </div>
   </section>
@@ -186,8 +186,8 @@
       <div class="t" style="border-top-color:var(--canal)"><b style="color:var(--canal)">11:02 · Capataz</b>Responde por WhatsApp con un botón: fue al piso 2. Piso 3 🔴</div>
       <div class="t" style="border-top-color:#1C1917"><b>11:05 · Orquestador</b>Piso 3 tiene holgura; piso 7 no. Propone cerrar piso 2 primero + pedido en borrador.</div>
       <div class="t" style="border-top-color:#1C1917"><b>11:10 · Jefe de obra</b>✔️ Firma con un toque. El mapa se actualiza.</div>
-      <div class="t" style="border-top-color:var(--canal)"><b style="color:var(--canal)">Día siguiente · Canal</b>Escanea la guía del camión. Bodega cierra la brecha con evidencia.</div>
-      <div class="t" style="border-top-color:var(--canal)"><b style="color:var(--canal)">18:00 · Canal</b>Reporte del día por WhatsApp al jefe de obra.</div>
+      <div class="t" style="border-top-color:var(--canal)"><b style="color:var(--canal)">Día siguiente · Escaneo</b>Escanea la guía del camión. Bodega cierra la brecha con evidencia.</div>
+      <div class="t" style="border-top-color:var(--canal)"><b style="color:var(--canal)">18:00 · WhatsApp</b>Reporte del día por WhatsApp al jefe de obra.</div>
     </div>
     <p class="lead" style="margin-top:auto;font-size:19px">En paralelo: <b style="color:var(--aviso)">Aviso</b> enruta "me entregaron fierro de otro diámetro" a bodega y al capataz del piso 7.</p>
   </section>
@@ -230,7 +230,8 @@
     _shared/contrato.ts       Zod
     _shared/agente.ts         helper
     orquestador/  vigia/  bodega/
-    restricciones/  aviso/  canal/
+    restricciones/  aviso/
+    escaneo/  whatsapp/
 .env.example · EMPEZAR.md</div>
         <p style="margin-top:10px;font-size:15px;color:var(--muted)">Cada función ya responde con un stub de la demo.</p>
       </div>
@@ -244,9 +245,9 @@
     <table>
       <tr><td style="width:180px"><b style="color:var(--vigia)">Exequiel</b></td><td>DXF de la planta → SVG; mapa que lee <span class="mono">zonas</span> y pinta el semáforo</td></tr>
       <tr><td><b style="color:var(--bodega)">Cristofer</b></td><td><span class="mono">disponible_neto</span> real desde <span class="mono">inventario</span> + <span class="mono">necesidades</span> → faltan 20</td></tr>
-      <tr><td><b style="color:var(--restr)">Mauricio</b></td><td>Leer el Gantt de la Obra A y crear las restricciones de la semana</td></tr>
-      <tr><td><b style="color:var(--aviso)">Matías</b></td><td>Aviso por texto → <span class="mono">avisos</span> con qué, dónde, peligro y rol</td></tr>
-      <tr><td><b style="color:var(--canal)">Diego</b></td><td>Webhook de Kapso → <span class="mono">whatsapp_recibido</span>; escanear una guía con LLM</td></tr>
+      <tr><td><b style="color:var(--restr)">Mauricio</b></td><td>Leer el Gantt de la Obra A y crear las restricciones de la semana · <b>+ Escaneo:</b> leer una guía con LLM</td></tr>
+      <tr><td><b style="color:var(--aviso)">Matías</b></td><td>Aviso por texto → <span class="mono">avisos</span> con qué, dónde, peligro y rol · <b>+ WhatsApp:</b> webhook de Kapso</td></tr>
+      <tr><td><b>Diego</b></td><td>Presentación, guion y demo</td></tr>
       <tr><td><b>Todos</b></td><td>Orquestador v0 llamando a 2 agentes (el esqueleto ya existe)</td></tr>
     </table>
   </section>

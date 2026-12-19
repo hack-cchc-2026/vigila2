@@ -20,7 +20,9 @@
 | 2 · Bodega | Cristofer | `supabase/functions/bodega/` | `agente/bodega` |
 | 3 · Restricciones | Mauricio | `supabase/functions/restricciones/` | `agente/restricciones` |
 | 4 · Aviso a tiempo | Matías | `supabase/functions/aviso/` | `agente/aviso` |
-| 5 · Canal (escaneo + WhatsApp) | Diego | `supabase/functions/canal/` | `agente/canal` |
+| 5 · Escaneo (guías, vales, QR) | Mauricio | `supabase/functions/escaneo/` | `agente/escaneo` |
+| 6 · WhatsApp (Kapso) | Matías | `supabase/functions/whatsapp/` | `agente/whatsapp` |
+| Presentación y demo | Diego | `ideas/presentacion-*.html` | `idea/presentacion` |
 
 ## Hora 0 (todos juntos, ~1 h)
 
@@ -58,7 +60,9 @@ Cada función ya responde con un **stub** de la demo. Reemplaza el `TODO(tu nomb
 | Cristofer | `disponible_neto` real desde `inventario` + `necesidades` (120 − 100 = faltan 20) |
 | Mauricio | Leer el Gantt de la Obra A y crear las restricciones de la semana del 15-dic-2027 |
 | Matías | Aviso por texto → `avisos` con qué, dónde, peligro y rol |
-| Diego | Webhook de Kapso → evento `whatsapp_recibido`; escaneo de una guía con LLM |
+| Mauricio (+ Escaneo) | Leer una guía real con LLM de visión → Lectura (la web ya llama a `escaneo`) |
+| Matías (+ WhatsApp) | Webhook de Kapso → evento `whatsapp_recibido`; «¿cómo vamos?» → `informe` |
+| Diego | Guion de la demo y ensayo del pitch con `ideas/presentacion-mentores.html` |
 | Todos | Orquestador v0 llamando a 2 agentes (ya está el esqueleto) |
 
 ## Control de avance del sábado

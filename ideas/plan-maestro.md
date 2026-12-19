@@ -47,7 +47,7 @@ La **Obra B** (Condominio Parque Los Boldos, 3 pisos) sirve para mostrar que el 
 
 Todos los datos son ficticios. No se cargan datos personales reales.
 
-## 3. Los seis agentes
+## 3. Los agentes
 
 | # | Agente | Dueño | Edge Function | Parte del problema |
 |---|---|---|---|---|
@@ -56,9 +56,10 @@ Todos los datos son ficticios. No se cargan datos personales reales.
 | 2 | **Bodega** | **Cristofer** | `bodega` | Materiales: disponible neto y faltantes |
 | 3 | **Restricciones** | **Mauricio** | `restricciones` | Tiempo: compromisos de la reunión semanal |
 | 4 | **Aviso a tiempo** | **Matías** | `aviso` | Actores: lo que el terreno sabe y no ha dicho |
-| 5 | **Canal de terreno**: escaneo + WhatsApp | **Diego** | `canal` | Actores: la información entra y sale sin apps nuevas |
+| 5 | **Escaneo**: guías, vales, QR, planos, avance | **Mauricio** | `escaneo` | Materiales: el papel de terreno se vuelve dato |
+| 6 | **WhatsApp** de la obra (Kapso) | **Matías** | `whatsapp` | Actores: la información entra y sale sin apps nuevas |
 
-La asignación sigue lo que cada uno ya trabajó: Mauricio investigó la reunión semanal y las restricciones en [vigila2-example/](vigila2-example/), Matías propuso [aviso-a-tiempo-en-obra.md](aviso-a-tiempo-en-obra.md) y Diego toma el Canal de terreno: el escaneo y WhatsApp con Kapso, que es la puerta de entrada de casi todo lo demás. Cristofer toma Bodega, usando las reglas de disponibilidad de [sistema-multiagente-para-la-obra.md](sistema-multiagente-para-la-obra.md). Lo que antes era el agente Cuadrillas (frentes habilitados, holgura del Gantt y costo de esperar) pasa al orquestador.
+La asignación sigue lo que cada uno ya trabajó: Mauricio investigó la reunión semanal y las restricciones en [vigila2-example/](vigila2-example/), Matías propuso [aviso-a-tiempo-en-obra.md](aviso-a-tiempo-en-obra.md) y suma WhatsApp con Kapso, la puerta de entrada de casi todo lo demás (los avisos también llegan por ahí). Mauricio suma Escaneo: guías, vales, QR y avance, que alimentan sus restricciones. Diego lleva la presentación, el guion y la demo. Cristofer toma Bodega, usando las reglas de disponibilidad de [sistema-multiagente-para-la-obra.md](sistema-multiagente-para-la-obra.md). Lo que antes era el agente Cuadrillas (frentes habilitados, holgura del Gantt y costo de esperar) pasa al orquestador.
 
 ---
 
@@ -96,7 +97,7 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 - Calcula el **disponible neto** para una fecha: stock − reservas + lo que llega con guía confirmada. Una promesa del proveedor no es recepción.
 - Proyecta faltantes cruzando la tabla `necesidades` (qué pide cada actividad del Gantt) con lo disponible. Si una cantidad no está en las cubicaciones, la pide a la oficina técnica: no la inventa.
 - Una recepción parcial baja la brecha (faltan 20, llegan 12: faltan 8) y bodega confirma el saldo antes de que el frente parta.
-- Recibe las guías y vales ya escaneados por el Canal de terreno y los cruza con lo pedido.
+- Recibe las guías y vales ya escaneados por Escaneo y los cruza con lo pedido.
 
 **Tools:** `consultar_stock`, `disponible_neto`, `registrar_movimiento`, `registrar_recepcion`, `proyectar_faltantes`.
 **Escucha:** `salida_confirmada`, `guia_recibida`, `restriccion_creada`. **Emite:** `faltante_previsto`, `stock_actualizado`.
@@ -129,7 +130,9 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 **Escucha:** `aviso_recibido`, `cierre_jornada`. **Emite:** `aviso_creado`, `aviso_cerrado`.
 **Solo:** recibir, ordenar, enrutar y recordar. **No:** detener ni reanudar trabajos, ni sancionar.
 
-### 5 · Canal de terreno: escaneo + WhatsApp (Diego)
+### 5 y 6 · Escaneo (Mauricio) + WhatsApp (Matías)
+
+> **Reestructuración del 19-dic-2026:** el antiguo Canal de terreno se separa en dos funciones con dueño propio: `escaneo` (Mauricio, junto con Restricciones) y `whatsapp` (Matías, junto con Aviso a tiempo). Diego pasa a presentación, guion y demo.
 
 **Qué resuelve:** en terreno nadie va a instalar otra app ni llenar formularios. La información entra y sale por lo que ya se usa: la cámara del celular y WhatsApp.
 
@@ -140,7 +143,7 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 - **Avance en terreno:** una foto del frente queda como avance por piso y partida, con evidencia, para Restricciones y el orquestador.
 
 **WhatsApp con [Kapso](https://kapso.ai/whatsapp-api-for-developers)** (SDK en TypeScript `@kapso/whatsapp-cloud-api`, webhooks firmados):
-- **Entrada:** el capataz manda texto, audio o foto a un número de la obra. Un webhook de Kapso llega a `functions/canal`, que verifica la firma y clasifica: documento a escanear, aviso (lo pasa a Aviso a tiempo), respuesta a una pregunta o parte diario.
+- **Entrada:** el capataz manda texto, audio o foto a un número de la obra. Un webhook de Kapso llega a `functions/whatsapp`, que verifica la firma y clasifica: documento a escanear, aviso (lo pasa a Aviso a tiempo), respuesta a una pregunta o parte diario.
 - **Parte diario por voz:** al cierre, un audio de 30 a 60 segundos se convierte en avance, dotación e interferencias. Si falta algo, hace una sola pregunta.
 - **Salida:** el reporte del día al jefe de obra (18:00, con `pg_cron`), las preguntas de Vigía y las solicitudes de aprobación con botones de respuesta.
 - **Ojo:** WhatsApp solo permite escribir primero con plantillas aprobadas o dentro de las 24 h desde el último mensaje del usuario. Para la demo usamos los números del equipo, que nunca se guardan en el repo.
@@ -149,7 +152,7 @@ Cada agente es un agente LangGraph con sus propias herramientas (*tools*) tipada
 **Escucha:** `whatsapp_recibido`, `pregunta_creada`, `aprobacion_pedida`, `cierre_jornada`. **Emite:** `documento_escaneado`, `guia_recibida`, `vale_registrado`, `qr_leido`, `avance_reportado`, `aviso_recibido`, `pregunta_respondida`, `reporte_enviado`.
 **Solo:** leer, transcribir, enrutar y enviar. **No:** dar por recibido un material sin la guía o la confirmación de bodega.
 
-**Límite con Aviso a tiempo:** Canal es la puerta de entrada y salida. Si un mensaje es un error, una duda o un riesgo, Canal lo entrega a Aviso, que aplica la cultura justa y decide a quién avisar.
+**Límite con Aviso a tiempo:** WhatsApp es la puerta de entrada y salida. Si un mensaje es un error, una duda o un riesgo, WhatsApp lo entrega a Aviso (ambos de Matías), que aplica la cultura justa y decide a quién avisar.
 
 ### 0 · Orquestador (todo el equipo)
 
@@ -195,7 +198,7 @@ Es lo único que todos tocan. Vive en `supabase/migrations/` y `supabase/functio
 ```ts
 const Mision = z.object({
   casoId: z.string(),
-  agente: z.enum(["vigia", "bodega", "restricciones", "aviso", "canal"]),
+  agente: z.enum(["vigia", "bodega", "restricciones", "aviso", "escaneo", "whatsapp"]),
   pedido: z.string(),             // qué necesita saber el orquestador
   contexto: z.record(z.unknown()), // ids de zona, material, actividad, etc.
 });
@@ -228,7 +231,7 @@ const Resultado = z.object({
 | Front | React + Vite en `apps/web`: mapa 2D (SVG), bandeja de aprobaciones, página de cámara |
 | Agentes | Supabase Edge Functions (Deno), una por agente |
 | IA | LangChain.js + LangGraph.js, con un LLM con visión y *tool calling* |
-| WhatsApp | [Kapso](https://docs.kapso.ai/docs/whatsapp/introduction): SDK TypeScript `@kapso/whatsapp-cloud-api` y webhooks con firma HMAC hacia `functions/canal` |
+| WhatsApp | [Kapso](https://docs.kapso.ai/docs/whatsapp/introduction): SDK TypeScript `@kapso/whatsapp-cloud-api` y webhooks con firma HMAC hacia `functions/whatsapp` |
 | Datos | Supabase: Postgres, Storage (fotos, guías, planos), Realtime, `pg_cron` |
 | Contrato | Zod en `supabase/functions/_shared/` |
 | Secretos | `supabase secrets set` o `.env` (ya ignorado). Nunca en el repo: es público |
@@ -250,7 +253,8 @@ supabase/
     bodega/               ← Cristofer
     restricciones/        ← Mauricio
     aviso/                ← Matías
-    canal/                ← Diego (escaneo + WhatsApp)
+    escaneo/              ← Mauricio (guías, vales, QR, planos, avance)
+    whatsapp/             ← Matías (Kapso: entrada, salida, reporte 18:00)
 scripts/
   dxf-a-mapa.ts           ← convierte el DXF de la planta a SVG para el mapa
 ideas/                    ← propuestas y material de referencia
@@ -271,7 +275,7 @@ ideas/                    ← propuestas y material de referencia
 | Sábado, primera hora | Contrato, `supabase init`, esqueleto de las 6 funciones, prueba de LangGraph en Edge | Todos |
 | Sábado, mañana y tarde | Cada agente con sus tools y datos de la Obra A; mapa 2D desde el DXF | Cada dueño |
 | Sábado, cierre | **Control de avance**: un ciclo Vigía → Bodega → Orquestador funcionando | Todos |
-| Sábado, noche | Sumar Restricciones, Aviso y el Canal por WhatsApp; aprobación con `interrupt()` | Todos |
+| Sábado, noche | Sumar Restricciones, Aviso, Escaneo y WhatsApp; aprobación con `interrupt()` | Todos |
 | Domingo, mañana | Demo completa de la sección 10, ensayo del pitch, README final | Todos |
 | Domingo, antes del cierre | Entrega en el repo y material de presentación | Todos |
 
@@ -285,8 +289,8 @@ Obra A, **15-dic-2027**, fecha de corte del Gantt. Datos ficticios.
 4. **11:02 · Capataz.** La pregunta le llega por WhatsApp y responde con un botón: fue al piso 2, que viene atrasado. El faltante sube y el piso 3 se pone rojo en el mapa.
 5. **11:05 · Orquestador.** La tabiquería del piso 3 tiene holgura en el Gantt; la obra gruesa del piso 7 no. Propone cerrar el piso 2 primero y dejar el pedido de planchas en borrador.
 6. **11:10 · Jefe de obra.** Aprueba en la bandeja o por WhatsApp. El orquestador retoma el caso, el mapa se actualiza y queda el seguimiento hasta que llegue la guía.
-7. **Al día siguiente · Canal.** Llega el camión; bodega fotografía la guía, el Canal la escanea y Bodega cierra la brecha con evidencia.
-8. **18:00 · Canal.** El jefe de obra recibe por WhatsApp el reporte del día: avance, faltantes, restricciones y avisos abiertos.
+7. **Al día siguiente · Escaneo.** Llega el camión; bodega fotografía la guía, Escaneo la lee y Bodega cierra la brecha con evidencia.
+8. **18:00 · WhatsApp.** El jefe de obra recibe por WhatsApp el reporte del día: avance, faltantes, restricciones y avisos abiertos.
 
 En paralelo, un maestro avisa por voz *"me entregaron fierro de otro diámetro"*. Aviso a tiempo lo enruta a bodega y al capataz del piso 7, que está en la ruta crítica.
 
@@ -316,7 +320,7 @@ En paralelo, un maestro avisa por voz *"me entregaron fierro de otro diámetro"*
 | [Obra Continua](obra-continua.html) | Estado compartido, misiones, costo de esperar y aprobación humana |
 | [Sistema multiagente](sistema-multiagente-para-la-obra.md) | Disponible neto, una sola voz y no inventar cantidades |
 | [Aviso a tiempo](aviso-a-tiempo-en-obra.md) | Aviso por voz o foto sin conexión y cultura justa |
-| Parte diario por voz ([vigila2-example](vigila2-example/4-Propuesta/AGENTES-PROPUESTOS.md)) | El reporte por WhatsApp del Canal de terreno |
+| Parte diario por voz ([vigila2-example](vigila2-example/4-Propuesta/AGENTES-PROPUESTOS.md)) | El reporte de las 18:00 por WhatsApp |
 | [vigila2-example](vigila2-example/) | Rutina real, actores, flujos y restricciones del Track 02 |
 | [Prevención de errores (PDF)](Agente%20auto%CC%81nomo%20de%20prevencio%CC%81n%20de%20errores%20en%20obra.pdf) | Aprender de errores anteriores (línea futura de Aviso) |
 | [Arquitectura con Edge Functions](arquitectura-edge-functions.md) | Un agente por función y continuidad en Postgres |

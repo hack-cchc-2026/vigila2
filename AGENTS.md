@@ -10,7 +10,7 @@ Si dudas entre dos diseños, gana el que deja menos trabajo a la persona.
 
 ## Sistema
 
-Un orquestador + 5 agentes, cada uno una Supabase Edge Function (Deno + TypeScript):
+Un orquestador + 6 agentes, cada uno una Supabase Edge Function (Deno + TypeScript):
 
 | Función | Agente | Dueño |
 |---|---|---|
@@ -19,7 +19,8 @@ Un orquestador + 5 agentes, cada uno una Supabase Edge Function (Deno + TypeScri
 | `supabase/functions/bodega` | Disponible neto, faltantes, pedidos en borrador | Cristofer |
 | `supabase/functions/restricciones` | Reunión semanal + Gantt, sigue cada restricción | Mauricio |
 | `supabase/functions/aviso` | Error, duda o riesgo por voz o foto, cultura justa | Matías |
-| `supabase/functions/canal` | Escaneo (guías, vales, QR) + WhatsApp con Kapso | Diego |
+| `supabase/functions/escaneo` | Guías, vales, facturas, QR, planos y avance con foto | Mauricio |
+| `supabase/functions/whatsapp` | WhatsApp de la obra con Kapso: entra, clasifica, responde, reporte 18:00 | Matías |
 | `supabase/functions/informe` | Responde "¿cómo vamos?" con datos de la base (web, voz y WhatsApp) | Exequiel |
 
 Trabaja solo en la carpeta del agente que te pidieron. No toques la de otro dueño sin que lo pidan.
@@ -32,10 +33,12 @@ Trabaja solo en la carpeta del agente que te pidieron. No toques la de otro due�
 - Cliente de base de datos: `db()` de `_shared/supabase.ts` (service role, solo en el servidor).
 - `zonas.poligono`: metros, origen en el cruce eje 1 / eje A de la Obra A; x hacia el eje 9, y hacia el eje D.
 
-### Contratos de `canal` que ya usa la web
+**Diego:** presentación, guion y demo (`ideas/presentacion-*.html`). Roles reestructurados el 19-dic-2026: `canal` se separó en `escaneo` y `whatsapp`.
 
-- `pedido: "escanear_documento"`, `contexto.imagen` (dataURL JPEG) → `Resultado.datos` = `{tipo, numero, proveedor, fecha, items:[{material,cantidad,unidad}], confianza}`.
-- Mensaje de WhatsApp con una pregunta → POST a `functions/v1/informe` con `{pregunta}` → `{texto}`; `canal` reenvía `texto` por Kapso.
+### Contratos que ya usa la web
+
+- `escaneo` · `pedido: "escanear_documento"`, `contexto.imagen` (dataURL JPEG) → `Resultado.datos` = `{tipo, numero, proveedor, fecha, items:[{material,cantidad,unidad}], confianza}`.
+- `whatsapp` · mensaje con una pregunta → POST a `functions/v1/informe` con `{pregunta}` → `{texto}`; `whatsapp` reenvía `texto` por Kapso. Si es un error o riesgo → evento `aviso_recibido`; si es una foto de guía → `escaneo`.
 
 ## Límites de los agentes (no negociables)
 

@@ -1,6 +1,6 @@
 ---
 name: agente-vigila2
-description: Implementar o cambiar un agente de Vigila2 (vigia, bodega, restricciones, aviso, canal u orquestador) en supabase/functions, siguiendo el contrato Mision/Resultado, sus límites y la prueba con curl.
+description: Implementar o cambiar un agente de Vigila2 (vigia, bodega, restricciones, aviso, escaneo, whatsapp u orquestador) en supabase/functions, siguiendo el contrato Mision/Resultado, sus límites y la prueba con curl.
 ---
 
 # Implementar un agente de Vigila2

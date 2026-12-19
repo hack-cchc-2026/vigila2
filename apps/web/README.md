@@ -26,9 +26,9 @@ Fondo: `PredictiveArcCanvas` de `@designcodeio/threeui` (es un efecto de fondo, 
 | **Agente visible** | Orbe sobre la faena con líneas a las zonas que está mirando + red ORQ/5 agentes (HUD) | `?vista=3d&paso3d=8` |
 | **Ficha de zona** | Clic en una zona: estado, ⏸ paros (h × personas = HH), 📍 restricciones, 🤖 historial del agente | `?vista=3d&zona=p3` |
 | **Cámara YOLO** | Webcam o foto/video → YOLOv8n en el navegador (ONNX, WASM), en tiempo real. Personas **difuminadas y no contadas** | `?vista=3d&yolo=/foto.jpg` |
-| **Escáner de guía/factura** | Foto → `functions/canal` (`escanear_documento`) → cruce con el pedido. Sin Supabase usa una lectura demo | `?escaner=1` |
+| **Escáner de guía/factura** | Foto → `functions/escaneo` (`escanear_documento`) → cruce con el pedido. Sin Supabase usa una lectura demo | `?escaner=1` |
 | **Voz** | Mantener 🎙 y preguntar ("¿cómo vamos?", "¿qué falta para el jueves?"); responde y lo lee en voz alta | barra inferior |
-| **Dashboard + WhatsApp** | KPIs, PPC por semana, paros por zona, restricciones por estado; chat que contesta el informe (en vivo vía `functions/informe`) | `?vista=dash` |
+| **Dashboard + WhatsApp** | KPIs, PPC por semana, paros por zona, restricciones por estado; chat que contesta el informe (en vivo: Kapso → `functions/whatsapp` → `functions/informe`) | `?vista=dash` |
 
 **Modelo YOLO:** `public/modelos/yolov8n.onnx` (COCO genérico, licencia AGPL-3.0 de Ultralytics). Ve personas, vehículos y objetos comunes; para sacos y pallets hay que entrenar un YOLO propio. El runtime `onnxruntime-web` se copia a `public/ort/` en `predev`/`prebuild` (`scripts/copiar-ort.mjs`, ignorado en git).
 
