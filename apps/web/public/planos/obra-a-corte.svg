@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generado desde ARQ-03_Corte.dxf por apps/web/scripts/dxf-a-svg.mjs. 1 unidad = 1 m. Origen DXF: (-4.00, -8.60) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38.4 50.4" data-origen-x="-4.000" data-origen-y="41.800">
+<style>
+  .capa-a-muro-ha{fill:#57534E;stroke:#1C1917;stroke-width:.04}
+  .capa-a-tabique{fill:none;stroke:#78716C;stroke-width:.06}
+  .capa-a-nucleo{fill:#E7E5E4;stroke:#44403C;stroke-width:.05}
+  .capa-a-ejes{fill:none;stroke:#DC2626;stroke-width:.02;stroke-dasharray:.4 .2;opacity:.45}
+  .capa-a-ventana{stroke:#0EA5E9;stroke-width:.04}
+  .capa-a-puerta{fill:none;stroke:#A8A29E;stroke-width:.03}
+  .capa-a-marco{fill:none;stroke:#D6D3D1;stroke-width:.03}
+  .capa-0{display:none}
+  text{fill:#44403C;stroke:none;font-family:Segoe UI,Arial,sans-serif}
+  .capa-a-ejes text{fill:#DC2626}
+</style>
+  <g class="capa-a-muro-ha" data-capa="A-MURO-HA">
+    <polygon points="4,47.4 22,47.4 22,47.25 4,47.25"/>
+    <polygon points="3.9,47.5 4.1,47.5 4.1,44.5 3.9,44.5"/>
+    <polygon points="21.9,47.5 22.1,47.5 22.1,44.5 21.9,44.5"/>
+    <polygon points="4,44.6 22,44.6 22,44.45 4,44.45"/>
+    <polygon points="3.9,44.7 4.1,44.7 4.1,41.7 3.9,41.7"/>
+    <polygon points="21.9,44.7 22.1,44.7 22.1,41.7 21.9,41.7"/>
+    <polygon points="4,41.8 22,41.8 22,41.65 4,41.65"/>
+    <polygon points="3.9,41.9 4.1,41.9 4.1,39.15 3.9,39.15"/>
+    <polygon points="21.9,41.9 22.1,41.9 22.1,39.15 21.9,39.15"/>
+    <polygon points="4,39.25 22,39.25 22,39.1 4,39.1"/>
+    <polygon points="3.9,39.35 4.1,39.35 4.1,36.6 3.9,36.6"/>
+    <polygon points="21.9,39.35 22.1,39.35 22.1,36.6 21.9,36.6"/>
+    <polygon points="4,36.7 22,36.7 22,36.55 4,36.55"/>
+    <polygon points="3.9,36.8 4.1,36.8 4.1,34.05 3.9,34.05"/>
+    <polygon points="21.9,36.8 22.1,36.8 22.1,34.05 21.9,34.05"/>
+    <polygon points="4,34.15 22,34.15 22,34 4,34"/>
+    <polygon points="3.9,34.25 4.1,34.25 4.1,31.5 3.9,31.5"/>
+    <polygon points="21.9,34.25 22.1,34.25 22.1,31.5 21.9,31.5"/>
+    <polygon points="4,31.6 22,31.6 22,31.45 4,31.45"/>
+    <polygon points="3.9,31.7 4.1,31.7 4.1,28.95 3.9,28.95"/>
+    <polygon points="21.9,31.7 22.1,31.7 22.1,28.95 21.9,28.95"/>
+    <polygon points="4,29.05 22,29.05 22,28.9 4,28.9"/>
+    <polygon points="3.9,29.15 4.1,29.15 4.1,26.4 3.9,26.4"/>
+    <polygon points="21.9,29.15 22.1,29.15 22.1,26.4 21.9,26.4"/>
+    <polygon points="4,26.5 22,26.5 22,26.35 4,26.35"/>
+    <polygon points="3.9,26.6 4.1,26.6 4.1,23.85 3.9,23.85"/>
+    <polygon points="21.9,26.6 22.1,26.6 22.1,23.85 21.9,23.85"/>
+    <polygon points="4,23.95 22,23.95 22,23.8 4,23.8"/>
+    <polygon points="3.9,24.05 4.1,24.05 4.1,21.3 3.9,21.3"/>
+    <polygon points="21.9,24.05 22.1,24.05 22.1,21.3 21.9,21.3"/>
+    <polygon points="4,21.4 22,21.4 22,21.25 4,21.25"/>
+    <polygon points="3.9,21.5 4.1,21.5 4.1,18.75 3.9,18.75"/>
+    <polygon points="21.9,21.5 22.1,21.5 22.1,18.75 21.9,18.75"/>
+    <polygon points="4,18.85 22,18.85 22,18.7 4,18.7"/>
+    <polygon points="3.9,18.95 4.1,18.95 4.1,16.2 3.9,16.2"/>
+    <polygon points="21.9,18.95 22.1,18.95 22.1,16.2 21.9,16.2"/>
+    <polygon points="4,16.3 22,16.3 22,16.15 4,16.15"/>
+    <polygon points="3.9,16.4 4.1,16.4 4.1,13.65 3.9,13.65"/>
+    <polygon points="21.9,16.4 22.1,16.4 22.1,13.65 21.9,13.65"/>
+    <polygon points="4,13.75 22,13.75 22,13.6 4,13.6"/>
+    <polygon points="3.9,13.85 4.1,13.85 4.1,11.1 3.9,11.1"/>
+    <polygon points="21.9,13.85 22.1,13.85 22.1,11.1 21.9,11.1"/>
+    <polygon points="4,11.2 22,11.2 22,11.05 4,11.05"/>
+    <polygon points="3.9,11.3 4.1,11.3 4.1,8.55 3.9,8.55"/>
+    <polygon points="21.9,11.3 22.1,11.3 22.1,8.55 21.9,8.55"/>
+    <polygon points="4,8.65 22,8.65 22,8.5 4,8.5"/>
+    <polygon points="3.9,8.75 4.1,8.75 4.1,6 3.9,6"/>
+    <polygon points="21.9,8.75 22.1,8.75 22.1,6 21.9,6"/>
+    <polygon points="4,6.1 22,6.1 22,5.95 4,5.95"/>
+  </g>
+  <g class="capa-a-texto" data-capa="A-TEXTO">
+    <text x="23" y="47.2" font-size="0.25">NIVEL -2   NPT -5,60</text>
+    <text x="23" y="44.4" font-size="0.25">NIVEL -1   NPT -2,80</text>
+    <text x="23" y="41.6" font-size="0.25">PISO 1   NPT +0,00</text>
+    <text x="23" y="39.05" font-size="0.25">PISO 2   NPT +2,55</text>
+    <text x="23" y="36.5" font-size="0.25">PISO 3   NPT +5,10</text>
+    <text x="23" y="33.95" font-size="0.25">PISO 4   NPT +7,65</text>
+    <text x="23" y="31.4" font-size="0.25">PISO 5   NPT +10,20</text>
+    <text x="23" y="28.85" font-size="0.25">PISO 6   NPT +12,75</text>
+    <text x="23" y="26.3" font-size="0.25">PISO 7   NPT +15,30</text>
+    <text x="23" y="23.75" font-size="0.25">PISO 8   NPT +17,85</text>
+    <text x="23" y="21.2" font-size="0.25">PISO 9   NPT +20,40</text>
+    <text x="23" y="18.65" font-size="0.25">PISO 10   NPT +22,95</text>
+    <text x="23" y="16.1" font-size="0.25">PISO 11   NPT +25,50</text>
+    <text x="23" y="13.55" font-size="0.25">PISO 12   NPT +28,05</text>
+    <text x="23" y="11" font-size="0.25">PISO 13   NPT +30,60</text>
+    <text x="23" y="8.45" font-size="0.25">PISO 14   NPT +33,15</text>
+    <text x="23" y="5.9" font-size="0.25">CUBIERTA   NPT +35,70</text>
+    <text x="19" y="4.6" font-size="0.2">SALA MÁQ. / ESTANQUES</text>
+    <text x="1.2" y="41.55" font-size="0.25">±0,00 NTN</text>
+    <text x="13" y="49.4" font-size="0.45">CORTE ESQUEMÁTICO A-A · ESC, 1:200 · altura piso a piso 2,55 m</text>
+    <polyline points="37,3 37.4,3 37,1.4 36.6,3 37,3"/>
+    <text x="37" y="1" font-size="0.4">N</text>
+  </g>
+  <g class="capa-a-cotas" data-capa="A-COTAS">
+    <line x1="22.2" y1="47.4" x2="22.9" y2="47.4"/>
+    <line x1="22.2" y1="44.6" x2="22.9" y2="44.6"/>
+    <line x1="22.2" y1="41.8" x2="22.9" y2="41.8"/>
+    <line x1="22.2" y1="39.25" x2="22.9" y2="39.25"/>
+    <line x1="22.2" y1="36.7" x2="22.9" y2="36.7"/>
+    <line x1="22.2" y1="34.15" x2="22.9" y2="34.15"/>
+    <line x1="22.2" y1="31.6" x2="22.9" y2="31.6"/>
+    <line x1="22.2" y1="29.05" x2="22.9" y2="29.05"/>
+    <line x1="22.2" y1="26.5" x2="22.9" y2="26.5"/>
+    <line x1="22.2" y1="23.95" x2="22.9" y2="23.95"/>
+    <line x1="22.2" y1="21.4" x2="22.9" y2="21.4"/>
+    <line x1="22.2" y1="18.85" x2="22.9" y2="18.85"/>
+    <line x1="22.2" y1="16.3" x2="22.9" y2="16.3"/>
+    <line x1="22.2" y1="13.75" x2="22.9" y2="13.75"/>
+    <line x1="22.2" y1="11.2" x2="22.9" y2="11.2"/>
+    <line x1="22.2" y1="8.65" x2="22.9" y2="8.65"/>
+  </g>
+  <g class="capa-a-nucleo" data-capa="A-NUCLEO">
+    <polygon points="16,6.1 22,6.1 22,3.1 16,3.1"/>
+  </g>
+  <g class="capa-a-ejes" data-capa="A-EJES">
+    <line x1="1" y1="41.8" x2="28" y2="41.8"/>
+  </g>
+</svg>
