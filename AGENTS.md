@@ -70,7 +70,7 @@ npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/fun
 
 # web (React + Vite)
 cd apps/web && npm install && npm run dev      # ?vista=3d para el mapa 3D de Libera
-(cd apps/web && npx tsc --noEmit -p . && npx vite build)   # tsc solo existe dentro de apps/web
+(cd apps/web && npm run build)                              # revisa tipos y compila; tsc solo existe dentro de apps/web
 (cd apps/web && npm run camaras)                            # red de cámaras: abierto a la WiFi y enlazado con los otros notebooks
 ```
 

@@ -65,6 +65,8 @@ export function cargarModelo(m: Modelo = COCO): Promise<ort.InferenceSession> {
   if (!s) {
     s = ort.InferenceSession.create(m.url, { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
     sesiones.set(m.url, s);
+    // una carga fallida no queda pegada: el siguiente intento vuelve a bajar el modelo
+    s.catch(() => sesiones.delete(m.url));
   }
   return s;
 }
@@ -128,6 +130,8 @@ export async function detectar(fuente: CanvasImageSource, w: number, h: number, 
   return finales;
 }
 
+const mosaico = document.createElement("canvas");
+
 /** Dibuja el cuadro con las detecciones: personas difuminadas, el resto con su caja y etiqueta. */
 export function dibujar(destino: HTMLCanvasElement, fuente: CanvasImageSource, w: number, h: number, dets: Deteccion[]) {
   destino.width = w;
@@ -139,15 +143,21 @@ export function dibujar(destino: HTMLCanvasElement, fuente: CanvasImageSource, w
   for (const det of dets) {
     const [x, y, bw, bh] = det.caja;
     if (det.persona) {
+      // Mosaico propio (6 bloques de ancho): no usa ctx.filter, que Safari no aplica.
+      const px = Math.max(0, Math.floor(x)), py = Math.max(0, Math.floor(y));
+      const pw = Math.min(w - px, Math.ceil(bw)), ph = Math.min(h - py, Math.ceil(bh));
+      if (pw < 1 || ph < 1) continue;
+      mosaico.width = 6;
+      mosaico.height = Math.max(1, Math.min(14, Math.round((6 * ph) / pw)));
+      const gm = mosaico.getContext("2d")!;
+      gm.imageSmoothingEnabled = true;
+      gm.drawImage(destino, px, py, pw, ph, 0, 0, mosaico.width, mosaico.height);
       g.save();
-      g.beginPath();
-      g.rect(x, y, bw, bh);
-      g.clip();
-      g.filter = `blur(${Math.max(12, Math.round(bw / 6))}px)`;
-      g.drawImage(fuente, 0, 0, w, h);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(mosaico, 0, 0, mosaico.width, mosaico.height, px, py, pw, ph);
       g.restore();
-      g.fillStyle = "rgba(11,18,32,.55)";
-      g.fillRect(x, y, bw, bh);
+      g.fillStyle = "rgba(11,18,32,.45)";
+      g.fillRect(px, py, pw, ph);
       continue;
     }
     g.strokeStyle = "#F2A623";

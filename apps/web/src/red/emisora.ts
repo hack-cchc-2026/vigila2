@@ -84,6 +84,8 @@ let video: HTMLVideoElement | null = null;
 /** El último cuadro anotado, a tamaño completo y con las personas difuminadas. */
 export const lienzoLocal = document.createElement("canvas");
 const chico = document.createElement("canvas");
+/** El cuadro que se analiza: se tapa a las personas sobre esta misma foto, no sobre el video que siguió avanzando. */
+const foto = document.createElement("canvas");
 
 function elVideo() {
   if (!video) {
@@ -151,21 +153,26 @@ export async function encenderLocal(cam: CamaraId, rapido = estado.rapido): Prom
           m = await elegir(conRapido);
           cambiar({ modelo: m.id });
         }
-        const dets = await yolo.detectar(v, v.videoWidth, v.videoHeight, m);
+        const fw = v.videoWidth, fh = v.videoHeight;
+        foto.width = fw;
+        foto.height = fh;
+        foto.getContext("2d")!.drawImage(v, 0, 0, fw, fh);
+        const dets = await yolo.detectar(foto, fw, fh, m);
         const punto = estado.cam;
         if (yo !== turno || !punto) break;
         const ms = Math.round(performance.now() - inicio);
-        yolo.dibujar(lienzoLocal, v, v.videoWidth, v.videoHeight, dets);
+        yolo.dibujar(lienzoLocal, foto, fw, fh, dets);
         // la miniatura que viaja sale del lienzo ya anotado: nunca del video sin difuminar
         chico.width = ANCHO_ENVIO;
-        chico.height = Math.round((v.videoHeight * ANCHO_ENVIO) / v.videoWidth);
+        chico.height = Math.round((fh * ANCHO_ENVIO) / fw);
         chico.getContext("2d")!.drawImage(lienzoLocal, 0, 0, chico.width, chico.height);
         const conteo = yolo.contar(dets);
-        const personas = dets.filter(yolo.esPersona).length;
+        // las personas no se cuentan: solo se avisa que hay alguien en el cuadro (1) o no (0)
+        const personas = dets.some(yolo.esPersona) ? 1 : 0;
         enviarCuadro({ cam: punto, img: chico.toDataURL("image/jpeg", 0.6), conteo, personas, ms, modelo: m.id, equipo: tipoEquipo(), t: Date.now() });
         cambiar({ ms, enviados: ++enviados, conteo, personas });
       }
-      await new Promise((ok) => setTimeout(ok, Math.max(0, INTERVALO - (performance.now() - inicio))));
+      await new Promise((ok) => setTimeout(ok, Math.max(60, INTERVALO - (performance.now() - inicio))));
     }
   } catch (e) {
     if (yo !== turno) return;
