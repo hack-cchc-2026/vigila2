@@ -118,7 +118,7 @@ export function VistaCamara({ id, red, cerrar, probar }: { id: CamaraId; red: Re
                 <div className="fila"><span>Equipo</span><b>{c.equipo} · {origen(c)}</b></div>
                 <div className="fila"><span>Modelo</span><b>{c.modelo === "obra" ? "Materiales de la obra" : "Genérico COCO"}</b></div>
                 <div className="fila"><span>Análisis</span><b>{c.ms} ms por cuadro, en el equipo</b></div>
-                {c.personas > 0 && <div className="fila"><span>Personas</span><b>{c.personas} difuminada{c.personas > 1 ? "s" : ""} · no se cuentan</b></div>}
+                {c.personas > 0 && <div className="fila"><span>Personas</span><b>difuminadas · no se cuentan</b></div>}
               </>
             )}
             <div className="m3d-kicker">Materiales que se esperan aquí</div>

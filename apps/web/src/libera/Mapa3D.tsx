@@ -34,7 +34,8 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   const [zona, setZona] = useState<ZonaId | null>(() => (new URLSearchParams(location.search).get("zona") as ZonaId) || null);
   const [modal, setModal] = useState<Modal | null>(() => {
     const q = new URLSearchParams(location.search);
-    if (q.get("cam")) return { tipo: "red", cam: q.get("cam") as CamaraId };
+    const cam = PUNTOS.find((p) => p.id === q.get("cam"));
+    if (cam) return { tipo: "red", cam: cam.id };
     if (q.has("camaras")) return { tipo: "muro" };
     if (q.get("yolo")) return { tipo: "camara", titulo: "Prueba", fuente: q.get("yolo")! };
     if (q.get("escaner")) return { tipo: "escaner", titulo: CAMARAS.acc!.titulo };

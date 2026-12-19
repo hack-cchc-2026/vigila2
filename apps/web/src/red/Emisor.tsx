@@ -86,7 +86,7 @@ function Transmision({ local }: { local: CamaraLocal }) {
         {local.conteo.map(([n, c]) => (
           <p key={n}><span>{n}</span><b>{c}</b></p>
         ))}
-        {local.personas > 0 && <p className="em-priv">👤 {local.personas} difuminada{local.personas > 1 ? "s" : ""}, no se cuentan</p>}
+        {local.personas > 0 && <p className="em-priv">👤 Hay personas en el cuadro: van difuminadas y no se cuentan</p>}
       </div>
       {local.fase === "error" && (
         <button className="em-encender" onClick={() => void encenderLocal(punto.id)}>Encender la cámara</button>
