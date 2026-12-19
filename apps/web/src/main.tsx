@@ -7,6 +7,11 @@ import "./estilos.css";
 const Emisor = lazy(() => import("./red/Emisor").then((m) => ({ default: m.Emisor })));
 const esEmisor = new URLSearchParams(location.search).has("emisor");
 
+// PWA: instalable en el celular (acceso directo «Cámara de la obra» → ?emisor)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register(import.meta.env.DEV ? "/sw.js?modo=dev" : "/sw.js").catch(() => {});
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     {esEmisor ? (

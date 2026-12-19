@@ -16,7 +16,7 @@ function redCamaras(): Plugin {
       const visores = new Set<Cliente>();
       const ultimo = new Map<string, unknown>();
       const ipDe = (c: Cliente) =>
-        String((c as unknown as { socket?: { _socket?: { remoteAddress?: string } } }).socket?._socket?.remoteAddress ?? "").replace(/^::ffff:/, "") || "?";
+        String((c as unknown as { socket?: { _socket?: { remoteAddress?: string } } }).socket?._socket?.remoteAddress ?? "").replace(/^::ffff:/, "").replace(/^(::1|127\.0\.0\.1)$/, "este notebook") || "?";
       const puerto = () => server.config.server.port ?? 5173;
       const esquema = () => (server.config.server.https ? "https" : "http");
       const rango = (ip: string) => (ip.startsWith("192.168.") ? 0 : ip.startsWith("10.") ? 1 : 2);
