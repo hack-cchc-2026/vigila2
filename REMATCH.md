@@ -21,7 +21,7 @@ product_language: es-CL
 4. Ejecutar las tareas de §8 en orden de dependencias. Los pasos de preparación se pueden revisar por separado. **Publicar una sola versión coordinada**, sin contratos bilingües en servicio.
 5. Informar qué cambió, pruebas con resultado y pendientes. Marcar una tarea completada únicamente cuando haya evidencia. Este documento describe un destino; no certifica funcionalidad ya implementada.
 
-**Decisiones cerradas:** `AGENTS.md` y `REMATCH.md` serán los únicos Markdown en la raíz. La documentación se concentra en `ideas/`. `.agents/` y `.skills/` son para asistentes de desarrollo. WhatsApp conserva su integración. Aviso e Informe se incorporan a la gestión de casos. No se retira ninguna capacidad por dejar de ser un módulo independiente.
+**Decisiones cerradas:** `AGENTS.md`, `REMATCH.md` y `PLANNING.md` serán los únicos Markdown en la raíz. La documentación se concentra en `ideas/`. `.agents/` y `.skills/` son para asistentes de desarrollo. WhatsApp conserva su integración. Aviso e Informe se incorporan a la gestión de casos. No se retira ninguna capacidad por dejar de ser un módulo independiente.
 
 ## 2. Cinco módulos y sus límites
 
@@ -305,7 +305,7 @@ En T05 trasladar las pruebas de entorno, enlace y modelo a las rutas indicadas. 
 - [ ] Probar misiones, consulta de informe y webhook con datos ficticios. Simular Kapso y comprobar recepción, envío y reporte diario sin duplicados. Validar mensajes en español y respuestas de demo sin clave.
 - [ ] Comprobar en el grafo y el orquestador servido que una pregunta de Vigía no crea una aprobación. Migrar una firma pendiente de M3 y verificar que solo la decisión almacenada permite resolver las restricciones originales.
 - [ ] Comprobar nombres ingleses en rutas, identificadores y contratos activos. Revisar coincidencias antiguas en SQL histórico, documentación, datos originales y textos legítimos de forma separada.
-- [ ] Verificar que `AGENTS.md` y `REMATCH.md` sean los únicos Markdown raíz, que las guías estén en `ideas/` y que ningún enlace o import quede roto. Comprobar que ambos entornos exponen exactamente los cinco módulos.
+- [ ] Verificar que `AGENTS.md`, `REMATCH.md` y `PLANNING.md` sean los únicos Markdown raíz, que las guías estén en `ideas/` y que ningún enlace o import quede roto. Comprobar que ambos entornos exponen exactamente los cinco módulos.
 
 ### Casos de negocio
 
