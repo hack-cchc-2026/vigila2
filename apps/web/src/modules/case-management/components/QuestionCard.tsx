@@ -10,15 +10,17 @@ export function QuestionCard({
   live: boolean;
 }) {
   return (
-    <div className="tarjeta pregunta">
+    <div className="dui-card tarjeta pregunta bg-base-100 shadow-sm">
+      <div className="dui-card-body">
       <div className="kicker" style={{ color: "#0F766E" }}>📷 El Vigía pregunta</div>
       <p className="texto">{question.texto}</p>
       <div className="opciones">
         {question.opciones.map((option) => (
-          <button key={option} onClick={() => onAnswer(option)} disabled={live} title={live ? "Pendiente: conectar con case-management" : ""}>{option}</button>
+          <button key={option} className="dui-btn dui-btn-primary" onClick={() => onAnswer(option)} disabled={live} title={live ? "Pendiente: conectar con case-management" : ""}>{option}</button>
         ))}
       </div>
       <p className="nota">Un toque. También llega por WhatsApp al capataz.</p>
+      </div>
     </div>
   );
 }

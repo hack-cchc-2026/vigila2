@@ -11,7 +11,7 @@ export function Nucleos() {
   const cuenta = (e: Estado) => todas.filter((f) => f.estado === e).length;
 
   return (
-    <div className="nuc">
+    <div className="nuc" data-theme="vigila2-noche">
       <header className="nuc-cab">
         <div>
           <div className="nuc-kicker">Vigila2 · Track 02 · Agents para la obra</div>
@@ -19,11 +19,11 @@ export function Nucleos() {
           <p className="nuc-sub">Quién lo hace, de dónde lee y qué hace cada módulo. WhatsApp, voz y cámara son canales. Proponer sí; comprar, liberar o cambiar stock lo firma una persona.</p>
         </div>
         <div className="nuc-filtros" role="group" aria-label="Filtrar funcionalidades por estado">
-          <button className={filtro === null ? "on" : ""} onClick={() => setFiltro(null)}>
+          <button className={`dui-btn dui-btn-sm ${filtro === null ? "dui-btn-primary" : ""}`} onClick={() => setFiltro(null)}>
             Todas <b>{todas.length}</b>
           </button>
           {ORDEN.map((e) => (
-            <button key={e} className={filtro === e ? "on" : ""} onClick={() => setFiltro(filtro === e ? null : e)} title={ESTADOS[e].detalle}>
+            <button key={e} className={`dui-btn dui-btn-sm ${filtro === e ? "dui-btn-primary" : ""}`} onClick={() => setFiltro(filtro === e ? null : e)} title={ESTADOS[e].detalle}>
               <span style={{ color: ESTADOS[e].color }}>{ESTADOS[e].icono}</span> {ESTADOS[e].nombre} <b>{cuenta(e)}</b>
             </button>
           ))}
@@ -47,7 +47,7 @@ export function Nucleos() {
         {NUCLEOS.map((n) => {
           const fs = n.funcionalidades.filter((f) => !filtro || f.estado === filtro);
           return (
-            <article key={n.id} className="nuc-tarjeta" style={{ borderTopColor: n.color }}>
+            <article key={n.id} className="dui-card nuc-tarjeta bg-base-100 shadow-sm" style={{ borderTopColor: n.color }}>
               <div className="nuc-tit">
                 <span className="nuc-punto" style={{ background: n.color }} />
                 <div>
@@ -94,7 +94,7 @@ export function Nucleos() {
           Cada regla de negocio tiene un responsable y los demás reutilizan su resultado. Fuente: <code>REMATCH.md</code> §2.
         </p>
         <div className="nuc-matriz-caja">
-          <table className="nuc-matriz">
+          <table className="dui-table nuc-matriz">
             <thead>
               <tr>
                 <th>Módulo</th>
@@ -137,7 +137,7 @@ export function Nucleos() {
       <section className="nuc-tabla">
         <h2>Fuentes de información</h2>
         <p className="nuc-sub">Cada dato tiene origen. Todos los datos de obra son ficticios; no hay datos personales reales.</p>
-        <table>
+        <table className="dui-table">
           <thead>
             <tr>
               <th>Fuente</th>

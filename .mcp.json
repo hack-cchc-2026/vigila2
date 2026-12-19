@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "daisyui-gitmcp": {
+      "type": "http",
+      "url": "https://gitmcp.io/saadeghi/daisyui"
+    }
+  }
+}

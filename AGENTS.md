@@ -63,6 +63,7 @@ Trabaja solo en la carpeta del módulo que te pidieron. No toques la de otro due
 | Implementar o corregir un módulo | `_shared/modules/<module>/` y `apps/web/src/modules/<module>/` | `.skills/implement-module/SKILL.md` |
 | Cambiar el contrato | `_shared/contracts/`, migraciones, `seed.sql` | `.skills/change-contract/SKILL.md` |
 | Verificar la demo | raíz del repo | `.skills/verify-demo/SKILL.md` |
+| Cambiar la interfaz | `apps/web/` | `.skills/daisyui/SKILL.md` y `.skills/daisyui-vigila2/SKILL.md` |
 | Subir cambios | rama de la tarea | `.agents/prompts/submit-changes.md` |
 
 Roles de asistentes: `.agents/roles/{web,backend,reviewer}.md`.

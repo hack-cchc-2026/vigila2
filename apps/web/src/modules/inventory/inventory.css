@@ -85,7 +85,7 @@
 .bod-dial b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; }
 .bod-panel dl div { padding: 6px 0; border-top: 1px solid var(--linea); }
 .bod-fuentes { display: flex; gap: 4px; }
-.bod-fuentes button, .bod-obra button { flex: 1; font-size: 12px; padding: 7px; background: #23344f; }
+.bod-fuentes button:not(.dui-btn), .bod-obra button:not(.dui-btn) { flex: 1; font-size: 12px; padding: 7px; background: #23344f; }
 .bod-fuentes button[aria-pressed="true"] { background: #f2a623; color: #0b1220; }
 .bod-obra, .bod-partida { display: grid; gap: 8px; overflow-wrap: anywhere; }
 .bod-partida { padding-top: 9px; border-top: 1px solid var(--linea); animation: bod-entrar .35s ease-out; }

@@ -6,22 +6,20 @@
 body { min-height: 100vh; }
 .gris { color: var(--muted); }
 
-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 20px; background: #1F2937; color: #fff; font-size: 15px; }
-header .gris { color: #A8A29E; }
+.app > header.dui-navbar { background: #1F2937; color: #fff; padding: 8px 20px; gap: 12px; }
+.app .dui-navbar-start { display: block; width: auto; flex: 1; min-width: 0; line-height: 1.35; }
+.app .dui-navbar-end { width: auto; flex: none; }
+.app .gris { color: #A8A29E; }
 .controles { display: flex; gap: 8px; align-items: center; }
-.modo { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 3px 10px; border-radius: 99px; }
-.modo.demo { background: #FCD34D; color: #1C1917; }
-.modo.vivo { background: #16A34A; color: #fff; }
 
-button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 9px 14px; background: var(--vigia); color: #fff; cursor: pointer; }
-button:disabled { opacity: .45; cursor: default; }
-button.sec { background: #E7E5E4; color: var(--ink); }
-button.ok { background: #16A34A; }
+/* Los botones y pestañas de daisyUI no heredan el estilo antiguo. */
+button:not(.dui-btn):not(.dui-tab) { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 9px 14px; background: var(--vigia); color: #fff; cursor: pointer; }
+button:disabled:not(.dui-btn):not(.dui-tab) { opacity: .45; cursor: default; }
 
 main { display: grid; grid-template-columns: minmax(0, 1fr) 230px 340px; gap: 16px; padding: 16px 20px; }
 section, aside { min-width: 0; }
-h3 { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-.panel-mapa, .panel-corte { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.panel-mapa h3, .panel-corte h3 { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.panel-mapa, .panel-corte { background: #fff; }
 .mapa { width: 100%; height: auto; display: block; }
 .corte { width: 100%; height: auto; display: block; }
 .corte .piso { cursor: pointer; transition: fill-opacity .2s; }
@@ -41,14 +39,13 @@ h3 { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: v
 .leyenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 
 aside { display: flex; flex-direction: column; gap: 14px; }
-.tarjeta { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-.tarjeta.pregunta { border: 2px solid var(--vigia); box-shadow: 0 6px 24px rgba(15, 118, 110, .18); }
-.tarjeta.firma { border: 2px solid #1C1917; box-shadow: 0 6px 24px rgba(0, 0, 0, .12); }
+.tarjeta.pregunta { border: 2px solid var(--vigia); }
+.tarjeta.firma { border: 2px solid #1C1917; }
 .tarjeta.calma { color: var(--muted); }
 .kicker { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
 .tarjeta .texto { font-size: 17px; line-height: 1.4; margin-bottom: 12px; }
 .opciones { display: flex; gap: 8px; flex-wrap: wrap; }
-.opciones button { flex: 1; padding: 12px; font-size: 16px; }
+.opciones .dui-btn { flex: 1; }
 .nota { font-size: 12px; color: var(--muted); margin-top: 10px; }
 .cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
 .cifras b { display: block; font-size: 22px; }
@@ -61,7 +58,6 @@ aside { display: flex; flex-direction: column; gap: 14px; }
   aside { grid-column: 1 / -1; }
 }
 
-.vistas { display: flex; gap: 4px; padding: 6px 12px 0; background: #111827; }
-.vistas button { background: transparent; color: #9CA3AF; border-radius: 8px 8px 0 0; padding: 8px 14px; font-size: 14px; }
-.vistas button.on { background: #1F2937; color: #fff; }
+.vistas { background: #111827; padding: 8px 12px; overflow-x: auto; }
+.vistas .dui-tabs { flex-wrap: nowrap; width: max-content; }
 .cargando { padding: 40px; color: var(--muted); }

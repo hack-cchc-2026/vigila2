@@ -29,13 +29,19 @@ export default function Raiz() {
   };
   return (
     <>
-      <nav className="vistas">
-        <button className={vista === "2d" ? "on" : ""} onClick={() => cambiar("2d")}>🗺️ Mapa 2D · Vigía</button>
-        <button className={vista === "3d" ? "on" : ""} onClick={() => cambiar("3d")}>🧊 Mapa 3D · Libera</button>
-        <button className={vista === "dashboard" ? "on" : ""} onClick={() => cambiar("dashboard")}>📊 Dashboard + WhatsApp</button>
-        <button className={vista === "modules" ? "on" : ""} onClick={() => cambiar("modules")}>🧩 Módulos</button>
-        <button className={vista === "architecture" ? "on" : ""} onClick={() => cambiar("architecture")}>🧱 Arquitectura</button>
-        <button className={vista === "building" ? "on" : ""} onClick={() => cambiar("building")}>🏗️ Mirador Los Aromos</button>
+      <nav className="vistas" data-theme="vigila2-noche">
+        <div role="tablist" className="dui-tabs dui-tabs-box">
+          {([
+            ["2d", "🗺️ Mapa 2D · Vigía"],
+            ["3d", "🧊 Mapa 3D · Libera"],
+            ["dashboard", "📊 Dashboard + WhatsApp"],
+            ["modules", "🧩 Módulos"],
+            ["architecture", "🧱 Arquitectura"],
+            ["building", "🏗️ Mirador Los Aromos"],
+          ] as const).map(([id, texto]) => (
+            <button key={id} role="tab" className={`dui-tab ${vista === id ? "dui-tab-active" : ""}`} onClick={() => cambiar(id)}>{texto}</button>
+          ))}
+        </div>
       </nav>
       {vista === "2d" && <App />}
       <Suspense fallback={<div className="cargando">Cargando…</div>}>
