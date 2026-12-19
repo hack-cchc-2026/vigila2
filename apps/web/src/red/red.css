@@ -70,3 +70,30 @@
 .equipos .on { background: #F2A623; color: #0B1220; }
 .equipos .off { background: #22385A; color: #fff; }
 .equipos .vacio { color: #8FA3BC; font-size: 12.5px; }
+
+/* --- cámara de este equipo: sigue encendida al cerrar la ventana --- */
+.lienzo-local { width: 100%; }
+.lienzo-local canvas { width: 100%; display: block; }
+.red-propia { font-size: 12.5px; color: #8FA3BC; line-height: 1.4; }
+.red-propia.vivo { color: #E6EDF6; }
+.red-propia.error { color: #ff8f8f; }
+.enlace3d { background: transparent; border: 0; color: #8FA3BC; font-size: 12.5px; text-decoration: underline; cursor: pointer; padding: 0; text-align: left; }
+.equipos .fila.propia { border-color: #3B5B85; }
+.cam-propia { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; background: rgba(11, 18, 32, .96); border: 1px solid #dc3c3d; border-radius: 99px; padding: 8px 8px 8px 16px; color: #E6EDF6; font: 13px "Segoe UI", sans-serif; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); max-width: calc(100vw - 24px); }
+.cam-propia div { display: flex; flex-direction: column; min-width: 0; }
+.cam-propia span { color: #8FA3BC; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cam-propia.permiso, .cam-propia.cargando { border-color: #F2A623; }
+.cam-propia button { border: 0; border-radius: 99px; padding: 7px 14px; font-weight: 700; cursor: pointer; background: #dc3c3d; color: #fff; flex: none; }
+
+/* --- notebooks enlazados en la WiFi --- */
+.notebooks { margin: 0 14px 14px; padding: 10px 12px; background: #0B1220; border: 1px solid #1B2C45; border-radius: 10px; font-size: 12.5px; color: #C9D5E3; }
+.notebooks h4 { margin: 0 0 6px; font-size: 13px; color: #8FA3BC; font-weight: 600; }
+.notebooks p { padding: 2px 0; line-height: 1.45; }
+.notebooks.aviso { border-color: #F2A623; }
+.notebooks.aviso h4 { color: #F2A623; }
+.notebooks code { color: #F2A623; }
+.notebooks .vacio { color: #8FA3BC; }
+.notebooks .error { color: #ff8f8f; }
+.notebooks form { display: flex; gap: 8px; margin-top: 8px; }
+.notebooks input { flex: 1; min-width: 0; background: #101B2E; color: #fff; border: 1px solid #22385A; border-radius: 8px; padding: 7px 9px; }
+.notebooks form button { border: 0; border-radius: 8px; padding: 7px 12px; font-weight: 700; cursor: pointer; background: #22385A; color: #fff; }

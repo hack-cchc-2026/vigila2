@@ -164,7 +164,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
             id={modal.cam}
             red={red}
             cerrar={() => setModal(null)}
-            usarEsteEquipo={() => setModal({ tipo: "camara", titulo: PUNTOS.find((x) => x.id === modal.cam)!.titulo })}
+            probar={() => setModal({ tipo: "camara", titulo: PUNTOS.find((x) => x.id === modal.cam)!.titulo })}
           />
         )}
         {modal?.tipo === "muro" && <MuroCamaras red={red} cerrar={() => setModal(null)} abrir={(id) => setModal({ tipo: "red", cam: id })} />}
