@@ -1,0 +1,28 @@
+# Espacio de trabajo local de cada uno (ideas, borradores, materiales)
+_laboratorio/
+
+# Secretos y variables de entorno (el repo es público)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencias y builds
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Configuración local de Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
