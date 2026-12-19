@@ -25,10 +25,25 @@ export interface Escena {
   mostrar: (paso: Paso, agentes?: string[]) => void;
   /** Marca una zona como elegida (o ninguna) y la enfoca. */
   elegir: (id: ZonaId | null) => void;
+  /** Miniaturas en vivo de las cámaras de la red, sobre su punto del mapa. */
+  camaras: (lista: MiniCamara[]) => void;
   destruir: () => void;
 }
 
-export function crearEscena(contenedor: HTMLElement, alElegirZona: (id: ZonaId) => void = () => {}): Escena {
+export interface MiniCamara {
+  id: string;
+  zona: ZonaId;
+  titulo: string;
+  img?: string;
+  vivo: boolean;
+  texto: string;
+}
+
+export function crearEscena(
+  contenedor: HTMLElement,
+  alElegirZona: (id: ZonaId) => void = () => {},
+  alElegirCamara: (id: string) => void = () => {},
+): Escena {
   // --- render: WebGL transparente (se ve el fondo PredictiveArc) + capa de etiquetas HTML ---
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -373,6 +388,39 @@ export function crearEscena(contenedor: HTMLElement, alElegirZona: (id: ZonaId) 
     }
   }
 
+  // --- miniaturas de cámaras (CSS2D): imagen en vivo sobre su punto del mapa ---
+  const minis = new Map<string, { obj: CSS2DObject; img: HTMLElement; pie: HTMLElement }>();
+  function camaras(lista: MiniCamara[]) {
+    for (const c of lista) {
+      let m = minis.get(c.id);
+      if (!m) {
+        const el = document.createElement("div");
+        el.className = "etq-cam";
+        el.innerHTML = `<div class="mini"></div><div class="pie"><span class="punto"></span><b></b></div>`;
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          alElegirCamara(c.id);
+        });
+        const obj = new CSS2DObject(el);
+        const z = vivas.get(c.zona)?.zona;
+        if (z) {
+          const [x, y, zz] = centro(z);
+          // a un costado de la zona, arriba, para no tapar su etiqueta
+          if (z.tipo === "torre") obj.position.set(x - z.w / 2 - 9, y + 1, zz + 4);
+          else obj.position.set(x, y + 9, zz - 2);
+        }
+        escena.add(obj);
+        m = { obj, img: el.querySelector(".mini")!, pie: el.querySelector(".pie b")! };
+        minis.set(c.id, m);
+      }
+      m.obj.element.classList.toggle("vivo", c.vivo);
+      m.obj.element.title = c.texto;
+      m.img.style.backgroundImage = c.img ? `url(${c.img})` : "";
+      m.img.textContent = c.img ? "" : "sin señal";
+      m.pie.textContent = c.titulo;
+    }
+  }
+
   const reloj = new THREE.Clock();
   let raf = 0;
   const animar = () => {
@@ -405,6 +453,7 @@ export function crearEscena(contenedor: HTMLElement, alElegirZona: (id: ZonaId) 
   return {
     mostrar,
     elegir,
+    camaras,
     destruir: () => {
       renderer.domElement.removeEventListener("pointerdown", alBajar);
       renderer.domElement.removeEventListener("pointerup", alSoltar);

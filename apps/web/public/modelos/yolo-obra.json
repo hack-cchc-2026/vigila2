@@ -1,0 +1,31 @@
+{
+  "clases": [
+    "persona",
+    "Saco de cemento",
+    "Saco de cemento",
+    "Saco de cemento",
+    "Fierro A630S",
+    "Fierro A630S",
+    "Plancha yeso-cartón",
+    "Plancha yeso-cartón",
+    "Montante volcometal",
+    "Moldaje",
+    "Andamio",
+    "Pallet",
+    "Cerámica / porcelanato",
+    "Lana mineral",
+    "Ventana PVC",
+    "Puerta",
+    "Tineta de pintura",
+    "Carretilla",
+    "Camión mixer",
+    "Camión",
+    "Excavadora",
+    "Vehículo",
+    "Escalera",
+    "Caja"
+  ],
+  "persona": 0,
+  "modelo": "yolov8s-worldv2 + vocabulario del presupuesto de la Obra A",
+  "licencia": "AGPL-3.0 (Ultralytics)"
+}

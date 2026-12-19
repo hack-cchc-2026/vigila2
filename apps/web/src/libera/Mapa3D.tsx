@@ -9,10 +9,19 @@ import {
 } from "./datos";
 import { crearEscena, type Escena } from "./escena";
 import { responder } from "./informe";
+import { PUNTOS, useRedCamaras, type CamaraId } from "../red/camaras";
 import "./mapa3d.css";
+import "../red/red.css";
 
 const CamaraYolo = lazy(() => import("../camara/CamaraYolo").then((m) => ({ default: m.CamaraYolo })));
 const Escaner = lazy(() => import("../escaner/Escaner").then((m) => ({ default: m.Escaner })));
+const VistaCamara = lazy(() => import("../red/VistaCamara").then((m) => ({ default: m.VistaCamara })));
+const MuroCamaras = lazy(() => import("../red/VistaCamara").then((m) => ({ default: m.MuroCamaras })));
+
+type Modal =
+  | { tipo: "camara" | "escaner"; titulo: string; fuente?: string }
+  | { tipo: "red"; cam: CamaraId }
+  | { tipo: "muro" };
 
 export interface EstadoHistoria {
   paso: number;
@@ -23,8 +32,10 @@ export interface EstadoHistoria {
 
 export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria) {
   const [zona, setZona] = useState<ZonaId | null>(() => (new URLSearchParams(location.search).get("zona") as ZonaId) || null);
-  const [modal, setModal] = useState<{ tipo: "camara" | "escaner"; titulo: string; fuente?: string } | null>(() => {
+  const [modal, setModal] = useState<Modal | null>(() => {
     const q = new URLSearchParams(location.search);
+    if (q.get("cam")) return { tipo: "red", cam: q.get("cam") as CamaraId };
+    if (q.has("camaras")) return { tipo: "muro" };
     if (q.get("yolo")) return { tipo: "camara", titulo: "Prueba", fuente: q.get("yolo")! };
     if (q.get("escaner")) return { tipo: "escaner", titulo: CAMARAS.acc!.titulo };
     return null;
@@ -33,9 +44,28 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   const escena = useRef<Escena | null>(null);
 
   useEffect(() => {
-    escena.current = crearEscena(montaje.current!, (id) => setZona(id));
+    escena.current = crearEscena(montaje.current!, (id) => setZona(id), (id) => setModal({ tipo: "red", cam: id as CamaraId }));
     return () => escena.current?.destruir();
   }, []);
+
+  // red de cámaras: miniatura en vivo sobre cada punto del mapa
+  const red = useRedCamaras();
+  const enVivo = PUNTOS.filter((x) => red.vivo(x.id)).length;
+  useEffect(() => {
+    escena.current?.camaras(
+      PUNTOS.map((x) => {
+        const c = red.cuadros[x.id];
+        return {
+          id: x.id,
+          zona: x.zona,
+          titulo: x.titulo,
+          img: c?.img,
+          vivo: red.vivo(x.id),
+          texto: c ? `${c.equipo} · ${c.ip} · ${c.conteo.map(([n, k]) => `${k} ${n}`).join(", ") || "sin materiales"}` : "Sin equipo conectado: clic para conectar uno",
+        };
+      }),
+    );
+  });
   const activos = AGENTES_POR_PASO[paso];
   useEffect(() => {
     escena.current?.mostrar(PASOS[paso], Object.keys(activos).map((a) => AGENTES.find((x) => x.id === a)!.nombre));
@@ -115,7 +145,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
         )}
 
         <div className="m3d-herr">
-          <button onClick={() => setModal({ tipo: "camara", titulo: CAMARAS.cam!.titulo })}>📷 Cámara en vivo</button>
+          <button onClick={() => setModal({ tipo: "muro" })}>🎥 Cámaras{enVivo ? ` · ${enVivo} en vivo` : ""}</button>
           <button onClick={() => setModal({ tipo: "escaner", titulo: CAMARAS.acc!.titulo })}>🧾 Escanear guía</button>
         </div>
         <div className="m3d-nav">
@@ -124,18 +154,27 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
             {falta ? "Falta la firma" : "Siguiente →"}
           </button>
         </div>
-        <p className="m3d-nota">Clic en una zona para ver su ficha · arrastra para girar · datos ficticios</p>
+        <p className="m3d-nota">Clic en una zona para ver su ficha · en una miniatura para ver su cámara · arrastra para girar · datos ficticios</p>
       </aside>
 
       <Suspense fallback={null}>
         {modal?.tipo === "camara" && <CamaraYolo titulo={modal.titulo} fuenteInicial={modal.fuente} cerrar={() => setModal(null)} />}
+        {modal?.tipo === "red" && (
+          <VistaCamara
+            id={modal.cam}
+            red={red}
+            cerrar={() => setModal(null)}
+            usarEsteEquipo={() => setModal({ tipo: "camara", titulo: PUNTOS.find((x) => x.id === modal.cam)!.titulo })}
+          />
+        )}
+        {modal?.tipo === "muro" && <MuroCamaras red={red} cerrar={() => setModal(null)} abrir={(id) => setModal({ tipo: "red", cam: id })} />}
         {modal?.tipo === "escaner" && <Escaner titulo={modal.titulo} cerrar={() => setModal(null)} />}
       </Suspense>
     </div>
   );
 }
 
-function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: { tipo: "camara" | "escaner"; titulo: string }) => void }) {
+function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: Modal) => void }) {
   const z = ZONAS.find((q) => q.id === id)!;
   const p = PASOS[paso];
   const pines = p.pines.filter((x) => x[0] === id);
@@ -143,7 +182,8 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: {
   const historial = historialZona(id, paso);
   const peor = pines.some((x) => x[3] === "c" || x[3] === "r") ? "rojo" : pines.length || paros.some((x) => x.abierto) ? "amarillo" : "verde";
   const icono = { rojo: "⛔", amarillo: "⚠️", verde: "✅" }[peor];
-  const cam = CAMARAS[id];
+  const cam = CAMARAS[id] ?? (PUNTOS.some((x) => x.zona === id) ? { titulo: PUNTOS.find((x) => x.zona === id)!.titulo, escanea: false } : undefined);
+  const puntoRed = PUNTOS.find((x) => x.zona === id);
   return (
     <div className="ficha">
       <div className="m3d-kicker">Ficha de zona</div>
@@ -179,7 +219,7 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: {
 
       {cam && (
         <div className="m3d-herr">
-          <button onClick={() => abrir({ tipo: "camara", titulo: cam.titulo })}>📷 Ver cámara (YOLO)</button>
+          <button onClick={() => abrir(puntoRed ? { tipo: "red", cam: puntoRed.id } : { tipo: "camara", titulo: cam.titulo })}>📷 Ver cámara (YOLO)</button>
           {cam.escanea && <button onClick={() => abrir({ tipo: "escaner", titulo: cam.titulo })}>🧾 Escanear</button>}
         </div>
       )}

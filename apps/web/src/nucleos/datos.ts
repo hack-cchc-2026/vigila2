@@ -168,3 +168,39 @@ export const FUENTES: { fuente: string; origen: string; contenido: string; usa: 
   { fuente: "YOLOv8n entrenado en COCO", origen: "Ultralytics · AGPL-3.0", contenido: "Detección de objetos en el navegador (ONNX)", usa: "Cámara del Vigía" },
   { fuente: "API de WhatsApp", origen: "Kapso", contenido: "Mensajes de entrada y salida con webhooks firmados", usa: "WhatsApp" },
 ];
+
+// ---------- Plan maestro 2 (ideas/plan-maestro2.md): módulos compartidos ----------
+// Cada módulo es una función de la obra con un agente responsable; los demás participan y reutilizan su resultado.
+
+export const AGENTES_MOD = [
+  { id: "vigia", nombre: "Vigía", color: "#2DD4BF" },
+  { id: "bodega", nombre: "Bodega", color: "#F59E0B" },
+  { id: "restricciones", nombre: "Restricciones", color: "#818CF8" },
+  { id: "escaneo", nombre: "Escaneo", color: "#E879F9" },
+  { id: "aviso", nombre: "Aviso", color: "#F87171" },
+  { id: "whatsapp", nombre: "WhatsApp", color: "#4ADE80" },
+  { id: "orquestador", nombre: "Orquestador", color: "#E6EDF6" },
+] as const;
+export type AgenteMod = (typeof AGENTES_MOD)[number]["id"];
+
+/** L = lidera, P = participa (plan maestro 2, §1 y §2). */
+export const MODULOS: { n: number; nombre: string; comparte: string; rol: Partial<Record<AgenteMod, "L" | "P">> }[] = [
+  { n: 1, nombre: "Mapa y frentes", comparte: "Zonas y semáforos; saldos, bloqueos y problemas ubicados en el mapa", rol: { vigia: "L", bodega: "P", restricciones: "P", escaneo: "P", aviso: "P", orquestador: "P" } },
+  { n: 2, nombre: "Inventario y reservas", comparte: "Disponible por material y zona", rol: { bodega: "L", vigia: "P", orquestador: "P" } },
+  { n: 3, nombre: "Movimientos y recepciones", comparte: "Salidas probables, guías y vales contra lo pedido", rol: { bodega: "L", vigia: "P", restricciones: "P", escaneo: "P" } },
+  { n: 4, nombre: "Necesidades y faltantes", comparte: "Cuánto falta y para cuándo", rol: { bodega: "L", restricciones: "P", escaneo: "P", orquestador: "P" } },
+  { n: 5, nombre: "Gantt y restricciones", comparte: "Compromisos, fechas, evidencia y holguras", rol: { restricciones: "L", bodega: "P", escaneo: "P", aviso: "P", orquestador: "P" } },
+  { n: 6, nombre: "Avisos de terreno", comparte: "Error, duda o riesgo derivado al rol adecuado", rol: { aviso: "L", vigia: "P", restricciones: "P", whatsapp: "P" } },
+  { n: 7, nombre: "Preguntas y confirmaciones", comparte: "Destino del material; Bodega usa la salida confirmada, no la sospecha", rol: { vigia: "L", bodega: "P", whatsapp: "P" } },
+  { n: 8, nombre: "Comunicaciones y reportes", comparte: "Reporte de las 18:00 y solicitudes del orquestador", rol: { whatsapp: "L", vigia: "P", bodega: "P", restricciones: "P", aviso: "P" } },
+  { n: 9, nombre: "Propuestas y aprobaciones", comparte: "Una sola propuesta al jefe de obra", rol: { orquestador: "L", vigia: "P", bodega: "P", restricciones: "P", whatsapp: "P" } },
+  { n: 10, nombre: "Casos, evidencia y auditoría", comparte: "Qué se propuso, con qué evidencia y por qué", rol: { orquestador: "L", vigia: "P", bodega: "P", restricciones: "P", escaneo: "P", aviso: "P", whatsapp: "P" } },
+];
+
+/** Lo que el plan maestro 2 deja por acordar (§4). */
+export const POR_ACORDAR = [
+  "Rutas que faltan en el orquestador: pregunta_respondida → Vigía y restriccion_creada → Bodega.",
+  "Una sola regla de disponibilidad para Bodega e Informe, para que no den cifras distintas.",
+  "Cómo identificar un mismo movimiento entre cámara, guía y vale, para no descontar ni sumar dos veces.",
+  "Responder y firmar en vivo desde la web (hoy solo en la demo).",
+];
