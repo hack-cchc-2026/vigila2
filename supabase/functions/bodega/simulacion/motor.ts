@@ -2,6 +2,7 @@ import { z } from "npm:zod@3";
 import { resolver } from "../aplicacion/resolver.ts";
 import type { DatosBodega } from "../dominio/faltantes.ts";
 import type { Accion, EstadoSimulado, Fase } from "./estado.ts";
+import type { RespuestaCapataz } from "./whatsapp.ts";
 
 // Datos ficticios del acopio de Libera. No hay cliente de base de datos ni escrituras oficiales.
 const material = "cemento-25kg";
@@ -92,12 +93,12 @@ export function nuevaSesion(reserva?: number): Promise<Sesion> {
 }
 
 // Transición sobre una copia: una orden inválida nunca deja un movimiento a medio aplicar.
-export function avanzar(sesion: Sesion, accion: Accion | { tipo: "reloj" }): Promise<Sesion> {
+export function avanzar(sesion: Sesion, accion: Accion | RespuestaCapataz | { tipo: "reloj" }): Promise<Sesion> {
   const { estado: e } = sesion;
   const datos = structuredClone(sesion.datos);
   const pasar = (fase: Fase, texto: string, pendiente = 0) =>
     evaluar(datos, fase, texto, e.historial, pendiente);
-  function registrar(cantidad: number) {
+  function registrar(cantidad: number, respaldo: string[] = []) {
     const n = datos.movimientos.length + 1;
     const origen = cantidad > 0 ? "guia" : "vale";
     datos.movimientos.push({
@@ -107,7 +108,7 @@ export function avanzar(sesion: Sesion, accion: Accion | { tipo: "reloj" }): Pro
       origen,
       confirmado: true,
       cantidad,
-      evidencia: [`${origen}:SIM-${n}`],
+      evidencia: [`${origen}:SIM-${n}`, ...respaldo],
       creado: new Date(Date.parse(datos.inventario[0].actualizado) + n * 60000).toISOString(),
     });
   }
@@ -137,8 +138,15 @@ export function avanzar(sesion: Sesion, accion: Accion | { tipo: "reloj" }): Pro
     }
   }
   if (e.fase === "salida") {
-    if (accion.tipo === "descartar") return pasar("pedido", "Salida descartada · sin descuento");
+    if (accion.tipo === "descartar") {
+      const canal = "referencia" in accion ? `WhatsApp ${accion.referencia} · ` : "";
+      return pasar("pedido", `${canal}Salida descartada · sin descuento`);
+    }
     if (accion.tipo === "confirmar" && entrada.parse(accion.cantidad) <= e.disponible) {
+      if ("referencia" in accion) {
+        registrar(-accion.cantidad, [`whatsapp:${accion.referencia}:${accion.destino}`]);
+        return pasar("pedido", `Capataz por WhatsApp · −${accion.cantidad} sacos a ${accion.destino}`);
+      }
       registrar(-accion.cantidad);
       return pasar("pedido", `Vale confirmado · −${accion.cantidad} sacos`);
     }

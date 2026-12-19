@@ -22,17 +22,28 @@ function Cantidad({ etiqueta, inicial, min = 1, max, boton, aceptar }: {
 
 function Acciones({ estado: e, enviar, enviando }: Control) {
   if (!e) return null;
+  const manual = <>
+    <Cantidad etiqueta="Sacos que salieron" inicial={e.observada} max={e.disponible}
+      boton="Confirmar salida" aceptar={(cantidad) => enviar({ tipo: "confirmar", cantidad })} />
+    <button onClick={() => enviar({ tipo: "descartar" })}>Descartar observación</button>
+  </>;
   return (
     <fieldset key={e.version} disabled={enviando}>
       {e.fase === "lista" ? <>
         <p>Define la reserva inicial. Bodega revisará el saldo y recibirá una guía automáticamente.</p>
+        {e.whatsapp === "activo" && <p><b>WhatsApp activo:</b> al detectar la salida se enviará un mensaje real al capataz de prueba.</p>}
         <Cantidad etiqueta="Sacos reservados" inicial={0} min={0} max={e.stock}
           boton="Iniciar simulación" aceptar={(reserva) => enviar({ tipo: "iniciar", reserva })} />
       </> : e.fase === "salida" ? <>
         <p>La cámara ve {e.observada} sacos menos. El saldo no cambia hasta verificar la salida.</p>
-        <Cantidad etiqueta="Sacos que salieron" inicial={e.observada} max={e.disponible}
-          boton="Confirmar salida" aceptar={(cantidad) => enviar({ tipo: "confirmar", cantidad })} />
-        <button onClick={() => enviar({ tipo: "descartar" })}>Descartar observación</button>
+        <div role="status">
+          {e.whatsapp === "enviando" && "Consultando al capataz por WhatsApp…"}
+          {e.whatsapp === "pendiente" && <>Esperando al capataz por WhatsApp · <b>{e.version.slice(0, 8).toUpperCase()}</b></>}
+          {e.whatsapp === "error" && "No se pudo verificar el envío por WhatsApp. Confirma aquí con el capataz."}
+        </div>
+        {e.whatsapp === "enviando" || e.whatsapp === "pendiente"
+          ? <details><summary>Confirmar manualmente</summary>{manual}</details>
+          : manual}
       </> : e.borrador !== null ? <>
         <p>Pedido en borrador · <b>{e.borrador} sacos</b>. La firma solo simula el despacho.</p>
         <div className="bod-sim-par">

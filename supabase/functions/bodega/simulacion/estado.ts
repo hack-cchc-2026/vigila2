@@ -25,6 +25,7 @@ export type EstadoSimulado = {
   necesita: number;
   faltan: number;
   observada: number;
+  whatsapp?: "activo" | "enviando" | "pendiente" | "error";
   borrador: number | null;
   porRecibir: number;
   historial: { texto: string; disponible: number; faltan: number }[];
