@@ -10,6 +10,7 @@ Sigue cada restricción del lookahead hasta liberarla. **Registra, recuerda e in
 | `gantt.ts` · `gantt_obra_a.ts` | Días hábiles, lookahead y predecesoras · Gantt de la Obra A como datos |
 | `extraer_gantt.py` | Regenera `gantt_obra_a.ts` desde el `.xlsx` (solo biblioteca estándar) |
 | `repositorio.ts` · `memoria.ts` | Acceso a Supabase · repositorio en memoria para las pruebas |
+| `simulacion/` | Simulación masiva de 52 semanas con datos ficticios, validación del agente y Excel de obra ([README](simulacion/README.md)) |
 
 ## Pedidos
 
@@ -27,6 +28,7 @@ Sigue cada restricción del lookahead hasta liberarla. **Registra, recuerda e in
 | `liberar_restriccion` | `restriccionId` o `restricciones` | Sin firma: propone liberar (requiere evidencia) o pide evidencia |
 
 - **Fecha requerida** = inicio de la actividad − plazo de entrega (días hábiles, lunes a viernes, como el Gantt).
+  Para una actividad previa: `WORKDAY(Inicio, −(1 + desfase))`; con traslapo (`FC-5`) la predecesora puede terminar después del inicio.
 - **En riesgo** = problema conocido a ≤ 5 días hábiles, o fecha requerida vencida. Se recalcula en cada reunión y en `revisar_vencimientos`.
 - **Responsable**: solo roles del catálogo (`reglas.ts`), nunca nombres.
 - No supone datos: sin reservas, plazo o actividad, pregunta (tabla `preguntas`).

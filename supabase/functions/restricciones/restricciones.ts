@@ -581,7 +581,9 @@ async function importar(c: Ctx, acts: Actividad[]) {
         actividad: a.edt,
         origen: `predecesora:${pred.edt}`,
         descripcion: `${a.edt} ${a.nombre} espera a ${pred.edt} ${pred.nombre} (${avance} % al corte${desfase ? `, desfase ${desfase} dh` : ""})`,
-        fecha: a.inicio,
+        // Inicio = WORKDAY(Fin predecesora, 1 + desfase) ⇒ la predecesora debe terminar en WORKDAY(Inicio, −(1 + desfase)).
+        // Con traslapo (desfase < 0) eso cae después del inicio de la actividad.
+        fecha: a.inicio ? sumarDiasHabiles(a.inicio, -(1 + desfase)) : null,
         zona_id: zonaDeActividad(a, c.zonas),
         evidencia: [`gantt:${a.edt}`, `gantt:${pred.edt}`],
         problema: true,
@@ -651,8 +653,12 @@ async function planilla(c: Ctx): Promise<Salida> {
   const escaladas = escribe ? await revisarRiesgo(c) : 0;
 
   const todas = await c.repo.restricciones();
+  const enVentana = new Set(acts.map((a) => a.edt));
   const pendientes = todas
-    .filter((f) => f.estado !== "liberada" && (!f.fecha_requerida || f.fecha_requerida <= hasta))
+    .filter((f) =>
+      f.estado !== "liberada" &&
+      (!f.fecha_requerida || f.fecha_requerida <= hasta || (f.actividad !== null && enVentana.has(f.actividad)))
+    )
     .map((f) => {
       const a = f.actividad ? buscarActividad(c.p, f.actividad) : undefined;
       const estado: Estado = vencida(f.fecha_requerida, f.estado, c.hoy) ? "en_riesgo" : f.estado;
@@ -675,7 +681,6 @@ async function planilla(c: Ctx): Promise<Salida> {
     .map(({ orden: _orden, ...fila }) => fila);
 
   const conPendientes = new Set(pendientes.map((r) => r.actividad));
-  const enVentana = new Set(acts.map((a) => a.edt));
   const deVentana = todas.filter((f) => f.actividad && enVentana.has(f.actividad));
   const liberadas = deVentana.filter((f) => f.estado === "liberada").length;
   const indicadores = {

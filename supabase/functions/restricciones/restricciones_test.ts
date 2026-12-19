@@ -219,6 +219,10 @@ Deno.test("reunión semanal · lookahead del Gantt, idempotente y ordenado", asy
   assert(tipos.has("material:4.3.1") && tipos.has("material:3.17"));
   assert(tipos.has("actividad_previa:4.4.1")); // 4.4.1 espera a 3.17 y 4.3.1
   assert(tipos.has("informacion:4.4.1"));
+  // 4.4.1 = 21FC, 41FC-5: 3.17 debe terminar el día hábil anterior; 4.3.1 puede terminar hasta 4 dh después del inicio.
+  const previa = (edt: string) => repo.filas.find((f) => f.tipo === "actividad_previa" && f.evidencia.includes(`predecesora:${edt}`) && f.actividad === "4.4.1")!;
+  assertEquals(previa("3.17").fecha_requerida, "2027-12-27");
+  assertEquals(previa("4.3.1").fecha_requerida, "2028-01-03");
   assertEquals(datos.importacion.invalidos.length, 1);
   assertEquals(datos.planilla.length, repo.filas.length);
   assertEquals(datos.planilla[0].estado, "en_riesgo");

@@ -24,6 +24,8 @@ export const RESPONSABLE: Record<TipoRestriccion, string> = {
 /** Roles aceptados como responsables: la tabla es de lectura pública y no guarda nombres. */
 export const ROLES = new Set([
   ...Object.values(RESPONSABLE), "capataz", "jefe de obra", "administrador de obra", "oficina técnica", "adquisiciones",
+  // dueños externos frecuentes del lookahead (roles, no personas)
+  "proyectista", "ito", "mandante", "subcontrato", "proveedor",
 ]);
 
 export function rolValido(rol: string | null | undefined): string | null {
