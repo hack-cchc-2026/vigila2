@@ -1,6 +1,8 @@
 # Espacio de trabajo local de cada uno (ideas, borradores, materiales)
 _laboratorio/
 
+_laboratorio_Matias_Gracia/
+
 # Secretos y variables de entorno (el repo es público)
 .env
 .env.*
