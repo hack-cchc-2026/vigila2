@@ -4,10 +4,11 @@ import App from "./App";
 // El 3D (three + ThreeUI) y el dashboard se cargan solo cuando se abre su pestaña.
 const Mapa3D = lazy(() => import("./libera/Mapa3D").then((m) => ({ default: m.Mapa3D })));
 const Dashboard = lazy(() => import("./dashboard/Dashboard").then((m) => ({ default: m.Dashboard })));
+const Arquitectura = lazy(() => import("./arquitectura/Arquitectura").then((m) => ({ default: m.Arquitectura })));
 const Nucleos = lazy(() => import("./nucleos/Nucleos").then((m) => ({ default: m.Nucleos })));
 
-type Vista = "2d" | "3d" | "dash" | "nucleos";
-const VISTAS: Vista[] = ["2d", "3d", "dash", "nucleos"];
+type Vista = "2d" | "3d" | "dash" | "nucleos" | "arq";
+const VISTAS: Vista[] = ["2d", "3d", "dash", "nucleos", "arq"];
 
 export default function Raiz() {
   const q = new URLSearchParams(location.search);
@@ -30,12 +31,14 @@ export default function Raiz() {
         <button className={vista === "3d" ? "on" : ""} onClick={() => cambiar("3d")}>🧊 Mapa 3D · Libera</button>
         <button className={vista === "dash" ? "on" : ""} onClick={() => cambiar("dash")}>📊 Dashboard + WhatsApp</button>
         <button className={vista === "nucleos" ? "on" : ""} onClick={() => cambiar("nucleos")}>🧩 Núcleos</button>
+        <button className={vista === "arq" ? "on" : ""} onClick={() => cambiar("arq")}>🧱 Arquitectura</button>
       </nav>
       {vista === "2d" && <App />}
       <Suspense fallback={<div className="cargando">Cargando…</div>}>
         {vista === "3d" && <Mapa3D {...historia} />}
         {vista === "dash" && <Dashboard {...historia} />}
         {vista === "nucleos" && <Nucleos />}
+        {vista === "arq" && <Arquitectura />}
       </Suspense>
     </>
   );

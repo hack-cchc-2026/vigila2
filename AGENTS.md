@@ -40,6 +40,16 @@ Trabaja solo en la carpeta del agente que te pidieron. No toques la de otro due�
 - `escaneo` · `pedido: "escanear_documento"`, `contexto.imagen` (dataURL JPEG) → `Resultado.datos` = `{tipo, numero, proveedor, fecha, items:[{material,cantidad,unidad}], confianza}`.
 - `whatsapp` · mensaje con una pregunta → POST a `functions/v1/informe` con `{pregunta}` → `{texto}`; `whatsapp` reenvía `texto` por Kapso. Si es un error o riesgo → evento `aviso_recibido`; si es una foto de guía → `escaneo`.
 
+## Modelo y parte agéntica
+
+- El modelo es Claude, con el SDK oficial, y se usa solo a través de `supabase/functions/_shared/llm.ts`:
+  `extraer(esquema, {...})` (texto o foto → objeto validado), `redactar({...})` (texto) y `conHerramientas({...})` (el modelo consulta tus funciones).
+- Los esquemas que van al modelo usan el `z` que exporta `llm.ts` (Zod 4). El contrato sigue en Zod 3.
+- Modelo por defecto `claude-opus-5-5` (secreto `MODELO_AGENTES`). Clave en `ANTHROPIC_API_KEY`. Sin clave, `hayLLM()` es false y el agente devuelve su demo.
+- Las cuentas (stock neto, faltantes, holguras) las hace el código, no el modelo.
+- Orquestador: `orquestador/grafo.ts` (LangGraph.js: reparte, una voz, `interrupt()` para la firma). `index.ts` sigue con la versión 0 hasta tener el checkpointer Postgres.
+- Mapa de quién escribe dónde: pestaña **Arquitectura** de la web (`?vista=arq`).
+
 ## Límites de los agentes (no negociables)
 
 - Proponer sí; **comprar, liberar faenas, cambiar stock oficial o reasignar cuadrillas lo firma una persona** (`requierePersona: true` → tabla `aprobaciones`).
@@ -54,6 +64,9 @@ npx -y deno@2 check supabase/functions/<agente>/index.ts
 npx supabase functions serve <agente> --env-file .env
 curl -X POST http://localhost:54321/functions/v1/<agente> -H "Content-Type: application/json" \
   -d '{"casoId":"demo-1","agente":"<agente>","pedido":"faltante_previsto","contexto":{}}'
+
+# pruebas del modelo (API simulada) y del grafo
+npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/_shared/ supabase/functions/orquestador/
 
 # web (React + Vite)
 cd apps/web && npm install && npm run dev      # ?vista=3d para el mapa 3D de Libera
