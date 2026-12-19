@@ -29,9 +29,9 @@ Thumbs.db
 .claude/settings.local.json
 CLAUDE.local.md
 
-# Transcripciones opcionales de Pi dentro del proyecto (normalmente se guardan en el directorio global)
-/.pi/agent/sessions/
-/.atl
+# Estado local de Pi y Gentle Shell (también en invocaciones anidadas)
+.pi
+.atl
 
 # runtime de onnxruntime-web, se copia en dev/build
 /apps/web/public/ort/
