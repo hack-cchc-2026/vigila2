@@ -1,0 +1,54 @@
+.m3d { position: relative; height: calc(100vh - 42px); min-height: 560px; overflow: hidden; background: #030304; color: #E6EDF6; }
+.m3d-fondo, .m3d-lienzo { position: absolute; inset: 0; }
+.m3d-fondo { opacity: .75; }
+.m3d-lienzo .lienzo-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.m3d-lienzo .etiquetas-3d { position: absolute; inset: 0; pointer-events: none; }
+
+/* etiquetas en el espacio 3D */
+.etq-zona { font: 12px "Segoe UI", sans-serif; color: #B9C7D8; text-align: center; text-shadow: 0 1px 3px #000; white-space: nowrap; transition: color .3s; }
+.etq-zona b { display: block; font-size: 12.5px; }
+.etq-zona span { font-size: 11px; opacity: .8; }
+.etq-zona.activa { color: #fff; }
+.etq-zona.activa b { color: #F2A623; }
+.etq-pin { font: 600 12px "Segoe UI", sans-serif; background: rgba(11, 18, 32, .88); color: #fff; padding: 3px 9px 3px 7px; border-radius: 99px; border: 1px solid #2E4A6B; white-space: nowrap; }
+.etq-pin i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.etq-flujo { font: 600 12px "Segoe UI", sans-serif; color: #fff; background: rgba(11, 18, 32, .85); border: 1.5px solid; padding: 2px 9px; border-radius: 8px; white-space: nowrap; }
+.etq-ficha { font: 700 11.5px "Segoe UI", sans-serif; color: #0B1220; padding: 3px 9px; border-radius: 6px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.etq-burbuja { font: 600 14px "Segoe UI", sans-serif; color: #0B1220; background: #F2A623; padding: 9px 14px; border-radius: 14px 14px 14px 2px; max-width: 240px; box-shadow: 0 6px 24px rgba(242, 166, 35, .35); animation: burbuja .5s ease-out; }
+.etq-burbuja small { display: block; font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; opacity: .7; }
+@keyframes burbuja { from { opacity: 0; transform: translateY(8px); } }
+
+/* pasos arriba */
+.m3d-pasos { position: absolute; top: 14px; left: 16px; right: 400px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 2; }
+.m3d-pasos button { font: 600 12.5px "Segoe UI", sans-serif; padding: 6px 11px; border-radius: 99px; border: 1px solid #2E4A6B; background: rgba(11, 18, 32, .75); color: #B9C7D8; cursor: pointer; }
+.m3d-pasos button.visto { color: #E6EDF6; border-color: #3E5F86; }
+.m3d-pasos button.on { background: #F2A623; color: #0B1220; border-color: #F2A623; }
+.m3d-pasos button:disabled { opacity: .4; cursor: default; }
+
+/* panel */
+.m3d-panel { position: absolute; top: 14px; right: 14px; bottom: 14px; width: 370px; z-index: 2; background: rgba(11, 18, 32, .86); backdrop-filter: blur(8px); border: 1px solid #22385A; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
+.m3d-kicker { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #F0997B; }
+.m3d-panel h2 { font-size: 21px; line-height: 1.25; color: #fff; }
+.m3d-fila span { font-size: 11.5px; font-weight: 700; color: #8FA3BC; letter-spacing: .5px; }
+.m3d-fila p { font-size: 14.5px; line-height: 1.4; margin-top: 2px; }
+.m3d-stock div { display: flex; justify-content: space-between; font-size: 13px; color: #B9C7D8; margin-bottom: 6px; }
+.m3d-stock b { color: #fff; }
+.m3d-stock i { display: block; height: 10px; border-radius: 6px; background: #1E3047; overflow: hidden; }
+.m3d-stock em { display: block; height: 100%; border-radius: 6px; transition: width .5s, background .5s; }
+.m3d-pines { background: #111C2E; border-radius: 12px; padding: 12px; }
+.m3d-pines p { font-size: 13px; line-height: 1.35; padding: 4px 0; display: flex; gap: 8px; align-items: baseline; }
+.m3d-pines p i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
+.m3d-firma { border: 2px solid #F0997B; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.m3d-firma p { font-weight: 600; font-size: 14px; }
+.m3d-firma button { background: #1F8A5B; height: 42px; }
+.m3d-firma.ok { border-color: #1D9E75; }
+.m3d-firma.ok b { color: #1D9E75; }
+.m3d-nav { display: flex; gap: 8px; margin-top: auto; }
+.m3d-nav button:last-child { flex: 1; background: #F2A623; color: #0B1220; }
+.m3d-nav button.sec { background: #1E3047; color: #E6EDF6; }
+.m3d-nota { font-size: 11.5px; color: #6F86A3; }
+
+@media (max-width: 900px) {
+  .m3d-panel { top: auto; left: 10px; right: 10px; width: auto; height: 46%; }
+  .m3d-pasos { right: 16px; }
+}
