@@ -30,3 +30,6 @@ CLAUDE.local.md
 # Transcripciones opcionales de Pi dentro del proyecto (normalmente se guardan en el directorio global)
 /.pi/agent/sessions/
 /.atl
+
+# runtime de onnxruntime-web, se copia en dev/build
+/apps/web/public/ort/
