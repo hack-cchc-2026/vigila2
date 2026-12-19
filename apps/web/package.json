@@ -10,13 +10,16 @@
     "planos": "node scripts/dxf-a-svg.mjs ../../ideas/recursos/A_Edificio_Mirador_Los_Aromos_14p/planos/ARQ-01_Planta_Tipo.dxf public/planos/obra-a-planta-tipo.svg && node scripts/dxf-a-svg.mjs ../../ideas/recursos/A_Edificio_Mirador_Los_Aromos_14p/planos/ARQ-03_Corte.dxf public/planos/obra-a-corte.svg"
   },
   "dependencies": {
+    "@designcodeio/threeui": "^1.2.0",
     "@supabase/supabase-js": "^2.120.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^5.2.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"

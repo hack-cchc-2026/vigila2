@@ -60,3 +60,8 @@ aside { display: flex; flex-direction: column; gap: 14px; }
   main { grid-template-columns: 1fr 200px; }
   aside { grid-column: 1 / -1; }
 }
+
+.vistas { display: flex; gap: 4px; padding: 6px 12px 0; background: #111827; }
+.vistas button { background: transparent; color: #9CA3AF; border-radius: 8px 8px 0 0; padding: 8px 14px; font-size: 14px; }
+.vistas button.on { background: #1F2937; color: #fff; }
+.cargando { padding: 40px; color: var(--muted); }
