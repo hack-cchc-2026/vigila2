@@ -8,7 +8,7 @@ const CAPAS = ["Agents", "Datos", "Canales", "Vista", "Entrega"] as const;
 
 export function Arquitectura() {
   return (
-    <div className="nuc arq">
+    <div className="nuc arq" data-theme="vigila2-noche">
       <header className="nuc-cab">
         <div>
           <div className="nuc-kicker">Vigila2 · cómo está armado</div>
@@ -34,7 +34,7 @@ export function Arquitectura() {
           Todos usan lo mismo: <code>supabase/functions/_shared/infrastructure/model.ts</code>. Sin clave del modelo, cada agente devuelve su respuesta de demo.
         </p>
         <div className="nuc-matriz-caja">
-          <table>
+          <table className="dui-table">
             <thead>
               <tr>
                 <th>Agent</th>
@@ -68,7 +68,7 @@ export function Arquitectura() {
       <section className="nuc-tabla">
         <h2>Lo que usamos</h2>
         <div className="nuc-matriz-caja">
-          <table>
+          <table className="dui-table">
             <thead>
               <tr>
                 <th>Capa</th>

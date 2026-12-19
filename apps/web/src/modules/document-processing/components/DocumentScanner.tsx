@@ -107,7 +107,7 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
             <div className="m3d-kicker">🧾 {titulo}</div>
             <b>Escanear guía, factura o vale</b>
           </div>
-          <button className="cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="dui-btn dui-btn-ghost dui-btn-sm cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
         </header>
 
         <div className="esc-cuerpo">
@@ -119,7 +119,7 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
           <aside className="cam-lado">
             <div className="cam-acciones">
               <label className="boton">📷 Sacar foto<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => tomar(e.target.files?.[0])} /></label>
-              <button className="sec3d" onClick={probarDemo}>Probar con la guía de la demo</button>
+              <button className="dui-btn sec3d" onClick={probarDemo}>Probar con la guía de la demo</button>
             </div>
 
             {res && (
@@ -147,8 +147,8 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
                   <p className="nota3d">{decision === "confirmada" ? "✔ Recepción confirmada por bodega. Queda la foto de la guía como evidencia." : "✎ Marcada para corregir: bodega revisa el conteo."}</p>
                 ) : (
                   <div className="cam-acciones fila">
-                    <button className="ok" onClick={() => setDecision("confirmada")}>Confirmar recepción</button>
-                    <button className="sec3d" onClick={() => setDecision("corregir")}>Corregir</button>
+                    <button className="dui-btn dui-btn-success ok" onClick={() => setDecision("confirmada")}>Confirmar recepción</button>
+                    <button className="dui-btn sec3d" onClick={() => setDecision("corregir")}>Corregir</button>
                   </div>
                 )}
               </>

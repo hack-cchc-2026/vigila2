@@ -21,10 +21,10 @@
 
 /* pasos arriba */
 .m3d-pasos { position: absolute; top: 14px; left: 16px; right: 400px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 2; }
-.m3d-pasos button { font: 600 12.5px "Segoe UI", sans-serif; padding: 6px 11px; border-radius: 99px; border: 1px solid #2E4A6B; background: rgba(11, 18, 32, .75); color: #B9C7D8; cursor: pointer; }
-.m3d-pasos button.visto { color: #E6EDF6; border-color: #3E5F86; }
-.m3d-pasos button.on { background: #F2A623; color: #0B1220; border-color: #F2A623; }
-.m3d-pasos button:disabled { opacity: .4; cursor: default; }
+.m3d-pasos button:not(.dui-btn) { font: 600 12.5px "Segoe UI", sans-serif; padding: 6px 11px; border-radius: 99px; border: 1px solid #2E4A6B; background: rgba(11, 18, 32, .75); color: #B9C7D8; cursor: pointer; }
+.m3d-pasos button.visto:not(.dui-btn) { color: #E6EDF6; border-color: #3E5F86; }
+.m3d-pasos button.on:not(.dui-btn) { background: #F2A623; color: #0B1220; border-color: #F2A623; }
+.m3d-pasos button:disabled:not(.dui-btn) { opacity: .4; cursor: default; }
 
 /* panel */
 .m3d-panel { position: absolute; top: 14px; right: 14px; bottom: 14px; width: 370px; z-index: 2; background: rgba(11, 18, 32, .86); backdrop-filter: blur(8px); border: 1px solid #22385A; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
@@ -41,12 +41,13 @@
 .m3d-pines p i { flex: none; width: 9px; height: 9px; border-radius: 50%; }
 .m3d-firma { border: 2px solid #F0997B; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .m3d-firma p { font-weight: 600; font-size: 14px; }
-.m3d-firma button { background: #1F8A5B; height: 42px; }
+.m3d-firma button:not(.dui-btn) { background: #1F8A5B; height: 42px; }
 .m3d-firma.ok { border-color: #1D9E75; }
 .m3d-firma.ok b { color: #1D9E75; }
 .m3d-nav { display: flex; gap: 8px; margin-top: auto; }
-.m3d-nav button:last-child { flex: 1; background: #F2A623; color: #0B1220; }
-.m3d-nav button.sec { background: #1E3047; color: #E6EDF6; }
+.m3d-nav button:last-child:not(.dui-btn) { flex: 1; background: #F2A623; color: #0B1220; }
+.m3d-nav button.sec:not(.dui-btn) { background: #1E3047; color: #E6EDF6; }
+.m3d-nav .dui-btn:last-child { flex: 1; }
 .m3d-nota { font-size: 11.5px; color: #6F86A3; }
 
 @media (max-width: 900px) {
@@ -65,11 +66,13 @@
 
 /* pestañas, herramientas */
 .m3d-tabs { display: flex; gap: 4px; background: #0F1A2B; padding: 4px; border-radius: 10px; }
-.m3d-tabs button { flex: 1; background: transparent; color: #8FA3BC; padding: 7px 8px; font-size: 13px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.m3d-tabs button.on { background: #1E3047; color: #fff; }
+.m3d-tabs button:not(.dui-tab) { flex: 1; background: transparent; color: #8FA3BC; padding: 7px 8px; font-size: 13px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m3d-tabs button.on:not(.dui-tab) { background: #1E3047; color: #fff; }
+.m3d-tabs .dui-tab { flex: 1; }
 .m3d-herr { display: flex; gap: 8px; }
-.m3d-herr button { flex: 1; background: #1E3047; color: #E6EDF6; font-size: 13.5px; padding: 10px 8px; border: 1px solid #2E4A6B; }
-.m3d-herr button:hover { border-color: #F2A623; }
+.m3d-herr button:not(.dui-btn) { flex: 1; background: #1E3047; color: #E6EDF6; font-size: 13.5px; padding: 10px 8px; border: 1px solid #2E4A6B; }
+.m3d-herr button:hover:not(.dui-btn) { border-color: #F2A623; }
+.m3d-herr .dui-btn { flex: 1; }
 .m3d-pines p.clic { cursor: pointer; }
 .m3d-pines p.clic:hover { color: #F2A623; }
 

@@ -91,7 +91,7 @@ export function CamaraYolo({ titulo, cerrar, fuenteInicial }: { titulo: string; 
             <div className="m3d-kicker">📷 {titulo}</div>
             <b>Detección YOLO en tiempo real</b>
           </div>
-          <button className="cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="dui-btn dui-btn-ghost dui-btn-sm cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
         </header>
 
         <div className="cam-cuerpo">
@@ -115,9 +115,9 @@ export function CamaraYolo({ titulo, cerrar, fuenteInicial }: { titulo: string; 
               {personas > 0 && <p className="privado">👤 Hay personas en el cuadro: van difuminadas y no se cuentan</p>}
             </div>
             <div className="cam-acciones">
-              <button onClick={() => setFuente({ tipo: "camara" })}>🎥 Cámara en vivo</button>
+              <button className="dui-btn" onClick={() => setFuente({ tipo: "camara" })}>🎥 Cámara en vivo</button>
               <label className="boton-sec">⬆ Subir foto o video<input type="file" accept="image/*,video/*" hidden onChange={(e) => subir(e.target.files?.[0])} /></label>
-              <button className="ok" onClick={() => setEnviado(true)} disabled={!dets.length}>📸 Enviar al Vigía</button>
+              <button className="dui-btn dui-btn-success ok" onClick={() => setEnviado(true)} disabled={!dets.length}>📸 Enviar al Vigía</button>
               {enviado && <p className="nota3d">Listo: queda como evento <code>foto_acopio</code> con el conteo y la foto de evidencia (en demo no se guarda).</p>}
             </div>
             <p className="nota3d">Modelo genérico YOLOv8n (80 clases COCO). Para sacos, pallets y fierro se entrena un YOLO propio con fotos de la obra. La cámara encuadra material: las personas se difuminan.</p>

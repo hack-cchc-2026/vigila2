@@ -32,33 +32,37 @@ export default function App() {
 
   return (
     <div className="app">
-      <header>
-        <div>
+      <header className="dui-navbar">
+        <div className="dui-navbar-start">
           <b>Vigila2</b> · Vigía <span className="gris">· Obra A, Edificio Mirador Los Aromos · 15-dic-2027</span>
         </div>
-        <div className="controles">
-          <span className={`modo ${modo === "demo" ? "demo" : "vivo"}`}>{modo}</span>
+        <div className="dui-navbar-end controles">
+          <span className={`dui-badge ${modo === "demo" ? "dui-badge-warning" : "dui-badge-success"}`}>{modo}</span>
           {!supabase && (
             <>
-              <button onClick={avanzar} disabled={paso >= PASOS_DEMO.length}>
+              <button className="dui-btn dui-btn-primary" onClick={avanzar} disabled={paso >= PASOS_DEMO.length}>
                 ▶ {paso < PASOS_DEMO.length ? PASOS_DEMO[paso].titulo : (pregunta || aprobacion ? "Sigue en la tarjeta →" : "Demo completa")}
               </button>
-              <button className="sec" onClick={() => { setDemo(DEMO_INICIAL); setPaso(0); }}>↺</button>
+              <button className="dui-btn dui-btn-ghost" onClick={() => { setDemo(DEMO_INICIAL); setPaso(0); }}>↺</button>
             </>
           )}
         </div>
       </header>
 
       <main>
-        <section className="panel-mapa">
+        <section className="dui-card panel-mapa bg-base-100 shadow-sm">
+          <div className="dui-card-body">
           <h3>Planta piso {piso} y faena</h3>
           <Mapa zonas={obra.zonas} piso={piso} preguntas={obra.preguntas} />
           <Leyenda />
+          </div>
         </section>
 
-        <section className="panel-corte">
+        <section className="dui-card panel-corte bg-base-100 shadow-sm">
+          <div className="dui-card-body">
           <h3>Pisos</h3>
           <Corte zonas={obra.zonas} piso={piso} elegir={setPiso} />
+          </div>
         </section>
 
         <aside>
@@ -67,22 +71,25 @@ export default function App() {
           ) : aprobacion ? (
             <TarjetaFirma a={aprobacion} decidir={(d) => setDemo(decidirDemo(demo, aprobacion.id, d))} enVivo={!!supabase} />
           ) : (
-            <div className="tarjeta calma">✔️ Nada que hacer. Los agentes avisan si algo cambia.</div>
+            <div className="dui-card tarjeta calma bg-base-100 shadow-sm"><div className="dui-card-body">✔️ Nada que hacer. Los agentes avisan si algo cambia.</div></div>
           )}
 
           {yeso && (
-            <div className="tarjeta">
+            <div className="dui-card tarjeta bg-base-100 shadow-sm">
+              <div className="dui-card-body">
               <div className="kicker">Acopio A · planchas yeso-cartón</div>
-              <div className="cifras">
-                <div><b>{yeso.stock}</b><span>stock</span></div>
-                <div><b>{yeso.reservado}</b><span>reservadas</span></div>
-                <div><b style={{ color: yeso.stock - yeso.reservado < 120 ? COLOR.rojo : undefined }}>{yeso.stock - yeso.reservado}</b><span>disponible</span></div>
-                <div><b>120</b><span>necesita piso 3</span></div>
+              <div className="dui-stats dui-stats-vertical sm:dui-stats-horizontal shadow-none w-full">
+                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl">{yeso.stock}</div><div className="dui-stat-desc">stock</div></div>
+                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl">{yeso.reservado}</div><div className="dui-stat-desc">reservadas</div></div>
+                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl" style={{ color: yeso.stock - yeso.reservado < 120 ? COLOR.rojo : undefined }}>{yeso.stock - yeso.reservado}</div><div className="dui-stat-desc">disponible</div></div>
+                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl">120</div><div className="dui-stat-desc">necesita piso 3</div></div>
+              </div>
               </div>
             </div>
           )}
 
-          <div className="tarjeta bitacora">
+          <div className="dui-card tarjeta bitacora bg-base-100 shadow-sm">
+            <div className="dui-card-body">
             <div className="kicker">Qué pasó</div>
             {obra.bitacora.length === 0 && <p className="gris">Sin novedades.</p>}
             {obra.bitacora.map((b, i) => (
@@ -91,6 +98,7 @@ export default function App() {
                 <b style={{ color: COLOR_AGENTE[b.agente] }}>{b.agente}</b> {b.texto}
               </p>
             ))}
+            </div>
           </div>
         </aside>
       </main>
@@ -108,29 +116,33 @@ function demoHasta(n: number): { obra: EstadoObra; paso: number } {
 
 function TarjetaPregunta({ p, responder, enVivo }: { p: Pregunta; responder: (r: string) => void; enVivo: boolean }) {
   return (
-    <div className="tarjeta pregunta">
+    <div className="dui-card tarjeta pregunta bg-base-100 shadow-sm">
+      <div className="dui-card-body">
       <div className="kicker" style={{ color: COLOR_AGENTE.vigia }}>📷 El Vigía pregunta</div>
       <p className="texto">{p.texto}</p>
       <div className="opciones">
         {p.opciones.map((o) => (
           // TODO(Exequiel): en vivo, la respuesta va al orquestador como evento (salida_confirmada).
-          <button key={o} onClick={() => responder(o)} disabled={enVivo} title={enVivo ? "Pendiente: conectar con el orquestador" : ""}>{o}</button>
+          <button key={o} className="dui-btn dui-btn-primary" onClick={() => responder(o)} disabled={enVivo} title={enVivo ? "Pendiente: conectar con el orquestador" : ""}>{o}</button>
         ))}
       </div>
       <p className="nota">Un toque. También llega por WhatsApp al capataz.</p>
+      </div>
     </div>
   );
 }
 
 function TarjetaFirma({ a, decidir, enVivo }: { a: Aprobacion; decidir: (d: Aprobacion["decision"]) => void; enVivo: boolean }) {
   return (
-    <div className="tarjeta firma">
+    <div className="dui-card tarjeta firma bg-base-100 shadow-sm">
+      <div className="dui-card-body">
       <div className="kicker">✍️ Para firmar · jefe de obra</div>
       <p className="texto">{a.summary}</p>
       <div className="opciones">
-        <button className="ok" onClick={() => decidir("aprobada")} disabled={enVivo}>Firmar</button>
-        <button className="sec" onClick={() => decidir("corregida")} disabled={enVivo}>Corregir</button>
-        <button className="sec" onClick={() => decidir("rechazada")} disabled={enVivo}>Rechazar</button>
+        <button className="dui-btn dui-btn-success" onClick={() => decidir("aprobada")} disabled={enVivo}>Firmar</button>
+        <button className="dui-btn" onClick={() => decidir("corregida")} disabled={enVivo}>Corregir</button>
+        <button className="dui-btn dui-btn-ghost" onClick={() => decidir("rechazada")} disabled={enVivo}>Rechazar</button>
+      </div>
       </div>
     </div>
   );

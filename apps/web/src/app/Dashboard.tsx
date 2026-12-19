@@ -37,7 +37,7 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
   const maxHH = Math.max(1, ...porZona.map((x) => x.hh));
 
   return (
-    <div className="dashboard">
+    <div className="dash" data-theme="vigila2-noche">
       <div className="dash-principal">
         <header className="dash-cab">
           <div>
@@ -46,14 +46,14 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
             <p className="dash-sub">Al paso {paso + 1} · {p.chip}: {p.titulo}</p>
           </div>
           <div className="dash-acc">
-            <select value={paso} onChange={(e) => setPaso(Number(e.target.value))} aria-label="Momento de la semana">
+            <select className="dui-select" value={paso} onChange={(e) => setPaso(Number(e.target.value))} aria-label="Momento de la semana">
               {PASOS.map((q, i) => <option key={q.chip} value={i}>{i + 1} · {q.chip}</option>)}
             </select>
-            <button onClick={() => hablar(informeDelDia(paso, firmados))}>🔊 Escuchar informe</button>
+            <button className="dui-btn dui-btn-primary" onClick={() => hablar(informeDelDia(paso, firmados))}>🔊 Escuchar informe</button>
           </div>
         </header>
 
-        <section className="dash-kpis">
+        <section className="dui-stats dash-kpis shadow">
           <Kpi valor={`${r.liberadas}/${r.total}`} etiqueta="restricciones liberadas" detalle={`${Math.round((r.liberadas / r.total) * 100)} %`} />
           <Kpi valor={String(r.vencidas)} etiqueta="vencidas" estado={r.vencidas ? "⛔" : "✅"} />
           <Kpi valor={`${hhAbiertas}`} etiqueta="HH detenidas abiertas" detalle={`${hhTotal} HH en la semana`} estado={hhAbiertas ? "⏸" : "✅"} />
@@ -64,10 +64,10 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
 
         <div className="dash-graficos">
           {/* PPC por semana: magnitud por período → barras verticales, una serie */}
-          <figure className="dash-fig">
-            <figcaption><b>PPC por semana</b><span>% de lo programado que se cumplió</span><button onClick={() => ver("ppc")}>{tablas.ppc ? "Ver gráfico" : "Ver tabla"}</button></figcaption>
+          <figure className="dui-card dash-fig bg-base-100 shadow-sm">
+            <figcaption><b>PPC por semana</b><span>% de lo programado que se cumplió</span><button className="dui-btn dui-btn-ghost dui-btn-xs" onClick={() => ver("ppc")}>{tablas.ppc ? "Ver gráfico" : "Ver tabla"}</button></figcaption>
             {tablas.ppc ? (
-              <table><thead><tr><th>Semana</th><th>PPC</th></tr></thead><tbody>{ppc.map((x) => <tr key={x.semana}><td>{x.semana}</td><td>{x.valor} %</td></tr>)}</tbody></table>
+              <table className="dui-table"><thead><tr><th>Semana</th><th>PPC</th></tr></thead><tbody>{ppc.map((x) => <tr key={x.semana}><td>{x.semana}</td><td>{x.valor} %</td></tr>)}</tbody></table>
             ) : (
               <svg viewBox="0 0 320 170" className="dash-svg" role="img" aria-label="PPC por semana">
                 {[0, 25, 50, 75, 100].map((v) => (
@@ -90,10 +90,10 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
           </figure>
 
           {/* HH detenidas por zona: barras horizontales ordenadas, una serie; estado con ícono + texto */}
-          <figure className="dash-fig">
-            <figcaption><b>Paros por zona</b><span>horas-hombre detenidas esta semana</span><button onClick={() => ver("paros")}>{tablas.paros ? "Ver gráfico" : "Ver tabla"}</button></figcaption>
+          <figure className="dui-card dash-fig bg-base-100 shadow-sm">
+            <figcaption><b>Paros por zona</b><span>horas-hombre detenidas esta semana</span><button className="dui-btn dui-btn-ghost dui-btn-xs" onClick={() => ver("paros")}>{tablas.paros ? "Ver gráfico" : "Ver tabla"}</button></figcaption>
             {tablas.paros ? (
-              <table><thead><tr><th>Zona</th><th>HH</th><th>Causa</th><th>Estado</th></tr></thead><tbody>
+              <table className="dui-table"><thead><tr><th>Zona</th><th>HH</th><th>Causa</th><th>Estado</th></tr></thead><tbody>
                 {paros.map((x) => <tr key={x.causa}><td>{ZONAS.find((z) => z.id === x.zona)!.nombre}</td><td>{x.horas * x.personas}</td><td>{x.causa}</td><td>{x.abierto ? "abierto" : "resuelto"}</td></tr>)}
               </tbody></table>
             ) : porZona.length === 0 ? <p className="gris3d">Sin paros.</p> : (
@@ -112,10 +112,10 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
           </figure>
 
           {/* Restricciones por estado: barra segmentada con paleta de estado, leyenda y etiquetas */}
-          <figure className="dash-fig ancha">
-            <figcaption><b>Restricciones por estado</b><span>{r.total} en la semana</span><button onClick={() => ver("restr")}>{tablas.restr ? "Ver gráfico" : "Ver tabla"}</button></figcaption>
+          <figure className="dui-card dash-fig ancha bg-base-100 shadow-sm">
+            <figcaption><b>Restricciones por estado</b><span>{r.total} en la semana</span><button className="dui-btn dui-btn-ghost dui-btn-xs" onClick={() => ver("restr")}>{tablas.restr ? "Ver gráfico" : "Ver tabla"}</button></figcaption>
             {tablas.restr ? (
-              <table><thead><tr><th>Estado</th><th>Cantidad</th></tr></thead><tbody>
+              <table className="dui-table"><thead><tr><th>Estado</th><th>Cantidad</th></tr></thead><tbody>
                 <tr><td>Liberadas</td><td>{r.liberadas}</td></tr><tr><td>En riesgo</td><td>{r.enRiesgo}</td></tr><tr><td>Vencidas</td><td>{r.vencidas}</td></tr>
               </tbody></table>
             ) : (
@@ -147,10 +147,10 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
 
 function Kpi({ valor, etiqueta, detalle, estado }: { valor: string; etiqueta: string; detalle?: string; estado?: string }) {
   return (
-    <div className="kpi">
-      <b>{estado && <span>{estado}</span>}{valor}</b>
-      <p>{etiqueta}</p>
-      {detalle && <small>{detalle}</small>}
+    <div className="dui-stat kpi">
+      <div className="dui-stat-value">{estado && <span>{estado}</span>}{valor}</div>
+      <div className="dui-stat-title">{etiqueta}</div>
+      {detalle && <div className="dui-stat-desc">{detalle}</div>}
     </div>
   );
 }

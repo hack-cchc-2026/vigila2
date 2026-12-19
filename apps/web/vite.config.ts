@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv } from "vite";
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import { redCamaras } from "./plugins/camera-network";
@@ -10,7 +11,7 @@ export default defineConfig(({ mode }) => {
   const url = loadEnv(mode, process.cwd()).VITE_SUPABASE_URL;
   const proxy = url ? { "^/functions/v1/inventory$": { target: url, changeOrigin: true } } : undefined;
   return {
-    plugins: [react(), redCamaras(), ...(mode === "camaras" ? [basicSsl()] : [])],
+    plugins: [tailwindcss(), react(), redCamaras(), ...(mode === "camaras" ? [basicSsl()] : [])],
     server: { proxy, ...(mode === "camaras" ? { host: true } : {}) },
     preview: { proxy },
   };

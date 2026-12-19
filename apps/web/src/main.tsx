@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import Raiz from "./app/Root";
+import "./app/daisyui.css";
 import "./app/styles.css";
 
 // ?sender: este equipo es una cámara de la red (celular en la obra); si no, la app completa.

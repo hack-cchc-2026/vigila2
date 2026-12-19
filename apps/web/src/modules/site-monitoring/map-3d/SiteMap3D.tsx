@@ -117,7 +117,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   }, [falta, modal, setPaso, simulando]);
 
   return (
-    <div className="m3d">
+    <div className="m3d" data-theme="vigila2-noche">
       <div className="m3d-fondo">
         <PredictiveArcCanvas mode="dark" brightness={0.55} speed={0.6} archHeight={0.55} hue={-25} />
       </div>
@@ -125,7 +125,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
 
       {!simulando && <div className="m3d-pasos">
         {PASOS.map((q, i) => (
-          <button key={q.chip} className={i === paso ? "on" : i < paso ? "visto" : ""} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoCamara && bodega.pendiente > 0)}>
+          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === paso ? "dui-btn-primary on" : i < paso ? "visto" : ""}`} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoCamara && bodega.pendiente > 0)}>
             {i + 1} · {q.chip}
           </button>
         ))}
@@ -136,15 +136,15 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
 
       {simulando ? <SimulacionBodega control={control} salir={() => cambiarSimulacion(false)} /> : (
       <aside className="m3d-panel" ref={panel}>
-        <div className="m3d-tabs">
-          <button className={!zona ? "on" : ""} onClick={() => setZona(null)}>Paso {paso + 1}</button>
-          <button className={zona ? "on" : ""} onClick={() => setZona(zona ?? p.burbuja[0])}>
+        <div className="m3d-tabs dui-tabs dui-tabs-box" role="tablist">
+          <button className={`dui-tab ${!zona ? "dui-tab-active on" : ""}`} onClick={() => setZona(null)}>Paso {paso + 1}</button>
+          <button className={`dui-tab ${zona ? "dui-tab-active on" : ""}`} onClick={() => setZona(zona ?? p.burbuja[0])}>
             Zona{zona ? ` · ${ZONAS.find((z) => z.id === zona)!.nombre.split(" · ")[0]}` : ""}
           </button>
         </div>
 
         {admiteSimulacion && (enBodega || !zona) && (
-          <button className="bod-sim-abrir" onClick={() => cambiarSimulacion(true)}>▶ Simulación de Bodega</button>
+          <button className="dui-btn dui-btn-primary bod-sim-abrir" onClick={() => cambiarSimulacion(true)}>▶ Simulación de Bodega</button>
         )}
         {enBodega ? (
           <>
@@ -175,19 +175,19 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
             {p.aprobacion && (
               <div className={`m3d-firma ${firmados[paso] ? "ok" : ""}`}>
                 <p>Jefe de obra: {p.aprobacion}</p>
-                {firmados[paso] ? <b>✔ Firmado</b> : <button onClick={() => setFirmados({ ...firmados, [paso]: true })}>Aprobar</button>}
+                {firmados[paso] ? <b>✔ Firmado</b> : <button className="dui-btn dui-btn-success" onClick={() => setFirmados({ ...firmados, [paso]: true })}>Aprobar</button>}
               </div>
             )}
           </>
         )}
 
         <div className="m3d-herr">
-          <button onClick={() => setModal({ tipo: "muro" })}>🎥 Cámaras{enVivo ? ` · ${enVivo} en vivo` : ""}</button>
-          <button onClick={() => setModal({ tipo: "escaner", titulo: CAMARAS.acc!.titulo })}>🧾 Escanear guía</button>
+          <button className="dui-btn" onClick={() => setModal({ tipo: "muro" })}>🎥 Cámaras{enVivo ? ` · ${enVivo} en vivo` : ""}</button>
+          <button className="dui-btn" onClick={() => setModal({ tipo: "escaner", titulo: CAMARAS.acc!.titulo })}>🧾 Escanear guía</button>
         </div>
         <div className="m3d-nav">
-          <button className="sec" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0}>←</button>
-          <button onClick={() => falta ? setZona(null) : setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || (falta && !zona)}>
+          <button className="dui-btn sec" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0}>←</button>
+          <button className="dui-btn dui-btn-primary" onClick={() => falta ? setZona(null) : setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || (falta && !zona)}>
             {revisar ? "Revisar salida" : falta ? (zona ? "Ver firma pendiente" : "Falta la firma") : "Siguiente →"}
           </button>
         </div>
@@ -256,8 +256,8 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
 
       {cam && (
         <div className="m3d-herr">
-          <button onClick={() => abrir(puntoRed ? { tipo: "red", cam: puntoRed.id } : { tipo: "camara", titulo: cam.titulo })}>📷 Ver cámara (YOLO)</button>
-          {cam.escanea && <button onClick={() => abrir({ tipo: "escaner", titulo: cam.titulo })}>🧾 Escanear</button>}
+          <button className="dui-btn" onClick={() => abrir(puntoRed ? { tipo: "red", cam: puntoRed.id } : { tipo: "camara", titulo: cam.titulo })}>📷 Ver cámara (YOLO)</button>
+          {cam.escanea && <button className="dui-btn" onClick={() => abrir({ tipo: "escaner", titulo: cam.titulo })}>🧾 Escanear</button>}
         </div>
       )}
     </div>
