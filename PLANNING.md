@@ -202,12 +202,12 @@ Workflow previsto: `.github/workflows/release-gate.yml`, en `pull_request` hacia
 | Todas las pruebas Deno | `npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/` | Sí |
 | Web completa | `npm ci && npm run build` en `apps/web` | Sí |
 | Pruebas web | Entorno ficticio, enlace de cámaras y modelo 3D (§6) | Sí |
-| Contrato de resultados | Cada agente responde la misión demo y `Resultado.parse` la acepta (prueba por agregar, §9) | Sí |
+| Contrato de resultados | Cada agente responde la misión demo y `Result.parse` la acepta (prueba por agregar, §9) | Sí |
 | Base de datos limpia | `npx supabase start` + `npx supabase db reset`: migraciones y seed cargan; `anon` no puede escribir | Sí |
 | Prueba de humo de la demo | Funciones servidas localmente, sin `ANTHROPIC_API_KEY` ni Kapso; misión `demo-1` de `faltante_previsto` responde **faltan 20** (130 − 30 = 100 contra 120) | Sí |
 | Flujo de firma | Una pregunta no crea una aprobación; una propuesta con firma sí; la liberación lee la decisión desde `aprobaciones` | Sí |
 | Secretos | `gitleaks` sobre todo el árbol | Sí |
-| Demo guiada | Diego (dueño de la demo) recorre las vistas `?vista=2d`, `3d`, `dash`, `nucleos`, `arq` y `mirador` y el modo `?emisor` | Sí |
+| Demo guiada | Diego (dueño de la demo) recorre las vistas `?view=2d`, `3d`, `dash`, `nucleos`, `arq` y `mirador` y el modo `?sender` | Sí |
 | Revisión humana | 2 aprobaciones, de dueños de módulos distintos | Sí |
 
 **Plantilla del PR de release:**

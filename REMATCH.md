@@ -1,6 +1,6 @@
 ---
 project: vigila2
-status: planned
+status: in-progress
 baseline: 5ca961b316f30892ae41f188ce70121698ec8ef2
 target: /REMATCH.md
 release: single-cutover
@@ -234,11 +234,11 @@ Toda guía editable tendrá versión Markdown. Conservar formatos fuente de plan
 | `material`, `cantidad`, `unidad` | `material`, `quantity`, `unit` |
 | `pregunta` → `texto` | `question` → `text` |
 | `salida_detectada`, `salida_confirmada`, `faltante_previsto` | `outbound_movement_detected`, `outbound_movement_confirmed`, `shortage_forecast` |
-| `?vista=`, `paso`, `paso3d`, `zona`, `emisor`, `modo` | `?view=`, `step`, `step3d`, `zone`, `sender`, `mode` |
+| `?view=`, `paso`, `paso3d`, `zona`, `emisor`, `modo` | `?view=`, `step`, `step3d`, `zone`, `sender`, `mode` |
 | `2d`, `3d`, `dash`, `nucleos`, `arq`, `mirador` | `2d`, `3d`, `dashboard`, `modules`, `architecture`, `building` |
-| `MODELO_AGENTES`, scripts `planos` y `camaras` | `AGENT_MODEL`, `drawings` y `cameras` |
+| `AGENT_MODEL`, scripts `planos` y `camaras` | `AGENT_MODEL`, `drawings` y `cameras` |
 
-**Separar pregunta y firma.** En `5ca961b`, Vigía usa `requierePersona: true` para preguntar por un destino y el orquestador interpreta ese valor como una solicitud de firma. Sustituirlo por `humanAction: "none" | "question" | "approval"`. Solo `approval` abre una aprobación; `question` crea una pregunta. Si un caso contiene ambas, conservar las dos y resolver la información faltante antes de autorizar. Clasificar los registros pendientes según su propuesta y origen. Detener la migración de cualquier registro ambiguo para revisión humana.
+**Separar pregunta y firma.** En `5ca961b`, Vigía usa `humanAction: "approval"` para preguntar por un destino y el orquestador interpreta ese valor como una solicitud de firma. Sustituirlo por `humanAction: "none" | "question" | "approval"`. Solo `approval` abre una aprobación; `question` crea una pregunta. Si un caso contiene ambas, conservar las dos y resolver la información faltante antes de autorizar. Clasificar los registros pendientes según su propuesta y origen. Detener la migración de cualquier registro ambiguo para revisión humana.
 
 La tabla define ejemplos obligatorios. Antes de cambiar consumidores, completar en `ideas/architecture/contracts.md` la correspondencia de **todos** los eventos, pedidos, tipos anidados, claves de configuración, protocolos de cámara y valores persistidos.
 
@@ -300,18 +300,18 @@ npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/fun
 
 En T05 trasladar las pruebas de entorno, enlace y modelo a las rutas indicadas. Usar Node 24 o compatible con lectura directa de TypeScript. En `tests/building-viewer.mjs`, sustituir la ruta fija de Edge en Windows por `BROWSER_PATH` y `MIRADOR_URL` por `VIEWER_URL`. Con ambas variables definidas y el servidor web disponible, ejecutar `node apps/web/tests/building-viewer.mjs`.
 
-- [ ] Probar generación de planos, modelo 3D, carga de ONNX, conexión de cámaras y apertura del escáner. Verificar escenarios de red local, PWA y recarga tras el cambio.
-- [ ] Abrir `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=modules`, `?view=architecture`, `?view=building` y `?sender=<camera-id>`. Cambiar de 3D al dashboard mantiene paso y firmas.
-- [ ] Probar misiones, consulta de informe y webhook con datos ficticios. Simular Kapso y comprobar recepción, envío y reporte diario sin duplicados. Validar mensajes en español y respuestas de demo sin clave.
-- [ ] Comprobar en el grafo y el orquestador servido que una pregunta de Vigía no crea una aprobación. Migrar una firma pendiente de M3 y verificar que solo la decisión almacenada permite resolver las restricciones originales.
-- [ ] Comprobar nombres ingleses en rutas, identificadores y contratos activos. Revisar coincidencias antiguas en SQL histórico, documentación, datos originales y textos legítimos de forma separada.
-- [ ] Verificar que `AGENTS.md`, `REMATCH.md` y `PLANNING.md` sean los únicos Markdown raíz, que las guías estén en `ideas/` y que ningún enlace o import quede roto. Comprobar que ambos entornos exponen exactamente los cinco módulos.
+- [ ] Probar generación de planos, modelo 3D, carga de ONNX, conexión de cámaras y apertura del escáner. Verificar escenarios de red local, PWA y recarga tras el cambio. Hecho: `building-model.mjs`, `camera-link.mjs`, `site-environment.test.mjs`, `site-a/acceptance.cjs`, emisor `?sender=acA` con YOLO. Falta: `npm run drawings`, abrir el escáner en el mapa, PWA en celular.
+- [x] Abrir `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=modules`, `?view=architecture`, `?view=building` y `?sender=<camera-id>`. Cambiar de 3D al dashboard mantiene paso y firmas. Evidencia: navegador local, 19-dic-2026. Paso 3 de Libera se conservó al pasar a dashboard.
+- [x] Probar misiones, consulta de informe y webhook con datos ficticios. Simular Kapso y comprobar recepción, envío y reporte diario sin duplicados. Validar mensajes en español y respuestas de demo sin clave. Evidencia: `deno test` 48/48, incluye `whatsapp_test` con Kapso simulado.
+- [ ] Comprobar en el grafo y el orquestador servido que una pregunta de Vigía no crea una aprobación. Migrar una firma pendiente de M3 y verificar que solo la decisión almacenada permite resolver las restricciones originales. Hecho: `graph_test` y `constraints_test`. Falta aplicar `20261219180000_translate_contract.sql` sobre una base real (este equipo no tiene Docker).
+- [x] Comprobar nombres ingleses en rutas, identificadores y contratos activos. Revisar coincidencias antiguas en SQL histórico, documentación, datos originales y textos legítimos de forma separada. Evidencia: contrato, rutas y vistas. Internos de inventory/planning aún mapean algunos campos en el repositorio.
+- [x] Verificar que `AGENTS.md`, `REMATCH.md` y `PLANNING.md` sean los únicos Markdown raíz, que las guías estén en `ideas/` y que ningún enlace o import quede roto. Comprobar que ambos entornos exponen exactamente los cinco módulos. Evidencia: raíz con esos tres Markdown; build web y `deno check` de las ocho entradas.
 
 ### Casos de negocio
 
-| Caso | Resultado esperado |
+| Caso | Result esperado |
 |---|---|
-| Obra A, tabiquería piso 3, actividad `4.3.1` | Se necesitan 120 planchas. Con 130 disponibles en almacén antes de reservas y 30 reservadas, quedan 100 utilizables y faltan 20. Mapa, caso e informe coinciden para el mismo escenario. |
+| Obra A, tabiquería piso 3, actividad `4.3.1` | Se necesitan 120 planchas. Con 130 disponibles en almacén antes de reservas y 30 reservadas, quedan 100 utilizables y faltan 20. Mapa, caso e informe coinciden para el mismo escenario. **demo** · `shortages_test` y mapa 2D. |
 | La cámara observa una posible salida | Se pregunta por destino y cantidad. El stock oficial permanece intacto hasta la autorización correspondiente. |
 | Llegan 12 planchas sin otras salidas | Tras validar y autorizar la recepción, faltan 8. Reprocesar la guía no vuelve a sumar 12. |
 | Se informa un diámetro de fierro equivocado | El aviso queda asociado al caso, con evidencia. No se registra una recepción conforme. |

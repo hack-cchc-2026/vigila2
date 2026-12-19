@@ -3,21 +3,21 @@
   "short_name": "Vigila2",
   "description": "Los agentes miran, cuentan y preguntan. La obra solo firma.",
   "lang": "es-CL",
-  "start_url": "/?vista=3d",
+  "start_url": "/?view=3d",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#05070D",
   "theme_color": "#0B1220",
   "icons": [
-    { "src": "/iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/iconos/icono-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/iconos/icono-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/iconos/icono.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "shortcuts": [
-    { "name": "Cámara de la obra", "short_name": "Cámara", "description": "Este celular manda imagen a un punto del mapa", "url": "/?emisor", "icons": [{ "src": "/iconos/icono-192.png", "sizes": "192x192" }] },
-    { "name": "Mapa 3D", "url": "/?vista=3d" },
-    { "name": "Dashboard y WhatsApp", "url": "/?vista=dash" }
+    { "name": "Cámara de la obra", "short_name": "Cámara", "description": "Este celular manda imagen a un punto del mapa", "url": "/?sender", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mapa 3D", "url": "/?view=3d" },
+    { "name": "Dashboard y WhatsApp", "url": "/?view=dashboard" }
   ]
 }

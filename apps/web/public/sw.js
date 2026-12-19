@@ -1,13 +1,13 @@
 // Service worker de Vigila2 (PWA).
 // Producción: la app, los planos y los modelos YOLO quedan guardados en el equipo (sirve con mala señal en obra).
-// Desarrollo (?modo=dev): solo deja pasar a la red, para no romper la recarga de Vite ni la red de cámaras.
-const DEV = new URL(self.location.href).searchParams.get("modo") === "dev";
+// Desarrollo (?mode=dev): solo deja pasar a la red, para no romper la recarga de Vite ni la red de cámaras.
+const DEV = new URL(self.location.href).searchParams.get("mode") === "dev";
 const CACHE = "vigila2-v1";
-const GUARDAR = /^\/(assets|modelos|ort|iconos|planos)\//;
+const GUARDAR = /^\/(assets|models|ort|icons|drawings)\//;
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  if (!DEV) e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/iconos/icono-192.png"])));
+  if (!DEV) e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icons/icon-192.png"])));
 });
 
 self.addEventListener("activate", (e) => {

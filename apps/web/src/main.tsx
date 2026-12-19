@@ -1,21 +1,21 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import Raiz from "./Raiz";
-import "./estilos.css";
+import Raiz from "./app/Root";
+import "./app/styles.css";
 
-// ?emisor: este equipo es una cámara de la red (celular en la obra); si no, la app completa.
-const Emisor = lazy(() => import("./red/Emisor").then((m) => ({ default: m.Emisor })));
-const esEmisor = new URLSearchParams(location.search).has("emisor");
+// ?sender: este equipo es una cámara de la red (celular en la obra); si no, la app completa.
+const Emisor = lazy(() => import("./integrations/camera-network/Sender").then((m) => ({ default: m.Emisor })));
+const esEmisor = new URLSearchParams(location.search).has("sender");
 
-// PWA: instalable en el celular (acceso directo «Cámara de la obra» → ?emisor)
+// PWA: instalable en el celular (acceso directo «Cámara de la obra» → ?sender)
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register(import.meta.env.DEV ? "/sw.js?modo=dev" : "/sw.js").catch(() => {});
+  navigator.serviceWorker.register(import.meta.env.DEV ? "/sw.js?mode=dev" : "/sw.js").catch(() => {});
 }
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     {esEmisor ? (
-      <Suspense fallback={null}>
+      <Suspense fallback={<div className="cargando">Cargando cámara…</div>}>
         <Emisor />
       </Suspense>
     ) : (
