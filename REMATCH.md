@@ -66,6 +66,7 @@ Mantener el proyecto web en `apps/web` y los puntos de entrada que Supabase desp
 /
 ├── AGENTS.md
 ├── REMATCH.md
+├── PLANNING.md
 ├── .env.example
 ├── .gitignore
 ├── .agents/
@@ -84,14 +85,14 @@ Mantener el proyecto web en `apps/web` y los puntos de entrada que Supabase desp
 │   │   ├── main.tsx
 │   │   ├── app/                       # Routing, providers, cross-module screens
 │   │   ├── modules/
-│   │   │   ├── site-monitoring/
+│   │   │   ├── site-monitoring/       # index.ts, types.ts, api/, hooks/, components/
 │   │   │   ├── inventory/
 │   │   │   ├── planning/
 │   │   │   ├── document-processing/
 │   │   │   └── case-management/
 │   │   ├── integrations/              # Voice, camera transport, WhatsApp UI
 │   │   ├── shared/                    # UI primitives and infrastructure
-│   │   └── demo/                      # Fixtures and scripted scenarios
+│   │   └── demo/                      # fixtures/ and scenarios/
 │   ├── plugins/
 │   ├── public/{icons,models,drawings}/
 │   ├── scripts/
@@ -101,7 +102,7 @@ Mantener el proyecto web en `apps/web` y los puntos de entrada que Supabase desp
 │   │   ├── _shared/
 │   │   │   ├── contracts/
 │   │   │   ├── modules/
-│   │   │   │   ├── site-monitoring/
+│   │   │   │   ├── site-monitoring/   # domain/, application/, infrastructure/
 │   │   │   │   ├── inventory/
 │   │   │   │   ├── planning/
 │   │   │   │   ├── document-processing/
