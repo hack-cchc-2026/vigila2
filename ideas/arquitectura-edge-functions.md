@@ -1,5 +1,7 @@
 # Propuesta técnica: un proyecto Supabase con un agente por Edge Function
 
+> **Actualizado:** la versión final está en [plan-maestro.md](plan-maestro.md). Cambia una decisión: sí usamos **LangGraph.js** (TypeScript), con su checkpointer en Postgres en lugar de la tabla `misiones`.
+
 **Idea para conversar; no es una decisión tomada.** Recoge lo que dibujamos en la pizarra (un orquestador al centro, agentes especializados alrededor y un solo repo donde cada integrante aporta funcionalidades) y le da una forma técnica que permita desarrollar en paralelo.
 
 Fotos de la pizarra: [problema y funcionalidades](pizarra-2-problema.jpeg) · [orquestador y agentes](pizarra-1-arquitectura.jpeg).
@@ -87,7 +89,7 @@ La autonomía se define en el backend (permisos por función y estados de la mis
 
 ## Decisiones técnicas a conversar
 
-- **TypeScript en todo el backend.** Las Edge Functions corren en Deno, así que LangGraph y FastMCP (Python) no aplican. La tabla `misiones` cumple el rol de memoria y retoma que daría LangGraph, y cada agente llama al LLM con *tool calling* directo. Obra Continua proponía Python + FastAPI: hay que elegir.
+- **TypeScript en todo el backend.** Las Edge Functions corren en Deno. ~~LangGraph no aplica~~ **Decidido en el plan maestro:** LangChain.js + LangGraph.js en TypeScript; el checkpointer Postgres de LangGraph reemplaza la tabla `misiones`. FastMCP (Python) queda fuera.
 - **Archivos** (fotos del acopio, guías, planos) en Supabase Storage.
 - **El front** se entera de los cambios con Supabase Realtime, sin recargar.
 - **Secretos** (claves del LLM y de Supabase) como *secrets* de Supabase o en `.env`, que ya está en el `.gitignore`. Nunca en el repo: es público.
