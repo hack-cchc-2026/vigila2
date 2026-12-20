@@ -1,5 +1,6 @@
 // Copia el runtime WASM de onnxruntime-web a public/ort/ (no se sube a git; se genera en dev y build).
 import { copyFileSync, mkdirSync, existsSync } from "node:fs";
+
 const origen = "node_modules/onnxruntime-web/dist/";
 const destino = "public/ort/";
 mkdirSync(destino, { recursive: true });

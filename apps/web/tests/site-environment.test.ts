@@ -27,15 +27,15 @@ test("crea una capa ficticia reusable en coordenadas este, elevación, -norte", 
 
 test("deja libre la huella de torre y no agrega una losa de terreno opaca", () => {
   const { grupo, destruir } = crearEntornoFicticio();
-  const obstaculos = [];
+  const obstaculos: THREE.Mesh[] = [];
   grupo.traverse((obj) => {
-    if (!obj.isMesh) return;
+    if (!(obj instanceof THREE.Mesh)) return;
     const caja = new THREE.Box3().setFromObject(obj);
     const dentroTorre = caja.min.x < 34 && caja.max.x > 0 && caja.min.z < 0 && caja.max.z > -18;
     if (obj.name === "Ruta ficticia") assert.ok(caja.max.x <= 0 || caja.min.x >= 34 || caja.min.z >= 0 || caja.max.z <= -18, `Ruta solapa: ${caja.min.toArray()} - ${caja.max.toArray()}`);
     assert.equal(dentroTorre, false, `${obj.name || obj.type} invade la torre`);
     if (obj.geometry.type === "BoxGeometry") obstaculos.push(obj);
-    if (obj.material.transparent) assert.ok(obj.material.opacity < 1);
+    for (const mat of Array.isArray(obj.material) ? obj.material : [obj.material]) if (mat.transparent) assert.ok(mat.opacity < 1);
   });
   assert.ok(obstaculos.length > 0);
   destruir();
@@ -45,13 +45,14 @@ test("destruir libera recursos y el host puede ocultar la capa completa", () => 
   const entorno = crearEntornoFicticio();
   entorno.grupo.visible = false;
   assert.equal(entorno.grupo.visible, false);
-  const geometrias = new Set();
-  const materiales = new Set();
+  const geometrias = new Set<THREE.BufferGeometry>();
+  const materiales = new Set<THREE.Material>();
   entorno.grupo.traverse((obj) => {
-    if (obj.geometry) geometrias.add(obj.geometry);
-    if (obj.material) for (const mat of Array.isArray(obj.material) ? obj.material : [obj.material]) materiales.add(mat);
+    if (!(obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points)) return;
+    geometrias.add(obj.geometry);
+    for (const mat of Array.isArray(obj.material) ? obj.material : [obj.material]) materiales.add(mat);
   });
-  const liberadas = [];
+  const liberadas: (THREE.BufferGeometry | THREE.Material)[] = [];
   for (const recurso of [...geometrias, ...materiales]) recurso.addEventListener("dispose", () => liberadas.push(recurso));
   entorno.destruir();
   assert.equal(new Set(liberadas).size, geometrias.size + materiales.size);

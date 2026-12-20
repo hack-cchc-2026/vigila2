@@ -74,9 +74,9 @@ Roles de asistentes: `.agents/roles/{web,backend,reviewer}.md`.
 npx -y deno@2 check supabase/functions/site-monitoring/index.ts supabase/functions/inventory/index.ts supabase/functions/planning/index.ts supabase/functions/document-processing/index.ts supabase/functions/case-management/index.ts supabase/functions/field-reports/index.ts supabase/functions/reporting/index.ts supabase/functions/whatsapp/index.ts
 npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/
 npm --prefix apps/web run build
-node --test apps/web/tests/site-environment.test.mjs
-node apps/web/tests/camera-link.mjs
-node apps/web/tests/navigation.mjs
+node --test apps/web/tests/site-environment.test.ts
+node apps/web/tests/camera-link.ts
+node apps/web/tests/navigation.ts
 ```
 
 Web: `cd apps/web && npm install && npm run dev`. Vistas: `?view=2d`, `?view=3d`, `?view=dashboard`. URLs de vistas retiradas y desconocidas vuelven al mapa 2D. Emisor: `?sender=<camera-id>`.
@@ -91,7 +91,7 @@ Caso: tabiquería piso 3 necesita 120 planchas; 130 en stock − 30 reservadas =
 - Nadie trabaja directo en `main`. Una tarea = una rama. Commit claro. Push. Pull request.
 - **Nunca** `git push --force`, nunca subir `.env`, claves, tokens ni números de teléfono.
 - Sin datos personales reales. `_laboratorio/` es local y no se sube.
-- `scripts/connect-kapso.mjs` cambia Kapso real: solo con permiso de Matías.
+- `scripts/connect-kapso.mts` cambia Kapso real: solo con permiso de Matías.
 
 ### Commits
 

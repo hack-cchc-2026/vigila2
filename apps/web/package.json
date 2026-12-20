@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p . && vite build",
+    "build": "tsc --noEmit -p . && tsc -p tsconfig.sw.json && tsc -p tsconfig.node.json && vite build",
     "preview": "vite preview",
-    "drawings": "node scripts/dxf-to-svg.mjs ../../ideas/sources/site-a/drawings/arq-01-typical-floor.dxf public/drawings/site-a-typical-floor.svg && node scripts/dxf-to-svg.mjs ../../ideas/sources/site-a/drawings/arq-03-section.dxf public/drawings/site-a-section.svg",
-    "predev": "node scripts/copy-ort.mjs",
-    "prebuild": "node scripts/copy-ort.mjs",
-    "cameras": "node scripts/copy-ort.mjs && vite --mode camaras"
+    "drawings": "node scripts/dxf-to-svg.ts ../../ideas/sources/site-a/drawings/arq-01-typical-floor.dxf public/drawings/site-a-typical-floor.svg && node scripts/dxf-to-svg.ts ../../ideas/sources/site-a/drawings/arq-03-section.dxf public/drawings/site-a-section.svg",
+    "predev": "node scripts/copy-ort.ts",
+    "prebuild": "node scripts/copy-ort.ts",
+    "cameras": "node scripts/copy-ort.ts && vite --mode camaras"
   },
   "dependencies": {
     "@designcodeio/threeui": "^1.2.0",
@@ -25,6 +25,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -33,5 +34,8 @@
     "@vitejs/plugin-react": "^5.2.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=23.6.0"
   }
 }

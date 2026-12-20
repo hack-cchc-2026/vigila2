@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Generado desde ARQ-01_Planta_Tipo.dxf por apps/web/scripts/dxf-a-svg.mjs. 1 unidad = 1 m. Origen DXF: (-4.40, -5.90) -->
+<!-- Generado desde arq-01-typical-floor.dxf por apps/web/scripts/dxf-to-svg.ts. 1 unidad = 1 m. Origen DXF: (-4.40, -5.90) -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50.3 30" data-origen-x="-4.400" data-origen-y="24.100">
 <style>
   .capa-a-muro-ha{fill:#57534E;stroke:#1C1917;stroke-width:.04}

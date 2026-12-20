@@ -1,11 +1,14 @@
-// Prueba del enlace entre notebooks (plugins/enlace.ts) en un solo equipo, sin Vite ni navegador.
-// Uso (Node 23.6 o superior, que lee TypeScript directo):  node scripts/probar-enlace.mjs
+// Prueba del enlace entre notebooks (plugins/camera-link.ts) en un solo equipo, sin Vite ni navegador.
+// Uso (Node 22.18 o superior, que lee TypeScript directo):  node apps/web/tests/camera-link.ts
 // Arma A — B — C en línea (A y C no se conectan entre sí, como dos notebooks con el firewall cerrado)
 // y comprueba que lo de A llega a C a través de B, sin repetidos, y que una orden llega una sola vez.
-import { crearEnlace, esPrivada } from "../plugins/camera-link.ts";
+import { crearEnlace, esPrivada, type TipoEnlace } from "../plugins/camera-link.ts";
 
-const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const hasta = async (cond, ms = 4000) => {
+type Nombre = "A" | "B" | "C";
+type Recibido = { tipo: TipoEnlace; datos: unknown; de: string };
+
+const espera = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+const hasta = async (cond: () => unknown, ms = 4000) => {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
     if (cond()) return true;
@@ -14,13 +17,13 @@ const hasta = async (cond, ms = 4000) => {
   return false;
 };
 let fallos = 0;
-const comprobar = (ok, texto) => {
+const comprobar = (ok: boolean, texto: string) => {
   console.log(`${ok ? "  ok  " : " FALLA"} ${texto}`);
   if (!ok) fallos++;
 };
 
-const recibido = { A: [], B: [], C: [] };
-const nodo = (nombre) => crearEnlace({ nombre, puerto: 0, sinAnuncio: true, alRecibir: (tipo, datos, origen) => recibido[nombre].push({ tipo, datos, de: origen.nombre }) });
+const recibido: Record<Nombre, Recibido[]> = { A: [], B: [], C: [] };
+const nodo = (nombre: Nombre) => crearEnlace({ nombre, puerto: 0, sinAnuncio: true, alRecibir: (tipo, datos, origen) => recibido[nombre].push({ tipo, datos, de: origen.nombre }) });
 const A = nodo("A"), B = nodo("B"), C = nodo("C");
 await hasta(() => A.puertoTcp() && B.puertoTcp() && C.puertoTcp());
 
@@ -43,7 +46,7 @@ comprobar(recibido.B.length === 2 && recibido.C.every((m) => m.de === "A") && re
 C.publicar("orden", { equipo: "a1", accion: "encender", cam: "acB" });
 comprobar(await hasta(() => recibido.A.some((m) => m.tipo === "orden")), "una orden de C llega a A");
 await espera(300);
-comprobar(recibido.A.filter((m) => m.tipo === "orden").length === 1 && recibido.A[0].datos.cam === "acB", "la orden llega una sola vez y completa");
+comprobar(recibido.A.filter((m) => m.tipo === "orden").length === 1 && (recibido.A[0].datos as { cam?: string }).cam === "acB", "la orden llega una sola vez y completa");
 
 // un notebook se apaga
 C.cerrar();

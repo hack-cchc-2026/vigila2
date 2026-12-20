@@ -13,9 +13,9 @@ Antes de decir «listo».
 
 ```bash
 npm --prefix apps/web run build
-node --test apps/web/tests/site-environment.test.mjs
-node apps/web/tests/camera-link.mjs
-node apps/web/tests/navigation.mjs
+node --test apps/web/tests/site-environment.test.ts
+node apps/web/tests/camera-link.ts
+node apps/web/tests/navigation.ts
 npx -y deno@2 check supabase/functions/site-monitoring/index.ts supabase/functions/inventory/index.ts supabase/functions/planning/index.ts supabase/functions/document-processing/index.ts supabase/functions/case-management/index.ts supabase/functions/field-reports/index.ts supabase/functions/reporting/index.ts supabase/functions/whatsapp/index.ts
 npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/
 ```

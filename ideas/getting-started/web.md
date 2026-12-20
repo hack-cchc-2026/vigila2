@@ -37,13 +37,13 @@ Cada notebook y celular del equipo es una cámara. Todos en la misma WiFi.
 | Cada celular | Escanear el QR (`https://<ip>:5173/?sender`) |
 | Desde cualquier notebook | Encender, mover o apagar la cámara de otro equipo |
 
-Prueba del enlace: `node apps/web/tests/camera-link.mjs`.
+Prueba del enlace: `node apps/web/tests/camera-link.ts`.
 
 **Modelo de materiales:** `public/models/site-detector.onnx` con el vocabulario de `src/integrations/camera-network/site-vocabulary.json`. Se regenera con `python scripts/export-site-detector.py`.
 
 ### PWA
 
-`public/manifest.webmanifest` + `public/sw.js`. Atajo de cámara: `/?sender`.
+`public/manifest.webmanifest` + `src/sw.ts` (servido como `/sw.js`). Atajo de cámara: `/?sender`.
 
 **Planos:** `npm run drawings` regenera `public/drawings/*.svg` desde `ideas/sources/site-a/drawings/`.
 
