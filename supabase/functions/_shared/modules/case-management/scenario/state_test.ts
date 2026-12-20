@@ -1,4 +1,4 @@
-import { assertEquals, assertThrows } from "jsr:@std/assert";
+import { assertEquals, assertThrows } from "jsr:@std/assert@1";
 import { proyectar } from "../../inventory/domain/shortages.ts";
 import { createScenario, observe, project, receive } from "./state.ts";
 
