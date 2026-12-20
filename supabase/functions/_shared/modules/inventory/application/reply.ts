@@ -8,6 +8,7 @@ const ConfirmReply = z.object({
   tipo: z.literal("confirmar"),
   cantidad: z.number().int().positive().max(9999),
   destino: z.string().regex(/^P[1-9]\d?$/),
+  material: z.string().min(1).max(80).optional(),
 });
 
 const DiscardReply = z.object({
@@ -23,12 +24,15 @@ export interface ReplyStore {
     id: string;
     case_id: string | null;
     zone_id: string | null;
+    text?: string | null;
+    options?: unknown;
     answered_at: string | null;
   } | null>;
   confirmExit(params: {
     questionId: string;
     caseId: string | null;
     zoneId: string | null;
+    material: string;
     reference: string;
     quantity: number;
     destination: string;
@@ -38,6 +42,18 @@ export interface ReplyStore {
     caseId: string | null;
     reference: string;
   }): Promise<void>;
+}
+
+export function inferMaterial(question: { text?: string | null; options?: unknown }, explicit?: string): string {
+  if (explicit) return explicit;
+  if (question.options && typeof question.options === "object" && !Array.isArray(question.options)) {
+    const opt = (question.options as Record<string, unknown>).material;
+    if (typeof opt === "string" && opt.trim()) return opt.trim();
+  }
+  const text = (question.text ?? "").toLowerCase();
+  if (/cemento|saco/.test(text)) return "cemento-especial-25kg";
+  if (/fierro|barra|acero/.test(text)) return "fierro-a630-12mm";
+  return "plancha-yeso-carton-15mm";
 }
 
 function equalTokens(a: string, b: string): boolean {
@@ -54,7 +70,7 @@ function createSupabaseStore(): ReplyStore {
       const prefix = reference.toLowerCase();
       const { data, error } = await sb
         .from("questions")
-        .select("id, case_id, zone_id, answered_at")
+        .select("id, case_id, zone_id, text, options, answered_at")
         .eq("agent", "inventory")
         .or(`case_id.ilike.${prefix}%,id.ilike.${prefix}%`)
         .limit(1)
@@ -62,7 +78,7 @@ function createSupabaseStore(): ReplyStore {
       if (error) throw error;
       return data;
     },
-    async confirmExit({ questionId, caseId, zoneId, reference, quantity, destination }) {
+    async confirmExit({ questionId, caseId, zoneId, material, reference, quantity, destination }) {
       const now = new Date().toISOString();
       const { error: qErr } = await sb
         .from("questions")
@@ -72,7 +88,7 @@ function createSupabaseStore(): ReplyStore {
       if (qErr) throw qErr;
 
       const { error: mErr } = await sb.from("stock_movements").insert({
-        material: "plancha-yeso-carton-15mm",
+        material,
         zone_id: zoneId,
         quantity: -quantity,
         origin: "voucher",
@@ -138,6 +154,7 @@ export async function handleForemanReply(
       questionId: question.id,
       caseId: question.case_id,
       zoneId: question.zone_id,
+      material: inferMaterial(question, parsed.data.material),
       reference: parsed.data.referencia,
       quantity: parsed.data.cantidad,
       destination: parsed.data.destino,
