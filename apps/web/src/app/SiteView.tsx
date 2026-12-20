@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Camera, CircleCheck, CircleHelp, PenLine, Play, RotateCcw } from "lucide-react";
 import { Corte, Mapa, COLOR } from "../modules/site-monitoring";
 import { askCaseManagement } from "../modules/case-management";
 import {
@@ -51,9 +52,9 @@ export default function App() {
           {!supabase && (
             <>
               <button className="dui-btn dui-btn-primary" onClick={avanzar} disabled={paso >= PASOS_DEMO.length}>
-                ▶ {paso < PASOS_DEMO.length ? PASOS_DEMO[paso].titulo : (pregunta || aprobacion ? "Sigue en la tarjeta →" : "Demo completa")}
+                <Play /> {paso < PASOS_DEMO.length ? PASOS_DEMO[paso].titulo : (pregunta || aprobacion ? "Sigue en la tarjeta →" : "Demo completa")}
               </button>
-              <button className="dui-btn dui-btn-ghost" onClick={() => { setDemo(DEMO_INICIAL); setPaso(0); }}>↺</button>
+              <button className="dui-btn dui-btn-ghost" onClick={() => { setDemo(DEMO_INICIAL); setPaso(0); }} aria-label="Reiniciar demo" title="Reiniciar demo"><RotateCcw /></button>
             </>
           )}
         </div>
@@ -91,7 +92,7 @@ export default function App() {
           ) : aprobacion ? (
             <TarjetaFirma a={aprobacion} decidir={(d) => setDemo(decidirDemo(demo, aprobacion.id, d))} enVivo={!!supabase} />
           ) : (
-            <div className="dui-card tarjeta calma bg-base-100 shadow-sm"><div className="dui-card-body">✔️ Nada que hacer. Los agentes avisan si algo cambia.</div></div>
+            <div className="dui-card tarjeta calma bg-base-100 shadow-sm"><div className="dui-card-body"><span><CircleCheck className="tono-ok" /> Nada que hacer. Los agentes avisan si algo cambia.</span></div></div>
           )}
 
           {yeso && (
@@ -140,7 +141,7 @@ function TarjetaPregunta({ p, responder, enVivo }: { p: Pregunta; responder: (r:
     <div className="dui-card tarjeta pregunta bg-base-100 shadow-sm">
       <div className="dui-card-body">
       <div className="kicker" style={{ color: bodega ? COLOR_AGENTE.bodega : COLOR_AGENTE.vigia }}>
-        {bodega ? "Bodega avisa" : "📷 El Vigía pregunta"}
+        {bodega ? "Bodega avisa" : <><Camera /> El Vigía pregunta</>}
       </div>
       <p className="texto">{p.texto}</p>
       <div className="opciones">
@@ -158,7 +159,7 @@ function TarjetaFirma({ a, decidir, enVivo }: { a: Aprobacion; decidir: (d: Apro
   return (
     <div className="dui-card tarjeta firma bg-base-100 shadow-sm">
       <div className="dui-card-body">
-      <div className="kicker">✍️ Para firmar · jefe de obra</div>
+      <div className="kicker"><PenLine /> Para firmar · jefe de obra</div>
       <p className="texto">{a.summary}</p>
       <div className="opciones">
         <button className="dui-btn dui-btn-success" onClick={() => decidir("aprobada")} disabled={enVivo}>Firmar</button>
@@ -176,7 +177,7 @@ function Leyenda() {
       {(["verde", "amarillo", "rojo"] as const).map((e) => (
         <span key={e}><i style={{ background: COLOR[e] }} />{{ verde: "sin problemas", amarillo: "en riesgo", rojo: "detenido o por detenerse" }[e]}</span>
       ))}
-      <span>📷 cámara · ❓ pregunta abierta</span>
+      <span><Camera /> cámara · <CircleHelp /> pregunta abierta</span>
     </div>
   );
 }

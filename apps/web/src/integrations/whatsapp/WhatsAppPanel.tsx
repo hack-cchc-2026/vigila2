@@ -1,6 +1,7 @@
 // WhatsApp de la obra (simulado): preguntar "¿cómo vamos?", pedir el informe o mandar una nota de voz.
 // En vivo, el mismo mensaje entra por Kapso a la función `whatsapp` (Matías), que pide la respuesta a `reporting`.
 import { useEffect, useRef, useState } from "react";
+import { CheckCheck, Mic } from "lucide-react";
 import { hayVivo, informeDelDia, preguntarEnVivo, responder } from "../../modules/case-management";
 import { escuchar, hablar, hayDictado } from "../voice/voice";
 
@@ -40,12 +41,12 @@ export function WhatsApp({ paso, firmados }: { paso: number; firmados: Record<nu
       <div className="wa-chat">
         {msgs.map((m, i) => (
           <div key={i} className={`dui-chat ${m.de === "yo" ? "dui-chat-end" : "dui-chat-start"}`}>
-            {m.voz && <span className="wa-voz">🎙 nota de voz · transcrita</span>}
+            {m.voz && <span className="wa-voz"><Mic /> nota de voz · transcrita</span>}
             <p className={`dui-chat-bubble ${m.de === "yo" ? "dui-chat-bubble-primary" : ""}`}>{m.texto}</p>
-            <small className="dui-chat-footer">{m.hora}{m.de === "yo" ? " ✓✓" : ""}</small>
+            <small className="dui-chat-footer">{m.hora}{m.de === "yo" && <> <CheckCheck /><span className="sr-only">entregado</span></>}</small>
           </div>
         ))}
-        {oyendo && <div className="dui-chat dui-chat-end wa-grabando"><span className="wa-voz">🎙 grabando…</span><p className="dui-chat-bubble dui-chat-bubble-primary">{parcial || "…"}</p></div>}
+        {oyendo && <div className="dui-chat dui-chat-end wa-grabando"><span className="wa-voz"><Mic /> grabando…</span><p className="dui-chat-bubble dui-chat-bubble-primary">{parcial || "…"}</p></div>}
         <div ref={fin} />
       </div>
       <div className="wa-rapidas">
@@ -61,7 +62,8 @@ export function WhatsApp({ paso, firmados }: { paso: number; firmados: Record<nu
           onPointerDown={() => { setOyendo(true); setParcial(""); parar.current = escuchar(setParcial, (t) => { setOyendo(false); enviar(t, true); }, () => setOyendo(false)); }}
           onPointerUp={() => oyendo && parar.current()}
           onPointerLeave={() => oyendo && parar.current()}
-        >🎙</button>
+          aria-label="Grabar nota de voz"
+        ><Mic /></button>
       </form>
       <p className="wa-nota">En vivo: WhatsApp → Kapso → <code>whatsapp</code> → <code>reporting</code>. Las notas de voz se transcriben y se responden por texto.</p>
     </aside>

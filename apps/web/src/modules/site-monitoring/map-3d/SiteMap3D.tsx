@@ -2,6 +2,9 @@
 import "@designcodeio/threeui/style.css";
 import { PredictiveArcCanvas } from "@designcodeio/threeui";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft, ArrowRight, Bot, Camera, CircleCheck, CirclePause, Cog, Eye, MapPin, OctagonX, Play, ScanLine, TriangleAlert, Video,
+} from "lucide-react";
 import { Asistente } from "../../../integrations/voice/Assistant";
 import {
   AGENTES, AGENTES_POR_PASO, CAMARAS, COLOR_SEMAFORO, PASOS, ZONAS,
@@ -144,7 +147,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
         </div>
 
         {admiteSimulacion && (enBodega || !zona) && (
-          <button className="dui-btn dui-btn-primary dui-btn-outline dui-btn-sm" onClick={() => cambiarSimulacion(true)}>▶ Simulación de Bodega</button>
+          <button className="dui-btn dui-btn-primary dui-btn-outline dui-btn-sm" onClick={() => cambiarSimulacion(true)}><Play /> Simulación de Bodega</button>
         )}
         {enBodega ? (
           <>
@@ -160,8 +163,8 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
           <>
             <div className="m3d-kicker">Libera · paso {paso + 1} de {PASOS.length}</div>
             <h2>{p.titulo}</h2>
-            <div className="m3d-fila"><span>👁 El agente ve</span><p>{p.ve}</p></div>
-            <div className="m3d-fila"><span>⚙ El agente hace</span><p>{p.hace}</p></div>
+            <div className="m3d-fila"><span><Eye /> El agente ve</span><p>{p.ve}</p></div>
+            <div className="m3d-fila"><span><Cog /> El agente hace</span><p>{p.hace}</p></div>
 
             <PanelBodega b={bodega} consumido={p.consumido} confirmar={confirmar} abrir={abrirBodega} />
 
@@ -175,20 +178,20 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
             {p.aprobacion && (
               <div className={`m3d-firma dui-card gap-2 border-2 p-3 ${firmados[paso] ? "border-success" : "border-warning"}`}>
                 <p>Jefe de obra: {p.aprobacion}</p>
-                {firmados[paso] ? <b className="text-success">✔ Firmado</b> : <button className="dui-btn dui-btn-success" onClick={() => setFirmados({ ...firmados, [paso]: true })}>Aprobar</button>}
+                {firmados[paso] ? <b className="text-success"><CircleCheck /> Firmado</b> : <button className="dui-btn dui-btn-success" onClick={() => setFirmados({ ...firmados, [paso]: true })}>Aprobar</button>}
               </div>
             )}
           </>
         )}
 
         <div className="flex gap-2">
-          <button className="dui-btn flex-1" onClick={() => setModal({ tipo: "muro" })}>🎥 Cámaras{enVivo ? ` · ${enVivo} en vivo` : ""}</button>
-          <button className="dui-btn flex-1" onClick={() => setModal({ tipo: "escaner", titulo: CAMARAS.acc!.titulo })}>🧾 Escanear guía</button>
+          <button className="dui-btn flex-1" onClick={() => setModal({ tipo: "muro" })}><Video /> Cámaras{enVivo ? ` · ${enVivo} en vivo` : ""}</button>
+          <button className="dui-btn flex-1" onClick={() => setModal({ tipo: "escaner", titulo: CAMARAS.acc!.titulo })}><ScanLine /> Escanear guía</button>
         </div>
         <div className="m3d-nav">
-          <button className="dui-btn" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0}>←</button>
+          <button className="dui-btn" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0} aria-label="Paso anterior" title="Paso anterior"><ArrowLeft /></button>
           <button className="dui-btn dui-btn-primary flex-1" onClick={() => falta ? setZona(null) : setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || (falta && !zona)}>
-            {revisar ? "Revisar salida" : falta ? (zona ? "Ver firma pendiente" : "Falta la firma") : "Siguiente →"}
+            {revisar ? "Revisar salida" : falta ? (zona ? "Ver firma pendiente" : "Falta la firma") : <>Siguiente <ArrowRight /></>}
           </button>
         </div>
         <p className="m3d-nota">Clic en una zona para ver su ficha · en una miniatura para ver su cámara · arrastra para girar · datos ficticios</p>
@@ -218,7 +221,7 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
   const paros = parosHasta(paso).filter((x) => x.zona === id);
   const historial = historialZona(id, paso);
   const peor = pines.some((x) => x[3] === "c" || x[3] === "r") ? "rojo" : pines.length || paros.some((x) => x.abierto) ? "amarillo" : "verde";
-  const icono = { rojo: "⛔", amarillo: "⚠️", verde: "✅" }[peor];
+  const Icono = { rojo: OctagonX, amarillo: TriangleAlert, verde: CircleCheck }[peor];
   const cam = CAMARAS[id] ?? (PUNTOS.some((x) => x.zona === id) ? { titulo: PUNTOS.find((x) => x.zona === id)!.titulo, escanea: false } : undefined);
   const puntoRed = PUNTOS.find((x) => x.zona === id);
   return (
@@ -226,10 +229,10 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
       <div className="m3d-kicker">Ficha de zona</div>
       <h2>{z.nombre}</h2>
       {z.sub && <p className="ficha-sub">{z.sub}</p>}
-      <p className={`dui-alert dui-alert-soft font-bold ${peor === "rojo" ? "dui-alert-error" : peor === "amarillo" ? "dui-alert-warning" : "dui-alert-success"}`}>{icono} {peor === "rojo" ? "Detenida o por detenerse" : peor === "amarillo" ? "En riesgo" : "Se puede trabajar"}</p>
+      <p className={`dui-alert dui-alert-soft font-bold ${peor === "rojo" ? "dui-alert-error" : peor === "amarillo" ? "dui-alert-warning" : "dui-alert-success"}`}><Icono /> {peor === "rojo" ? "Detenida o por detenerse" : peor === "amarillo" ? "En riesgo" : "Se puede trabajar"}</p>
 
       <section className="dui-card bg-base-200 px-3 py-2.5">
-        <div className="m3d-kicker">⏸ Paros</div>
+        <div className="m3d-kicker"><CirclePause /> Paros</div>
         {paros.length === 0 && <p className="gris3d">Sin paros registrados esta semana.</p>}
         {paros.map((x) => (
           <p key={x.causa} className="ficha-item">
@@ -241,13 +244,13 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
       </section>
 
       <section className="dui-card bg-base-200 px-3 py-2.5">
-        <div className="m3d-kicker">📍 Restricciones</div>
+        <div className="m3d-kicker"><MapPin /> Restricciones</div>
         {pines.length === 0 && <p className="gris3d">Ninguna abierta en este paso.</p>}
         {pines.map(([, , largo, s]) => <p key={largo} className="ficha-pin"><i style={{ background: COLOR_SEMAFORO[s] }} />{largo}</p>)}
       </section>
 
       <section className="dui-card bg-base-200 px-3 py-2.5">
-        <div className="m3d-kicker">🤖 Lo que hizo el agente aquí</div>
+        <div className="m3d-kicker"><Bot /> Lo que hizo el agente aquí</div>
         {historial.length === 0 && <p className="gris3d">Todavía nada.</p>}
         <ol className="ficha-hist">
           {historial.map(({ i, p: q }) => <li key={i}><b>{i + 1} · {q.chip}</b> {q.hace}</li>)}
@@ -256,8 +259,8 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
 
       {cam && (
         <div className="flex gap-2">
-          <button className="dui-btn flex-1" onClick={() => abrir(puntoRed ? { tipo: "red", cam: puntoRed.id } : { tipo: "camara", titulo: cam.titulo })}>📷 Ver cámara (YOLO)</button>
-          {cam.escanea && <button className="dui-btn flex-1" onClick={() => abrir({ tipo: "escaner", titulo: cam.titulo })}>🧾 Escanear</button>}
+          <button className="dui-btn flex-1" onClick={() => abrir(puntoRed ? { tipo: "red", cam: puntoRed.id } : { tipo: "camara", titulo: cam.titulo })}><Camera /> Ver cámara (YOLO)</button>
+          {cam.escanea && <button className="dui-btn flex-1" onClick={() => abrir({ tipo: "escaner", titulo: cam.titulo })}><ScanLine /> Escanear</button>}
         </div>
       )}
     </div>

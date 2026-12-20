@@ -89,7 +89,8 @@ Toda la interfaz de `apps/web` se construye así. Detalle y ejemplos: `.skills/d
 | Implementar o corregir un módulo | `_shared/modules/<module>/` y `apps/web/src/modules/<module>/` | `.skills/implement-module/SKILL.md` |
 | Cambiar el contrato | `_shared/contracts/`, migraciones, `seed.sql` | `.skills/change-contract/SKILL.md` |
 | Verificar la demo | raíz del repo | `.skills/verify-demo/SKILL.md` |
-| Cambiar la interfaz | `apps/web/` | sección «Interfaz», `.skills/daisyui/SKILL.md` y `.skills/daisyui-vigila2/SKILL.md` |
+| Cambiar la interfaz | `apps/web/` | sección «Interfaz», `.skills/daisyui-vigila2/SKILL.md` y MCP `daisyui-gitmcp` |
+| Diseñar o revisar un flujo (UX/UI) | `apps/web/` | `.skills/ux-workflows/SKILL.md` |
 | Subir cambios | rama de la tarea | `.agents/prompts/submit-changes.md` |
 
 Roles de asistentes: `.agents/roles/{web,backend,reviewer}.md`.

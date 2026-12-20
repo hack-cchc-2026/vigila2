@@ -1,16 +1,16 @@
 ---
 name: daisyui-vigila2
-description: Usar junto con la skill oficial de daisyUI cuando se cambie la interfaz de apps/web. Aplica Raleway, el prefijo dui-, el tema claro con la paleta #362AEE/#772BED y los límites de la obra.
+description: Usar con la documentación oficial de daisyUI (MCP daisyui-gitmcp) cuando se cambie la interfaz de apps/web. Aplica Raleway, el prefijo dui-, el tema claro con la paleta #362AEE/#772BED y los límites de la obra.
 ---
 
 # Interfaz de Vigila2: Raleway + daisyUI
 
-La sintaxis oficial está en `.skills/daisyui/SKILL.md`. Esta skill dice cómo usarla en este repo. La regla corta está en `AGENTS.md` → «Interfaz».
+La sintaxis oficial está en el MCP `daisyui-gitmcp` (`.mcp.json`). Esta skill dice cómo usarla en este repo. La regla corta está en `AGENTS.md` → «Interfaz».
 
 ## Orden
 
-1. Lee `.skills/daisyui/SKILL.md`.
-2. Lee la guía oficial del componente que vas a usar (`usage`, `colors`, `config` o `components/`).
+1. Consulta en el MCP `daisyui-gitmcp` la guía oficial del componente que vas a usar.
+2. Si el cambio es un flujo (captura, pregunta, firma, estados), sigue `.skills/ux-workflows/SKILL.md`.
 3. Aplica las clases con prefijo `dui-`.
 4. Respeta las reglas de abajo.
 
@@ -64,7 +64,8 @@ Todo `<button>` lleva `dui-btn` (o `dui-tab`). No crees variantes de botón en C
 
 | Qué | Dónde |
 |---|---|
-| Skill oficial | `.skills/daisyui/SKILL.md` |
+| Documentación oficial | MCP `daisyui-gitmcp` |
+| Flujos y estados | `.skills/ux-workflows/SKILL.md` |
 | Tema, prefijo y fuente | `apps/web/src/app/daisyui.css` |
 | Tema de la página | `apps/web/index.html` → `data-theme="vigila2"` (claro, para todas las vistas) |
 | Tema oscuro opcional | `vigila2-noche`: no se aplica salvo que se pida una vista oscura |
@@ -87,6 +88,7 @@ Servidor MCP: GitMCP `https://gitmcp.io/saadeghi/daisyui`. Sin claves. Blueprint
 - Las cuentas (stock, faltantes) siguen en código.
 - Cámara: encuadra material, nunca identifica personas.
 - No instales otra librería de UI ni otra fuente.
+- Iconos: solo `lucide-react` (`import { Camera } from "lucide-react"`). Heredan color y tamaño del texto (`.lucide` en `apps/web/src/app/styles.css`). Puntos de estado: `<Circle className="punto tono-ok" />` (`tono-ok`, `tono-riesgo`, `tono-error`, `tono-apagado`, mapeados a `success`, `warning`, `error` y `base-content/40` del tema). Botón de solo icono: lleva `aria-label`. Los emojis quedan solo en textos que salen por WhatsApp o voz.
 
 ## Verificar
 

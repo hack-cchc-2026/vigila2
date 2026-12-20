@@ -19,7 +19,16 @@ Presentar el estado de la obra. La regla oficial vive en el servidor.
 - No meter SDK de servidor, claves ni código Deno en la web.
 - Textos para la persona en español. Identificadores en inglés.
 - No identificar personas en cámara.
-- Interfaz: sigue la sección «Interfaz» de `AGENTS.md` (Raleway + daisyUI 5 con prefijo `dui-`). Lee `.skills/daisyui/SKILL.md` (oficial) y `.skills/daisyui-vigila2/SKILL.md`.
+
+## Interfaz (daisyUI 5)
+
+- Regla corta: sección «Interfaz» de `AGENTS.md` (Raleway, daisyUI 5 con prefijo `dui-`, tema claro `vigila2`, paleta `#362AEE`/`#772BED`).
+- Cómo aplicarla en este repo: `.skills/daisyui-vigila2/SKILL.md`. Iconos: solo `lucide-react`.
+- Flujos, estados y firmas: `.skills/ux-workflows/SKILL.md`.
+- Documentación oficial de daisyUI: MCP `daisyui-gitmcp` (`.mcp.json`).
+- No usar `dui-modal`: la web ya tiene `.modal` para cámara y escáner.
+- daisyUI para barras, tarjetas, botones, tablas y formularios; no para mapas SVG, canvas 3D, YOLO ni planos.
+- No activar Preflight de Tailwind (rompe los mapas). No instalar otra librería de UI ni otra fuente.
 
 ## Verificación
 

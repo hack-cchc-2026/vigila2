@@ -1,17 +1,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { Warehouse } from "lucide-react";
 import { supabase } from "../../shared/site-data";
 import { BodegaObra } from "./SiteInventory";
 import type { EstadoBodega } from "./availability";
 import { PEDIDO_CEMENTO } from "../../demo/scenarios/libera";
 import "./inventory.css";
-
-function IconoBodega() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
-      <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4" />
-    </svg>
-  );
-}
 
 type Props = { b: EstadoBodega; consumido?: boolean; confirmar: () => void; abrir?: () => void };
 
@@ -49,7 +42,7 @@ export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
   const titulo = (
     <span className="flex flex-wrap items-center justify-between gap-1.5">
       <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
-        <IconoBodega /> Bodega <small className="dui-badge dui-badge-neutral dui-badge-xs">{verObra ? "Obra" : "Demo"}</small>
+        <Warehouse /> Bodega <small className="dui-badge dui-badge-neutral dui-badge-xs">{verObra ? "Obra" : "Demo"}</small>
       </span>
       {abrir && <span className="text-xs text-base-content">Detalle <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-[3px] group-hover:text-primary">→</span></span>}
     </span>
