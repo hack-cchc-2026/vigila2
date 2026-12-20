@@ -6,14 +6,14 @@ import type { EstadoBodega } from "./availability";
 import { PEDIDO_CEMENTO } from "../../demo/scenarios/libera";
 import "./inventory.css";
 
-type Props = { b: EstadoBodega; consumido?: boolean; confirmar: () => void; abrir?: () => void };
+type Props = { b: EstadoBodega; consumido?: boolean; confirmar: () => void; abrir?: () => void; demoOnly?: boolean };
 
-export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
+export function PanelBodega({ b, consumido, confirmar, abrir, demoOnly }: Props) {
   const [obra, setObra] = useState(false);
   const [alerta, setAlerta] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!supabase) return;
+    if (demoOnly || !supabase) return;
     const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
     if (!anon) return;
     const control = new AbortController();
@@ -36,7 +36,7 @@ export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
       }
     }).catch(() => undefined);
     return () => control.abort();
-  }, []);
+  }, [demoOnly]);
   const verObra = !abrir && obra;
   const estado = b.pendiente ? `Faltarían ${b.faltan} sacos` : b.faltan ? `Faltan ${b.faltan} sacos` : "Meta cubierta";
   const titulo = (
@@ -75,7 +75,7 @@ export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
         <>
           {titulo}
           {alerta && <p className="dui-alert dui-alert-warning" role="alert">{alerta}</p>}
-          {supabase && (
+          {!demoOnly && supabase && (
             <div className="dui-join w-full">
               <button className={`dui-btn dui-btn-sm dui-join-item flex-1 ${!obra ? "dui-btn-active" : ""}`} aria-pressed={!obra} onClick={() => setObra(false)}>Historia 3D</button>
               <button className={`dui-btn dui-btn-sm dui-join-item flex-1 ${obra ? "dui-btn-active" : ""}`} aria-pressed={obra} onClick={() => setObra(true)}>Consultar obra</button>

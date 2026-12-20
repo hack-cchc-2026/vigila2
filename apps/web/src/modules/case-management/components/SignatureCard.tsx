@@ -20,6 +20,7 @@ export function SignatureCard({
         <button className="dui-btn" onClick={() => onDecide("corregida")} disabled={live}>Corregir</button>
         <button className="dui-btn dui-btn-ghost" onClick={() => onDecide("rechazada")} disabled={live}>Rechazar</button>
       </div>
+      {live && <p className="nota">La firma en vivo todavía no está conectada.</p>}
       </div>
     </div>
   );

@@ -9,3 +9,4 @@ export {
   resumenSimulado,
   useSimulacionBodega,
 } from "./simulation";
+export { InventoryView } from "./InventoryView";

@@ -21,13 +21,17 @@ import "./map-3d.css";
 
 export interface EstadoHistoria {
   paso: number;
-  setPaso: (n: number | ((n: number) => number)) => void;
+  setPaso: (n: number) => void;
+  limit: number;
   firmados: Record<number, boolean>;
   setFirmados: (f: Record<number, boolean>) => void;
 }
 
-export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria) {
-  const [zona, setZona] = useState<ZonaId | null>(() => (new URLSearchParams(location.search).get("zone") as ZonaId) || null);
+export function Mapa3D({ paso, setPaso, firmados, setFirmados, limit }: EstadoHistoria) {
+  const [zona, setZona] = useState<ZonaId | null>(() => {
+    const id = new URLSearchParams(location.search).get("zone");
+    return ZONAS.find((zone) => zone.id === id)?.id ?? null;
+  });
   const [simulando, setSimulando] = useState(() => admiteSimulacion && new URLSearchParams(location.search).get("inventory") === "simulation");
   const control = useSimulacionBodega(simulando);
   const sim = control.estado;
@@ -40,6 +44,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   };
   const montaje = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
+  const steps = useRef<HTMLDivElement>(null);
   const escena = useRef<Escena | null>(null);
 
   useEffect(() => {
@@ -59,6 +64,11 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
     escena.current?.elegir(zona);
   }, [zona]);
   useEffect(() => { panel.current?.scrollTo(0, 0); }, [zona, paso]);
+  // Below desktop width the steps are one scrollable row: keep the current one in view.
+  useEffect(() => {
+    const row = steps.current, chip = row?.children[paso] as HTMLElement | undefined;
+    if (row && chip) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+  }, [paso, simulando]);
 
   const p = PASOS[paso];
   const bodega = estadoBodega(paso, firmados);
@@ -71,14 +81,15 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   useEffect(() => {
     if (simulando) return;
     const tecla = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === "INPUT") return;
-      if (e.key === "ArrowRight" && !falta) setPaso((n) => Math.min(PASOS.length - 1, n + 1));
-      if (e.key === "ArrowLeft") setPaso((n) => Math.max(0, n - 1));
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.defaultPrevented || (e.target as HTMLElement).closest("input, select, textarea, nav")) return;
+      if (e.key === "ArrowRight" && !falta) setPaso(paso + 1);
+      if (e.key === "ArrowLeft") setPaso(paso - 1);
       if (e.key === "Escape") setZona(null);
     };
     addEventListener("keydown", tecla);
     return () => removeEventListener("keydown", tecla);
-  }, [falta, setPaso, simulando]);
+  }, [falta, paso, setPaso, simulando]);
 
   return (
     <div className="m3d">
@@ -87,9 +98,9 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
       </div>
       <div className="m3d-lienzo" ref={montaje} />
 
-      {!simulando && <div className="m3d-pasos">
+      {!simulando && <div className="m3d-pasos" ref={steps}>
         {PASOS.map((q, i) => (
-          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === paso ? "dui-btn-primary" : i < paso ? "dui-btn-outline" : ""}`} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoConteo && bodega.pendiente > 0)}>
+          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === paso ? "dui-btn-primary" : i < paso ? "dui-btn-outline" : ""}`} onClick={() => setPaso(i)} disabled={i > limit}>
             {i + 1} · {q.chip}
           </button>
         ))}
@@ -147,7 +158,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
 
         <div className="m3d-nav">
           <button className="dui-btn" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0} aria-label="Paso anterior" title="Paso anterior"><ArrowLeft /></button>
-          <button className="dui-btn dui-btn-primary flex-1" onClick={() => falta ? setZona(null) : setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || (falta && !zona)}>
+          <button className="dui-btn dui-btn-primary flex-1" onClick={() => revisar ? abrirBodega() : falta ? setZona(null) : setPaso(paso + 1)} disabled={paso === PASOS.length - 1 || (revisar ? enBodega : falta && !zona)}>
             {revisar ? "Revisar salida" : falta ? (zona ? "Ver firma pendiente" : "Falta la firma") : <>Siguiente <ArrowRight /></>}
           </button>
         </div>

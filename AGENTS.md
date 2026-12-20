@@ -74,7 +74,9 @@ Toda la interfaz de `apps/web` se construye así. Detalle y ejemplos: `.skills/d
 - **Bordes apenas redondeados**: radios del tema `--radius-selector` 4 px · `--radius-field` 6 px · `--radius-box` 8 px. Usa `rounded-box`/`rounded-field`/`rounded-selector` o `var(--radius-*)`; sin `rounded-full` ni radios grandes fijos (salvo puntos y avatares circulares).
 - Excepciones: mapa SVG, planos (`public/drawings`) y canvas 3D (Three.js) mantienen su render; sus controles y paneles sí usan daisyUI.
 - No actives Preflight de Tailwind. No instales otra librería de UI ni otra fuente.
-- Antes de entregar: `npm --prefix apps/web run build` y `node apps/web/tests/navigation.ts`; recorre `?view=2d`, `?view=3d` y `?view=dashboard`.
+- Navegación: sidebar global (`app/AppShell.tsx`, `dui-drawer` + `dui-menu`). Las vistas se declaran solo en `app/navigation.ts`; cada módulo expone su página desde su `index.ts` (`CasesView`, `InventoryView`, `PlanningView`). Dentro de una vista, adapta el diseño con consultas de contenedor, no de viewport: el sidebar ocupa parte de la pantalla.
+- Todo cambio de interfaz o de flujo lee primero su ficha en `ideas/ux/` (índice `ideas/ux/index.md`) y la actualiza en el mismo PR: pasos, criterios de aceptación, brechas y `verified_at`.
+- Antes de entregar: `npm --prefix apps/web run build` y `node apps/web/tests/navigation.ts`; recorre `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=cases`, `?view=inventory`, `?view=planning`, `?view=operations` y `?view=simulation`.
 
 ## Límites (no negociables)
 
@@ -105,7 +107,7 @@ node --test apps/web/tests/site-environment.test.ts
 node apps/web/tests/navigation.ts
 ```
 
-Web: `cd apps/web && npm install && npm run dev`. Vistas: `?view=2d`, `?view=3d`, `?view=dashboard`. URLs de vistas retiradas y desconocidas vuelven al mapa 2D.
+Web: `cd apps/web && npm install && npm run dev`. Vistas (sidebar): General `?view=dashboard`, `2d`, `3d` · Módulos `cases` (M5), `inventory` (M2), `planning` (M3) · Sistema agéntico `operations` · Simulación `simulation` (Modo Dios). Ctrl + clic abre una vista en otra ventana. URLs de vistas retiradas y desconocidas vuelven al mapa 2D.
 
 ## Demo
 
