@@ -3,29 +3,29 @@
 // The two stories have different stock: they are shown in separate, labelled blocks.
 import { useRef, useState } from "react";
 import { CircleCheck, PenLine } from "lucide-react";
-import { PASOS, approvalsThrough } from "../../demo/scenarios/libera";
+import { STEPS, approvalsThrough } from "../../demo/scenarios/libera";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { PendingNotice } from "../../shared/ui/PendingNotice";
 import { informeDelDia } from "./reporting/report";
 import { QuestionCard } from "./components/QuestionCard";
 import { SignatureCard } from "./components/SignatureCard";
-import type { Aprobacion, Pregunta } from "./types";
+import type { Approval, Question } from "./types";
 
 type Props = {
   paso: number;
   firmados: Record<number, boolean>;
   onReview: (step: number) => void;
-  obra: { preguntas: Pregunta[]; aprobaciones: Aprobacion[] };
+  site: { questions: Question[]; approvals: Approval[] };
   live: boolean;
   loading: boolean;
   onAnswer: (id: string, answer: string) => Promise<void>;
-  onDecide: (id: string, decision: Aprobacion["decision"]) => void;
+  onDecide: (id: string, decision: Approval["decision"]) => void;
   onOpenMap: () => void;
 };
 
-export function CasesView({ paso, firmados, onReview, obra, live, loading, onAnswer, onDecide, onOpenMap }: Props) {
-  const questions = obra.preguntas.filter((q) => !q.respuesta);
-  const signatures = obra.aprobaciones.filter((a) => !a.decision);
+export function CasesView({ paso, firmados, onReview, site, live, loading, onAnswer, onDecide, onOpenMap }: Props) {
+  const questions = site.questions.filter((q) => !q.answer);
+  const signatures = site.approvals.filter((a) => !a.decision);
   // The answered card unmounts: announce the result and keep keyboard focus on its section.
   const heading = useRef<HTMLHeadingElement>(null);
   const [done, setDone] = useState("");
@@ -33,7 +33,7 @@ export function CasesView({ paso, firmados, onReview, obra, live, loading, onAns
     setDone(message);
     heading.current?.focus();
   };
-  const p = PASOS[paso];
+  const p = STEPS[paso];
   const aprobaciones = approvalsThrough(paso, firmados);
   const pendientes = aprobaciones.filter((item) => !item.signed);
 
@@ -69,13 +69,13 @@ export function CasesView({ paso, firmados, onReview, obra, live, loading, onAns
       <h2 className="flex flex-wrap items-center gap-2 text-lg">
         Semana de Libera
         <span className="dui-badge dui-badge-sm dui-badge-ghost">Demo · ficticia</span>
-        <span className="text-sm font-normal text-base-content/70">Paso {paso + 1} · {p.chip}: {p.titulo}</span>
+        <span className="text-sm font-normal text-base-content/70">Paso {paso + 1} · {p.chip}: {p.title}</span>
       </h2>
 
       <section className="dui-stats dui-stats-vertical sm:dui-stats-horizontal w-full bg-base-100 shadow-sm" aria-label="Decisiones humanas">
         <div className="dui-stat">
           <div className="dui-stat-title">por firmar</div>
-          <div className={`dui-stat-value ${pendientes.length ? "tono-riesgo" : "text-success"}`}>{pendientes.length}</div>
+          <div className={`dui-stat-value ${pendientes.length ? "tone-risk" : "text-success"}`}>{pendientes.length}</div>
         </div>
         <div className="dui-stat">
           <div className="dui-stat-title">firmadas</div>
@@ -83,7 +83,7 @@ export function CasesView({ paso, firmados, onReview, obra, live, loading, onAns
         </div>
         <div className="dui-stat">
           <div className="dui-stat-title">paso de la semana</div>
-          <div className="dui-stat-value text-primary">{paso + 1}/{PASOS.length}</div>
+          <div className="dui-stat-value text-primary">{paso + 1}/{STEPS.length}</div>
         </div>
       </section>
 
@@ -99,7 +99,7 @@ export function CasesView({ paso, firmados, onReview, obra, live, loading, onAns
                   <li key={i} className="dui-list-row flex flex-wrap items-center px-0 py-2">
                     <div className="dui-list-col-grow min-w-0">
                       <b className="block">{capitalize(action)}</b>
-                      <span className="text-sm text-base-content/70">Paso {i + 1} · {PASOS[i].chip} · {PASOS[i].ve}</span>
+                      <span className="text-sm text-base-content/70">Paso {i + 1} · {STEPS[i].chip} · {STEPS[i].observation}</span>
                     </div>
                     {signed ? (
                       <span className="dui-badge dui-badge-success dui-badge-soft"><CircleCheck /> firmada</span>
@@ -126,14 +126,14 @@ export function CasesView({ paso, firmados, onReview, obra, live, loading, onAns
           <h2 className="dui-card-title text-base">Trazabilidad</h2>
           <p className="text-sm text-base-content/70">Observaciones de la obra simulada hasta el paso actual.</p>
           <ul className="dui-timeline dui-timeline-vertical dui-timeline-compact p-0">
-            {PASOS.slice(0, paso + 1).map((step, i) => (
+            {STEPS.slice(0, paso + 1).map((step, i) => (
               <li key={step.chip}>
                 {i > 0 && <hr />}
-                <div className="dui-timeline-middle"><CircleCheck className={i === paso ? "text-primary" : "tono-apagado"} /></div>
+                <div className="dui-timeline-middle"><CircleCheck className={i === paso ? "text-primary" : "tone-muted"} /></div>
                 <div className="dui-timeline-end mb-3">
-                  <b className="block text-sm">{i + 1} · {step.titulo}</b>
+                  <b className="block text-sm">{i + 1} · {step.title}</b>
                   <span className="text-sm text-base-content/70">
-                    {step.ve}
+                    {step.observation}
                   </span>
                 </div>
                 {i < paso && <hr />}

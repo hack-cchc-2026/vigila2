@@ -1,6 +1,6 @@
 export type Slack = {
   total: number;
-  vencidas: number;
-  enRiesgo: number;
-  liberadas: number;
+  overdue: number;
+  atRisk: number;
+  released: number;
 };

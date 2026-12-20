@@ -1,91 +1,90 @@
-// Agent 6 · WhatsApp de la obra (Kapso) · Dueño: Matías (también lleva Aviso a tiempo)
-// Ver ideas/plan-maestro.md §4 (ficha 6). Antes era la mitad de `canal`.
+// Site WhatsApp channel (Kapso) · owner: Matías (also runs field reports).
 //
-// Entradas:
-//  - Webhook de Kapso: verifica X-Webhook-Signature, clasifica y responde por WhatsApp
-//  - POST con una Misión (orquestador): enviar un mensaje, pedir una firma, reporte diario
-// Nunca guardar números de teléfono en el repo.
+// Inputs:
+//  - Kapso webhook: checks X-Webhook-Signature, classifies the message and replies on WhatsApp
+//  - POST with a Mission (orchestrator): send a message, ask for a signature, daily report
+// Never store phone numbers in the repo.
 import { Mission, Result } from "../../contracts/mission.ts";
-import { capataces, preguntarSalida, respuestaBodega } from "./inventory-link.ts";
+import { foremen, askAboutExit, warehouseReply } from "./inventory-link.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info, x-webhook-signature, x-webhook-event, x-webhook-batch, x-idempotency-key",
 };
 
-const vistos = new Set<string>();
+const seen = new Set<string>();
 
-function env(nombre: string): string {
-  return Deno.env.get(nombre)?.trim() ?? "";
+function env(name: string): string {
+  return Deno.env.get(name)?.trim() ?? "";
 }
 
-async function firmar(cuerpo: string, secreto: string): Promise<string> {
-  const clave = await crypto.subtle.importKey(
+async function sign(body: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(secreto),
+    new TextEncoder().encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],
   );
-  const firma = await crypto.subtle.sign("HMAC", clave, new TextEncoder().encode(cuerpo));
-  return [...new Uint8Array(firma)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
+  return [...new Uint8Array(signature)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function iguales(a: string, b: string): boolean {
+function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
 
-function textoDe(payload: Record<string, unknown>): string {
-  const mensaje = (payload.message ?? {}) as Record<string, unknown>;
-  const kapso = (mensaje.kapso ?? {}) as Record<string, unknown>;
-  const texto = mensaje.text as { body?: string } | undefined;
-  if (texto?.body) return texto.body;
+function textOf(payload: Record<string, unknown>): string {
+  const message = (payload.message ?? {}) as Record<string, unknown>;
+  const kapso = (message.kapso ?? {}) as Record<string, unknown>;
+  const text = message.text as { body?: string } | undefined;
+  if (text?.body) return text.body;
   if (typeof kapso.transcript === "string" && kapso.transcript) return kapso.transcript;
   if (typeof kapso.content === "string" && kapso.content) return kapso.content;
   return "";
 }
 
-function destinoDe(payload: Record<string, unknown>): { to?: string; recipient?: string } {
-  const mensaje = (payload.message ?? {}) as Record<string, unknown>;
-  const conversacion = (payload.conversation ?? {}) as Record<string, unknown>;
-  const telefono = String(conversacion.phone_number ?? mensaje.from ?? "").replace(/\D/g, "");
-  if (telefono) return { to: telefono };
-  const bsuid = String(conversacion.business_scoped_user_id ?? mensaje.from_user_id ?? "");
+function recipientOf(payload: Record<string, unknown>): { to?: string; recipient?: string } {
+  const message = (payload.message ?? {}) as Record<string, unknown>;
+  const conversation = (payload.conversation ?? {}) as Record<string, unknown>;
+  const phone = String(conversation.phone_number ?? message.from ?? "").replace(/\D/g, "");
+  if (phone) return { to: phone };
+  const bsuid = String(conversation.business_scoped_user_id ?? message.from_user_id ?? "");
   if (bsuid) return { recipient: bsuid };
   return {};
 }
 
-function payloadsDe(body: Record<string, unknown>): Record<string, unknown>[] {
+function payloadsOf(body: Record<string, unknown>): Record<string, unknown>[] {
   if (body.batch === true && Array.isArray(body.data)) return body.data as Record<string, unknown>[];
   if (body.message) return [body];
   const meta: Record<string, unknown>[] = [];
-  for (const entrada of (body.entry as Array<Record<string, unknown>> | undefined) ?? []) {
-    for (const cambio of (entrada.changes as Array<Record<string, unknown>> | undefined) ?? []) {
-      const valor = (cambio.value ?? {}) as Record<string, unknown>;
-      for (const mensaje of (valor.messages as Array<Record<string, unknown>> | undefined) ?? []) {
-        meta.push({ message: mensaje, conversation: { phone_number: mensaje.from } });
+  for (const entry of (body.entry as Array<Record<string, unknown>> | undefined) ?? []) {
+    for (const change of (entry.changes as Array<Record<string, unknown>> | undefined) ?? []) {
+      const value = (change.value ?? {}) as Record<string, unknown>;
+      for (const message of (value.messages as Array<Record<string, unknown>> | undefined) ?? []) {
+        meta.push({ message: message, conversation: { phone_number: message.from } });
       }
     }
   }
   return meta;
 }
 
-function clasificar(payload: Record<string, unknown>): "pregunta" | "aviso" | "guia" | "vacio" {
-  const mensaje = (payload.message ?? {}) as Record<string, unknown>;
-  const pregunta = textoDe(payload);
-  const t = pregunta.toLowerCase();
-  if (mensaje.type === "image") return "guia";
-  if (/aviso|error|mal instal|peligro|riesgo|duda/.test(t)) return "aviso";
-  if (!pregunta.trim() && (mensaje.type === "audio" || mensaje.type === "image")) return "vacio";
-  return "pregunta";
+function classify(payload: Record<string, unknown>): "question" | "report" | "photo" | "empty" {
+  const message = (payload.message ?? {}) as Record<string, unknown>;
+  const question = textOf(payload);
+  const t = question.toLowerCase();
+  if (message.type === "image") return "photo";
+  if (/aviso|error|mal instal|peligro|riesgo|duda/.test(t)) return "report";
+  if (!question.trim() && (message.type === "audio" || message.type === "image")) return "empty";
+  return "question";
 }
 
-function responderDemo(pregunta: string): string {
-  const t = pregunta.toLowerCase();
-  if (!pregunta.trim()) {
+function demoAnswer(question: string): string {
+  const t = question.toLowerCase();
+  if (!question.trim()) {
     return "Recibí tu mensaje. En esta demo respondo texto o una nota de voz transcrita. Prueba con «¿cómo vamos?».";
   }
   if (/informe|reporte|resumen del d[ií]a|parte/.test(t)) {
@@ -107,7 +106,7 @@ function responderDemo(pregunta: string): string {
   return "Puedo responder: «¿cómo vamos?», «informe del día», «¿qué falta?», «¿qué tengo por firmar?» o un aviso de obra.";
 }
 
-async function responderPregunta(pregunta: string): Promise<string> {
+async function answerQuestion(question: string): Promise<string> {
   const url = env("SUPABASE_URL");
   const key = env("SUPABASE_SERVICE_ROLE_KEY") || env("SUPABASE_ANON_KEY");
   if (url && key) {
@@ -115,98 +114,98 @@ async function responderPregunta(pregunta: string): Promise<string> {
       const r = await fetch(`${url}/functions/v1/reporting`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({ question: pregunta }),
+        body: JSON.stringify({ question }),
       });
       if (r.ok) {
-        const data = await r.json() as { text?: string; texto?: string };
+        const data = await r.json() as { text?: string; texto?: string }; // lang-ok: legacy reporting reply
         if (data.text) return data.text;
         if (data.texto) return data.texto;
       }
     } catch {
-      // Si el informe en vivo no está, se responde con la demo.
+      // Live report unavailable: answer with the demo.
     }
   }
-  return responderDemo(pregunta);
+  return demoAnswer(question);
 }
 
-async function respuestaDe(payload: Record<string, unknown>): Promise<string> {
-  const clase = clasificar(payload);
-  if (clase === "guia") {
+async function replyTo(payload: Record<string, unknown>): Promise<string> {
+  const kind = classify(payload);
+  if (kind === "photo") {
     return "📷 Recibí la foto. Si es una guía o un vale, escribe material y cantidad para que Bodega lo registre. Si es un aviso, cuéntame qué pasó y dónde.";
   }
-  if (clase === "aviso") {
+  if (kind === "report") {
     return "⚠️ Recibí el aviso. Queda para Aviso a tiempo: qué pasó, dónde y si hay peligro. No se arma un ranking de personas.";
   }
-  if (clase === "vacio") {
+  if (kind === "empty") {
     return "Recibí el audio o la foto. Si no hay transcripción, escríbeme «¿cómo vamos?» o el aviso en texto.";
   }
-  return await responderPregunta(textoDe(payload));
+  return await answerQuestion(textOf(payload));
 }
 
-async function enviarWhatsApp(destino: { to?: string; recipient?: string }, texto: string) {
+async function sendWhatsApp(recipient: { to?: string; recipient?: string }, text: string) {
   const apiKey = env("KAPSO_API_KEY");
   const phoneId = env("KAPSO_PHONE_NUMBER_ID");
   if (!apiKey || !phoneId) throw new Error("Faltan KAPSO_API_KEY o KAPSO_PHONE_NUMBER_ID");
-  if (!destino.to && !destino.recipient) throw new Error("El mensaje no trae destinatario");
+  if (!recipient.to && !recipient.recipient) throw new Error("El mensaje no trae destinatario");
 
-  const cuerpo: Record<string, unknown> = {
+  const body: Record<string, unknown> = {
     messaging_product: "whatsapp",
     recipient_type: "individual",
     type: "text",
-    text: { preview_url: false, body: texto },
+    text: { preview_url: false, body: text },
   };
-  if (destino.to) cuerpo.to = destino.to;
-  else cuerpo.recipient = destino.recipient;
+  if (recipient.to) body.to = recipient.to;
+  else body.recipient = recipient.recipient;
 
   const r = await fetch(`https://api.kapso.ai/meta/whatsapp/v24.0/${phoneId}/messages`, {
     method: "POST",
     headers: { "X-API-Key": apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify(cuerpo),
+    body: JSON.stringify(body),
   });
   if (!r.ok) {
-    const detalle = await r.text();
-    throw new Error(`Kapso no envió el mensaje (${r.status}): ${detalle.slice(0, 240)}`);
+    const detail = await r.text();
+    throw new Error(`Kapso no envió el mensaje (${r.status}): ${detail.slice(0, 240)}`);
   }
   return await r.json();
 }
 
-async function atenderWebhook(req: Request, crudo: string): Promise<Response> {
-  const secreto = env("KAPSO_WEBHOOK_SECRET");
-  const firma = req.headers.get("x-webhook-signature") ?? "";
-  if (!secreto) return new Response("Falta KAPSO_WEBHOOK_SECRET", { status: 500, headers: cors });
-  const esperada = await firmar(crudo, secreto);
-  if (!iguales(esperada, firma)) return new Response("Firma inválida", { status: 401, headers: cors });
+async function handleWebhook(req: Request, raw: string): Promise<Response> {
+  const secret = env("KAPSO_WEBHOOK_SECRET");
+  const signature = req.headers.get("x-webhook-signature") ?? "";
+  if (!secret) return new Response("Falta KAPSO_WEBHOOK_SECRET", { status: 500, headers: cors });
+  const expected = await sign(raw, secret);
+  if (!safeEqual(expected, signature)) return new Response("Firma inválida", { status: 401, headers: cors });
 
   const idem = req.headers.get("x-idempotency-key");
-  if (idem && vistos.has(idem)) return new Response("OK", { status: 200, headers: cors });
-  if (idem) vistos.add(idem);
+  if (idem && seen.has(idem)) return new Response("OK", { status: 200, headers: cors });
+  if (idem) seen.add(idem);
 
-  const evento = req.headers.get("x-webhook-event") ?? "";
-  const body = JSON.parse(crudo || "{}") as Record<string, unknown>;
-  if (evento && evento !== "whatsapp.message.received" && !body.entry) {
+  const event = req.headers.get("x-webhook-event") ?? "";
+  const body = JSON.parse(raw || "{}") as Record<string, unknown>;
+  if (event && event !== "whatsapp.message.received" && !body.entry) {
     return new Response("OK", { status: 200, headers: cors });
   }
 
-  for (const payload of payloadsDe(body)) {
-    const mensaje = (payload.message ?? {}) as Record<string, unknown>;
-    const kapso = (mensaje.kapso ?? {}) as Record<string, unknown>;
+  for (const payload of payloadsOf(body)) {
+    const message = (payload.message ?? {}) as Record<string, unknown>;
+    const kapso = (message.kapso ?? {}) as Record<string, unknown>;
     if (kapso.direction && kapso.direction !== "inbound") continue;
-    const destino = destinoDe(payload);
-    const texto = (mensaje.text as { body?: unknown } | undefined)?.body;
-    const remitente = String(mensaje.from ?? "").replace(/\D/g, "") || destino.to;
-    const bodega = mensaje.type === "text" && typeof texto === "string" && remitente === destino.to
-      ? await respuestaBodega(remitente, texto)
+    const recipient = recipientOf(payload);
+    const text = (message.text as { body?: unknown } | undefined)?.body;
+    const sender = String(message.from ?? "").replace(/\D/g, "") || recipient.to;
+    const warehouseAnswer = message.type === "text" && typeof text === "string" && sender === recipient.to
+      ? await warehouseReply(sender, text)
       : null;
-    const respuesta = bodega ?? await respuestaDe(payload);
-    await enviarWhatsApp(destino, respuesta);
+    const reply = warehouseAnswer ?? await replyTo(payload);
+    await sendWhatsApp(recipient, reply);
   }
   return new Response("OK", { status: 200, headers: cors });
 }
 
-async function atenderMission(req: Request, crudo: string): Promise<Response> {
+async function handleMission(req: Request, raw: string): Promise<Response> {
   let json: unknown = null;
   try {
-    json = JSON.parse(crudo || "null");
+    json = JSON.parse(raw || "null");
   } catch {
     json = null;
   }
@@ -216,62 +215,62 @@ async function atenderMission(req: Request, crudo: string): Promise<Response> {
     return Response.json({ error: "Esta función es 'whatsapp'" }, { status: 400, headers: cors });
   }
 
-  const pedido = parsed.data.request;
+  const request = parsed.data.request;
   const ctx = parsed.data.context;
-  if (pedido === "verify_simulated_exit") {
-    return await preguntarSalida(parsed.data, req, enviarWhatsApp);
+  if (request === "verify_simulated_exit") {
+    return await askAboutExit(parsed.data, req, sendWhatsApp);
   }
-  if (pedido === "notify_shortage") {
+  if (request === "notify_shortage") {
     const token = env("INVENTORY_LINK_TOKEN");
     if (!token || token.length < 32 || req.headers.get("x-inventory-token") !== token) {
       return new Response(null, { status: 403, headers: cors });
     }
-    const texto = String(ctx.texto ?? "").trim();
-    if (texto.length < 8) return Response.json({ error: "Falta el texto de la alerta" }, { status: 400, headers: cors });
-    const destinos = capataces();
-    let enviados = 0;
-    for (const to of destinos) {
+    const text = String(ctx.texto ?? "").trim(); // lang-ok: context key sent by case-management
+    if (text.length < 8) return Response.json({ error: "Falta el texto de la alerta" }, { status: 400, headers: cors });
+    const recipients = foremen();
+    let sent = 0;
+    for (const to of recipients) {
       try {
-        await enviarWhatsApp({ to }, texto);
-        enviados++;
+        await sendWhatsApp({ to }, text);
+        sent++;
       } catch {
-        // Un destinatario caído no cancela el aviso a los demás.
+        // One unreachable recipient does not cancel the alert for the others.
       }
     }
     return Response.json(Result.parse({
       caseId: parsed.data.caseId,
       agent: "whatsapp",
-      summary: enviados ? "Alerta de Bodega enviada por WhatsApp." : "Alerta de Bodega sin envío por WhatsApp.",
-      data: { enviado: enviados > 0, destinatarios: enviados },
+      summary: sent ? "Alerta de Bodega enviada por WhatsApp." : "Alerta de Bodega sin envío por WhatsApp.",
+      data: { enviado: sent > 0, destinatarios: sent }, // lang-ok: read by case-management (serve.ts)
       evidence: ["whatsapp"],
       humanAction: "none",
     }), { headers: cors });
   }
-  if (pedido === "send_whatsapp" || pedido === "daily_report" || pedido === "report_sent") {
-    const texto = String(ctx.texto ?? ctx.pregunta ?? "Informe del día");
+  if (request === "send_whatsapp" || request === "daily_report" || request === "report_sent") {
+    const text = String(ctx.texto ?? ctx.pregunta ?? "Informe del día"); // lang-ok: Mission context keys
     const to = String(ctx.to ?? "").replace(/\D/g, "");
-    const respuesta = texto.length > 3 ? await responderPregunta(texto) : texto;
-    await enviarWhatsApp({ to }, respuesta);
-    const resultado = Result.parse({
+    const reply = text.length > 3 ? await answerQuestion(text) : text;
+    await sendWhatsApp({ to }, reply);
+    const result = Result.parse({
       caseId: parsed.data.caseId,
       agent: "whatsapp",
       summary: "Mensaje enviado por WhatsApp.",
-      data: { enviado: true, pedido },
+      data: { enviado: true, pedido: request }, // lang-ok: Result.data keys
       evidence: ["whatsapp"],
       humanAction: "none",
     });
-    return Response.json(resultado, { headers: cors });
+    return Response.json(result, { headers: cors });
   }
 
-  const resultado = Result.parse({
+  const result = Result.parse({
     caseId: parsed.data.caseId,
     agent: "whatsapp",
     summary: "Capataz respondió por WhatsApp: el pallet fue al piso 2 (demo).",
-    data: { tipo: "respuesta", texto: "Piso 2" },
+    data: { tipo: "respuesta", texto: "Piso 2" }, // lang-ok: Result.data keys
     evidence: ["whatsapp"],
     humanAction: "none",
   });
-  return Response.json(resultado, { headers: cors });
+  return Response.json(result, { headers: cors });
 }
 
 export function serveWhatsApp() {
@@ -285,14 +284,14 @@ Deno.serve(async (req) => {
   }
   if (req.method !== "POST") return new Response("Usa POST", { status: 405, headers: cors });
 
-  const crudo = await req.text();
-  const esWebhook = Boolean(req.headers.get("x-webhook-signature") || req.headers.get("x-webhook-event"));
+  const raw = await req.text();
+  const isWebhook = Boolean(req.headers.get("x-webhook-signature") || req.headers.get("x-webhook-event"));
   try {
-    if (esWebhook) return await atenderWebhook(req, crudo);
-    return await atenderMission(req, crudo);
+    if (isWebhook) return await handleWebhook(req, raw);
+    return await handleMission(req, raw);
   } catch (err) {
-    const mensaje = err instanceof Error ? err.message : String(err);
-    return Response.json({ error: mensaje }, { status: 500, headers: cors });
+    const message = err instanceof Error ? err.message : String(err);
+    return Response.json({ error: message }, { status: 500, headers: cors });
   }
 });
 }

@@ -1,6 +1,6 @@
-import { SEMANA } from "../../../demo/scenarios/libera";
+import { WEEK } from "../../../demo/scenarios/libera";
 import type { Slack } from "../types";
 
 export function slackOf(step: number): Slack {
-  return SEMANA.restricciones[step] ?? SEMANA.restricciones[SEMANA.restricciones.length - 1];
+  return WEEK.constraints[step] ?? WEEK.constraints[WEEK.constraints.length - 1];
 }

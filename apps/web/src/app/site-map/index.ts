@@ -1,2 +1,2 @@
-export { Corte, Mapa, COLOR } from "./SiteMap";
-export { Mapa3D, type EstadoHistoria } from "./SiteMap3D";
+export { BuildingSection, SiteMap, COLOR } from "./SiteMap";
+export { SiteMap3D, type StoryState } from "./SiteMap3D";

@@ -1,8 +1,8 @@
-// Modo Dios (odd/tasks/agent-mvp.md §5, pantalla 1): controls the simulated world, never the agents' decisions.
+// God mode (odd/tasks/agent-mvp.md §5, screen 1): controls the simulated world, never the agents' decisions.
 // Today it moves the shared demo clock; scenario events wait for the scenario backend.
 import { FlaskConical, RotateCcw, SkipBack, SkipForward } from "lucide-react";
-import { PASOS } from "../demo/scenarios/libera";
-import { admiteSimulacion } from "../modules/inventory";
+import { STEPS } from "../demo/scenarios/libera";
+import { admiteSimulacion as supportsSimulation } from "../modules/inventory";
 import { PageHeader } from "../shared/ui/PageHeader";
 import { PendingNotice } from "../shared/ui/PendingNotice";
 
@@ -12,8 +12,8 @@ const EVENTS = [
 ];
 
 type Props = {
-  paso: number;
-  setPaso: (n: number) => void;
+  step: number;
+  setStep: (n: number) => void;
   blocked: boolean;
   onReview: () => void;
   onOpenSimulation: () => void;
@@ -21,9 +21,9 @@ type Props = {
   onReset: () => void;
 };
 
-export function SimulationView({ paso, setPaso, blocked, onReview, onOpenSimulation, canReset, onReset }: Props) {
-  const last = PASOS.length - 1;
-  const p = PASOS[paso];
+export function SimulationView({ step, setStep, blocked, onReview, onOpenSimulation, canReset, onReset }: Props) {
+  const last = STEPS.length - 1;
+  const p = STEPS[step];
 
   return (
     <div className="shell-page">
@@ -44,20 +44,20 @@ export function SimulationView({ paso, setPaso, blocked, onReview, onOpenSimulat
           <h2 className="dui-card-title text-base">Reloj del escenario</h2>
           <div className="overflow-x-auto pb-1">
             <ul className="dui-steps w-full min-w-[720px] p-0">
-              {PASOS.map((step, i) => (
-                <li key={step.chip} className={`dui-step text-xs ${i <= paso ? "dui-step-primary" : ""}`} aria-current={i === paso ? "step" : undefined}>
-                  {step.chip}
+              {STEPS.map((entry, i) => (
+                <li key={entry.chip} className={`dui-step text-xs ${i <= step ? "dui-step-primary" : ""}`} aria-current={i === step ? "step" : undefined}>
+                  {entry.chip}
                 </li>
               ))}
             </ul>
           </div>
-          <p role="status"><b>Paso {paso + 1}:</b> {p.titulo}. <span className="text-base-content/70">{p.ve}</span></p>
-          {blocked && <p>Antes de avanzar, revisa esta decisión: {p.aprobacion ?? p.confirmacion}.</p>}
+          <p role="status"><b>Paso {step + 1}:</b> {p.title}. <span className="text-base-content/70">{p.observation}</span></p>
+          {blocked && <p>Antes de avanzar, revisa esta decisión: {p.approval ?? p.confirmation}.</p>}
           <div className="flex flex-wrap gap-2">
             {blocked
               ? <button className="dui-btn dui-btn-primary min-h-12" onClick={onReview}>Revisar en el gemelo</button>
-              : <button className="dui-btn dui-btn-primary min-h-12" onClick={() => setPaso(paso + 1)} disabled={paso === last}><SkipForward /> Avanzar el tiempo</button>}
-            <button className="dui-btn dui-btn-ghost" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0}><SkipBack /> Retroceder</button>
+              : <button className="dui-btn dui-btn-primary min-h-12" onClick={() => setStep(step + 1)} disabled={step === last}><SkipForward /> Avanzar el tiempo</button>}
+            <button className="dui-btn dui-btn-ghost" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0}><SkipBack /> Retroceder</button>
             <button className="dui-btn dui-btn-ghost" onClick={onReset} disabled={!canReset}><RotateCcw /> Reiniciar escenario y firmas</button>
           </div>
           <p className="text-sm text-base-content/70">En esta pestaña, el gemelo 3D, el dashboard y los tres módulos comparten el paso y las firmas de la demo.</p>
@@ -72,7 +72,7 @@ export function SimulationView({ paso, setPaso, blocked, onReview, onOpenSimulat
               <button key={event} className="dui-btn dui-btn-outline justify-start" disabled>{event}</button>
             ))}
           </div>
-          {admiteSimulacion && (
+          {supportsSimulation && (
             <button className="dui-btn dui-btn-ghost self-start" onClick={onOpenSimulation}>Abrir la simulación local de Bodega</button>
           )}
         </div>

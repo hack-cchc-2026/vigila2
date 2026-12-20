@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import App from "./SiteView";
 import { AppShell } from "./AppShell";
-import { useObraA } from "./useObraA";
+import { useSiteA } from "./useSiteA";
 import { hrefFor, stepFromSearch, viewFromSearch, type ViewId } from "./navigation";
-import { PASOS, approvalsThrough } from "../demo/scenarios/libera";
+import { STEPS, approvalsThrough } from "../demo/scenarios/libera";
 
 // Each view loads only when it is opened (the 3D brings three + ThreeUI).
-const Mapa3D = lazy(() => import("./site-map").then((m) => ({ default: m.Mapa3D })));
+const SiteMap3D = lazy(() => import("./site-map").then((m) => ({ default: m.SiteMap3D })));
 const Dashboard = lazy(() => import("./Dashboard").then((m) => ({ default: m.Dashboard })));
 const CasesView = lazy(() => import("../modules/case-management").then((m) => ({ default: m.CasesView })));
 const InventoryView = lazy(() => import("../modules/inventory").then((m) => ({ default: m.InventoryView })));
@@ -14,24 +14,24 @@ const PlanningView = lazy(() => import("../modules/planning").then((m) => ({ def
 const OperationsView = lazy(() => import("./OperationsView").then((m) => ({ default: m.OperationsView })));
 const SimulationView = lazy(() => import("./SimulationView").then((m) => ({ default: m.SimulationView })));
 
-export default function Raiz() {
+export default function Root() {
   const [search, setSearch] = useState(location.search);
-  const vista = viewFromSearch(search);
+  const view = viewFromSearch(search);
   // The week of the demo story is shared by the 3D twin, the dashboard, the modules and God mode.
-  const paso = stepFromSearch(search);
-  const [firmados, setFirmados] = useState<Record<number, boolean>>({});
+  const step = stepFromSearch(search);
+  const [signed, setSigned] = useState<Record<number, boolean>>({});
   // Direct links can preview any snapshot. Moving forward must stop at human decisions.
-  const pending = approvalsThrough(PASOS.length - 1, firmados).find((item) => item.i >= paso && !item.signed)?.i;
-  const limit = pending ?? PASOS.length - 1;
-  const setPaso = (next: number) => {
+  const pending = approvalsThrough(STEPS.length - 1, signed).find((item) => item.i >= step && !item.signed)?.i;
+  const limit = pending ?? STEPS.length - 1;
+  const setStep = (next: number) => {
     if (next < 0 || next > limit || !Number.isInteger(next)) return;
     const url = new URL(location.href);
     url.searchParams.set("step3d", String(next + 1));
     history.replaceState(null, "", url);
     setSearch(url.search);
   };
-  const historia = { paso, setPaso, firmados, setFirmados, limit };
-  const obraA = useObraA(vista === "2d" || vista === "cases");
+  const story = { step, setStep, signed, setSigned, limit };
+  const siteA = useSiteA(view === "2d" || view === "cases");
 
   useEffect(() => {
     const onPop = () => setSearch(location.search);
@@ -39,8 +39,8 @@ export default function Raiz() {
     return () => removeEventListener("popstate", onPop);
   }, []);
 
-  const navegar = (v: ViewId, reviewStep?: number) => {
-    if (v === vista) return;
+  const navigate = (v: ViewId, reviewStep?: number) => {
+    if (v === view) return;
     const url = new URL(hrefFor(v, location.search), location.href);
     if (reviewStep !== undefined) {
       url.searchParams.set("step3d", String(reviewStep + 1));
@@ -52,33 +52,35 @@ export default function Raiz() {
     setSearch(url.search);
     scrollTo(0, 0);
   };
-  const review = (step: number) => navegar("3d", step);
+  const review = (target: number) => navigate("3d", target);
   const openSimulation = () => {
-    navegar("3d");
+    navigate("3d");
     const url = new URL(location.href);
     url.searchParams.set("inventory", "simulation");
     history.replaceState(null, "", url);
     setSearch(url.search);
   };
   const reset = () => {
-    setFirmados({});
-    setPaso(0);
-    obraA.reiniciar();
+    setSigned({});
+    setStep(0);
+    siteA.reset();
   };
 
   return (
-    <AppShell view={vista} onNavigate={navegar}>
-      {vista === "2d" && <App obraA={obraA} />}
-      <Suspense fallback={<div className="cargando">Cargando…</div>}>
-        {vista === "3d" && <Mapa3D {...historia} />}
-        {vista === "dashboard" && <Dashboard {...historia} />}
-        {vista === "cases" && <CasesView paso={paso} firmados={firmados} onReview={review}
-          obra={obraA.obra} live={obraA.live} loading={obraA.loading} onAnswer={obraA.responder} onDecide={obraA.decidir} onOpenMap={() => navegar("2d")} />}
-        {vista === "inventory" && <InventoryView paso={paso} firmados={firmados} setFirmados={setFirmados} />}
-        {vista === "planning" && <PlanningView paso={paso} />}
-        {vista === "operations" && <OperationsView />}
-        {vista === "simulation" && <SimulationView paso={paso} setPaso={setPaso} blocked={pending === paso}
-          onReview={() => review(paso)} onOpenSimulation={openSimulation} onReset={reset} canReset={paso > 0 || obraA.paso > 0 || Object.keys(firmados).length > 0} />}
+    <AppShell view={view} onNavigate={navigate}>
+      {view === "2d" && <App siteA={siteA} />}
+      <Suspense fallback={<div className="view-loading">Cargando…</div>}>
+        {view === "3d" && <SiteMap3D {...story} />}
+        {view === "dashboard" && <Dashboard {...story} />}
+        {/* lang-ok: paso and firmados are module props (owners translate them) */}
+        {view === "cases" && <CasesView paso={step} firmados={signed} onReview={review}
+          site={siteA.site} live={siteA.live} loading={siteA.loading} onAnswer={siteA.answer} onDecide={siteA.decide} onOpenMap={() => navigate("2d")} />}
+        {/* lang-ok: module props */}
+        {view === "inventory" && <InventoryView paso={step} firmados={signed} setFirmados={setSigned} />}
+        {view === "planning" && <PlanningView paso={step} />}
+        {view === "operations" && <OperationsView />}
+        {view === "simulation" && <SimulationView step={step} setStep={setStep} blocked={pending === step}
+          onReview={() => review(step)} onOpenSimulation={openSimulation} onReset={reset} canReset={step > 0 || siteA.step > 0 || Object.keys(signed).length > 0} />}
       </Suspense>
     </AppShell>
   );
