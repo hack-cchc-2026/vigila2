@@ -24,6 +24,12 @@ p.sub{font-size:clamp(16px,1.9vw,30px);color:var(--mute);max-width:46ch;line-hei
 .dark .tag,.dark h1 em,.dark h1 b{color:#fff}
 .dark h1 em{text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.12em}
 .dark p.sub{color:#E7E4FF}
+.dark{gap:6vh}
+.dark h1{font-size:clamp(32px,4.7vw,78px);line-height:1.2;max-width:22ch}
+.dark h1 em{text-decoration-thickness:.06em;text-underline-offset:.2em}
+.wsp h1{font-size:clamp(28px,4vw,66px)}
+.wsp .two{grid-template-columns:1.3fr 1fr}
+.phone{max-height:78vh;width:auto;max-width:100%;justify-self:center;border-radius:8px;border:1px solid var(--base3);box-shadow:0 18px 50px rgba(54,42,238,.18)}
 .logo{display:inline-grid;place-items:center;width:clamp(44px,4.4vw,72px);aspect-ratio:1;border-radius:8px;background:#fff;color:var(--pri);font-weight:800;font-size:clamp(18px,1.9vw,30px)}
 .brand{display:flex;align-items:center;gap:1vw;font-size:clamp(20px,2.2vw,36px);font-weight:800}
 figure{margin:0}
@@ -51,7 +57,7 @@ figcaption{font-size:clamp(11px,1vw,15px);color:var(--mute);margin-top:1vh}
 .controls{position:fixed;left:0;right:0;bottom:2.4vh;display:flex;justify-content:center;align-items:center;gap:14px;font-size:14px;font-weight:600;color:var(--mute)}
 .controls button{font:inherit;font-weight:600;border:1px solid var(--base3);background:#fff;color:var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer}
 .controls button:disabled{opacity:.4;cursor:default}
-.dark~.controls{color:#fff}
+body.on-dark .controls,body.on-dark .controls a{color:#fff}
 @media (max-width:820px){.two,.cards,.cols{grid-template-columns:1fr}.slide{overflow:auto;justify-content:flex-start}}
 @media print{body{overflow:visible}.slide{display:flex;position:relative;height:100vh;page-break-after:always}.controls{display:none}}
 </style>
@@ -125,6 +131,17 @@ figcaption{font-size:clamp(11px,1vw,15px);color:var(--mute);margin-top:1vh}
   </div>
 </section>
 
+<section class="slide wsp" aria-label="WhatsApp">
+  <div class="two">
+    <div style="display:grid;gap:3vh">
+      <span class="tag">El canal · WhatsApp de la obra</span>
+      <h1>Pregunta por WhatsApp. <em>Responde con los datos de la obra.</em></h1>
+      <p class="sub">«¿Cómo vamos?», «¿Qué falta para el jueves?», «¿Qué tengo por firmar?». Sin abrir una planilla.</p>
+    </div>
+    <img class="phone" src="../../screenshots/whatsapp-panel.png" alt="Chat de WhatsApp de la obra: el reporte de las 18:00 con restricciones, material faltante y paros, y preguntas sugeridas">
+  </div>
+</section>
+
 <section class="slide" aria-label="La regla">
   <div class="two">
     <div style="display:grid;gap:3vh">
@@ -162,7 +179,7 @@ figcaption{font-size:clamp(11px,1vw,15px);color:var(--mute);margin-top:1vh}
 </section>
 
 </main>
-<nav class="controls" aria-label="Navegación de diapositivas"><button id="prev" type="button">Anterior</button><output id="count" aria-live="polite">1 / 7</output><button id="next" type="button">Siguiente</button></nav>
+<nav class="controls" aria-label="Navegación de diapositivas"><button id="prev" type="button">Anterior</button><output id="count" aria-live="polite">1 / 8</output><button id="next" type="button">Siguiente</button></nav>
 <script>
 (() => {
   const slides = [...document.querySelectorAll('.slide')];
@@ -171,6 +188,7 @@ figcaption{font-size:clamp(11px,1vw,15px);color:var(--mute);margin-top:1vh}
   const show = (i) => {
     now = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, k) => s.classList.toggle('active', k === now));
+    document.body.classList.toggle('on-dark', slides[now].classList.contains('dark'));
     count.textContent = `${now + 1} / ${slides.length}`;
     prev.disabled = now === 0;
     next.disabled = now === slides.length - 1;
