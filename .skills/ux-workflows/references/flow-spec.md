@@ -1,6 +1,6 @@
 # Plantilla · especificación de un flujo
 
-Cópiala en la descripción del PR o en `ideas/modules/<module>.md`. Corta lo que no aplique. Cada dato va una sola vez.
+Cópiala en la ficha del flujo en `ideas/ux/` (vista, módulo o flujo cruzado; índice en `ideas/ux/index.md`) y resúmela en la descripción del PR. Corta lo que no aplique. Cada dato va una sola vez.
 
 ```markdown
 ## Flujo: <nombre corto>

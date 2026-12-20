@@ -32,7 +32,7 @@ Entrada → Captura (1 gesto) → Agente trabaja → Propuesta con evidencia →
 
 ## Pasos
 
-1. **Escribe el flujo antes del código.** Llena `references/flow-spec.md` (es corto). Si no puedes nombrar la entrada, la salida y la decisión humana, el flujo no está listo.
+1. **Escribe el flujo antes del código.** Llena `references/flow-spec.md` (es corto) en su ficha de `ideas/ux/`. Si no puedes nombrar la entrada, la salida y la decisión humana, el flujo no está listo.
 2. **Cuenta los gestos.** Pon como meta 3 toques o menos desde la entrada hasta la decisión. Cada campo, modal o confirmación extra tiene que justificar por qué existe.
 3. **Diseña todos los estados** con `references/states.md`: inactivo, capturando, enviando, procesando, propuesta, pregunta, aprobación, éxito, vacío, error y sin conexión. Un estado sin diseñar es un bug.
 4. **Implementa con lo que hay.** Raleway, daisyUI 5 con prefijo `dui-`, tema claro `vigila2` (tokens, nunca hex), iconos `lucide-react` y las reglas de `AGENTS.md` → «Interfaz», `.skills/daisyui-vigila2/SKILL.md` y `.agents/roles/web.md`. La documentación oficial está en el MCP `daisyui-gitmcp`.
@@ -65,7 +65,7 @@ Entrada → Captura (1 gesto) → Agente trabaja → Propuesta con evidencia →
 
 ## Verificación
 
-- [ ] El flujo tiene entrada, salida y decisión humana nombradas (`flow-spec.md`).
+- [ ] El flujo tiene entrada, salida y decisión humana nombradas (`flow-spec.md`), y su ficha en `ideas/ux/` está al día.
 - [ ] 3 gestos o menos hasta la decisión, o una razón escrita para hacer más.
 - [ ] Están implementados todos los estados de `states.md`: carga, vacío, error con reintento y sin conexión.
 - [ ] Ningún fallo en vivo cae en silencio a la demo, y ningún «Confirmado» queda sin guardar.

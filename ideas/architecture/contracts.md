@@ -63,7 +63,7 @@ Migración histórica: `20261219000000_contrato.sql`. Traducción:
 
 ## Web
 
-`?view=2d|3d|dashboard|modules|architecture|building`, `?step=`, `?step3d=`, `?zone=`, `?sender=`, `?mode=`, `?scanner=`, `?inventory=simulation`.
+`?view=2d|3d|dashboard`, `?step=`, `?step3d=`, `?zone=`, `?inventory=simulation`. Las vistas retiradas vuelven al mapa 2D; los modos retirados (`sender`, `scanner`, `mode`) se ignoran. Detalle: [`ideas/ux/navigation.md`](../ux/navigation.md).
 
 ## Simulación local de inventory
 
