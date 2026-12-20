@@ -148,15 +148,6 @@ export const PAROS: Paro[] = [
   { zona: "acA", paso: 4, horas: 0.5, personas: 2, causa: "Reconteo de sacos tras consumo no avisado", resuelto: 5 },
 ];
 
-/** Zonas que tienen cámara (o donde se escanean documentos). */
-export const CAMARAS: Partial<Record<ZonaId, { titulo: string; escanea?: boolean }>> = {
-  cam: { titulo: "Cámara fija · acopios A y B" },
-  acA: { titulo: "Cámara fija · acopio A" },
-  acB: { titulo: "Cámara fija · acopio B" },
-  acc: { titulo: "Cámara de la caseta · guías", escanea: true },
-  bod: { titulo: "Bodega · vales y guías", escanea: true },
-};
-
 /** Indicadores de la semana por paso (ficticios, coherentes con la historia). */
 export const SEMANA = {
   restricciones: [

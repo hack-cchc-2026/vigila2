@@ -1,6 +1,8 @@
 import { Command } from "npm:@langchain/langgraph@^1";
 import type { Mission, Result } from "../../../contracts/mission.ts";
 import { crearGrafo } from "./graph.ts";
+import { ROUTE } from "./router.ts";
+import { Agent } from "../../../contracts/mission.ts";
 
 const fake = (m: Mission): Promise<Result> =>
   Promise.resolve({
@@ -50,7 +52,7 @@ Deno.test("a second event of the same case starts clean", async () => {
   equal((await graph.getState(cfg)).tasks.flatMap((t) => t.interrupts).length, 1);
 });
 
-Deno.test("a site-monitoring question does not open an approval", async () => {
+Deno.test("an inventory question does not open an approval", async () => {
   Deno.env.delete("ANTHROPIC_API_KEY");
   const graph = crearGrafo((m) =>
     Promise.resolve({
@@ -62,6 +64,11 @@ Deno.test("a site-monitoring question does not open an approval", async () => {
       humanAction: "question",
     })
   );
-  const r = await graph.invoke({ caseId: "demo-q", type: "stockpile_photo", data: {} }, { configurable: { thread_id: "demo-q" } });
+  const r = await graph.invoke({ caseId: "demo-q", type: "delivery_note_received", data: {} }, { configurable: { thread_id: "demo-q" } });
   equal(r.decision, "no_requiere");
+});
+
+Deno.test("routes only call live agents; stockpile_photo has no route after the retirement", () => {
+  for (const agents of Object.values(ROUTE)) for (const a of agents ?? []) Agent.parse(a);
+  equal(ROUTE.stockpile_photo, undefined);
 });

@@ -329,9 +329,9 @@ En CODEOWNERS gana la última regla que coincide: por eso `apps/web/` va primero
 | `main` | Rama predeterminada · incluye Raleway + daisyUI (PR #58), iconos Lucide y la skill `ux-workflows` |
 | `feature/*` | **No existen en el remoto.** Hoy todo llega a `main` por PR desde ramas de tarea. No se usa rama `develop` |
 | GitHub Actions, CODEOWNERS, plantillas, rulesets | No existen |
-| Módulos en el código | Los cinco siguen presentes (`supabase/functions/` y `apps/web/src/modules/`) |
+| Módulos en el código | Tres: `inventory`, `planning`, `case-management`. M1 y M4 retirados por `chore/remove-site-monitoring-document-processing` (§3); mapas en `apps/web/src/app/site-map/` |
 | Trabajo en curso que toca módulos retirados | Ninguno: `refactor/raleway-daisyui`, `feat/web-lucide-icons` y `restricts` ya están en `main` |
-| Pruebas existentes | `_shared/infrastructure/model_test.ts` · `inventory/tests/*_test.ts` (6) + `application/reply_test.ts` · `planning/constraints_test.ts` · `planning/simulation/simulation_test.ts` · `case-management/orchestration/graph_test.ts` · `case-management/application/shortage-alerts_test.ts` · `apps/web/tests/{site-environment.test.ts,navigation.ts,camera-link.ts}` |
+| Pruebas existentes | `_shared/infrastructure/model_test.ts` · `inventory/tests/*_test.ts` (6) + `application/reply_test.ts` · `planning/constraints_test.ts` · `planning/simulation/simulation_test.ts` · `case-management/orchestration/graph_test.ts` · `case-management/application/shortage-alerts_test.ts` · `apps/web/tests/{site-environment.test.ts,navigation.ts}` |
 | Pruebas que faltan | Contrato de resultados por agente · humo de la demo · `whatsapp` · `reporting` · `field-reports` · `case-management/index.ts` |
 
 ### 10.2. Pasos
@@ -340,12 +340,12 @@ En CODEOWNERS gana la última regla que coincide: por eso `apps/web/` va primero
 |---|---|---|---|---|
 | B01 | — | Confirmar el retiro de M1 y M4, la reasignación (§2.2) y los usuarios de GitHub | Todos | Tablas §2 confirmadas |
 | B02 | — | ~~Fusionar `refactor/raleway-daisyui`, `feat/web-lucide-icons` y `restricts` en `main`~~ **Hecho** | Exequiel · Mauricio | Sin trabajo vivo sobre módulos retirados |
-| B03 | B01, B02 | PR de retiro (§3) → `main` | Mauricio · Exequiel (web) · Matías (contrato) | Comandos de §6.2 en verde (a mano) y `rg` vacío |
+| B03 | B01, B02 | ~~PR de retiro (§3) → `main`~~ **Hecho**: `rg` vacío, tipos, 57 pruebas Deno, build y navegación en verde | Mauricio · Exequiel (web) · Matías (contrato) | Comandos de §6.2 en verde (a mano) y `rg` vacío |
 | B04 | B03 | Crear las tres ramas `feature/<module>` desde `main` | Mauricio | Tres ramas en el remoto |
 | B05 | B04 | `ci.yml`, `release-gate.yml`, `CODEOWNERS` y plantillas por `chore/ci` | Mauricio · Matías | Workflows corren en un PR de prueba |
 | B06 | B05 | Prueba de contrato de resultados y humo de la demo | Cada dueño su agente · Cristofer las cifras | Ambas en la puerta 2 |
 | B07 | B01, B05 | Rulesets de §9 | Administrador | Push directo a `main` rechazado |
-| B08 | B03 | Actualizar `AGENTS.md`, `REMATCH.md`, `.skills/`, `.agents/` e `ideas/` a tres módulos | Diego · Mauricio | Sin referencias vigentes a M1 ni M4 |
+| B08 | B03 | ~~Actualizar `AGENTS.md`, `REMATCH.md`, `.skills/`, `.agents/` e `ideas/` a tres módulos~~ **Hecho** (`ideas/` queda como historia, con aviso en `ideas/index.md`) | Diego · Mauricio | Sin referencias vigentes a M1 ni M4 |
 | B09 | B03–B07 | Release sobre `main` con puerta 2 completa | Todos · Diego guía la demo | Etiqueta `v2026.12.20-1` |
 | B10 | B09 | Pasar este documento a `status: active` | Mauricio | Sin reglas de Git contradictorias |
 

@@ -1,10 +1,9 @@
 import { lazy, Suspense, useState } from "react";
 import { Box, LayoutDashboard, Map } from "lucide-react";
 import App from "./SiteView";
-import { IndicadorCamara } from "../integrations/camera-network/CameraIndicator";
 
 // El 3D (three + ThreeUI) y el dashboard se cargan solo cuando se abre su pestaña.
-const Mapa3D = lazy(() => import("../modules/site-monitoring").then((m) => ({ default: m.Mapa3D })));
+const Mapa3D = lazy(() => import("./site-map").then((m) => ({ default: m.Mapa3D })));
 const Dashboard = lazy(() => import("./Dashboard").then((m) => ({ default: m.Dashboard })));
 type Vista = "2d" | "3d" | "dashboard";
 const VISTAS: Vista[] = ["2d", "3d", "dashboard"];
@@ -41,7 +40,6 @@ export default function Raiz() {
         {vista === "3d" && <Mapa3D {...historia} />}
         {vista === "dashboard" && <Dashboard {...historia} />}
       </Suspense>
-      <IndicadorCamara />
     </>
   );
 }

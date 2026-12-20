@@ -2,10 +2,8 @@
 import { z } from "npm:zod@3";
 
 export const Agent = z.enum([
-  "site-monitoring",
   "inventory",
   "planning",
-  "document-processing",
   "field-reports",
   "whatsapp",
 ]);
@@ -66,10 +64,8 @@ export const Result = z.object({
 export type Result = z.infer<typeof Result>;
 
 export const AGENT_ROUTE: Record<Agent, string> = {
-  "site-monitoring": "site-monitoring",
   inventory: "inventory",
   planning: "planning",
-  "document-processing": "document-processing",
   "field-reports": "field-reports",
   whatsapp: "whatsapp",
 };

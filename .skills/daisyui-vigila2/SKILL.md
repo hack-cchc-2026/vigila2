@@ -36,9 +36,9 @@ La web configura `prefix: "dui-"`. Las clases oficiales se escriben con ese pref
 | `btn btn-primary` | `dui-btn dui-btn-primary` |
 | `card` + `card-body` | `dui-card` + `dui-card-body` |
 | `tab tab-active` | `dui-tab dui-tab-active` |
-| `modal` | no usar: la web ya tiene `.modal` para cámara y escáner |
+| `modal` | no usar: diálogos con `<dialog>` nativo (`.skills/ux-workflows/SKILL.md`) |
 
-Sin prefijo, daisyUI choca con clases propias y el escáner queda invisible.
+Sin prefijo, daisyUI choca con clases propias de los mapas y del dashboard.
 
 ## Componentes
 
@@ -78,15 +78,15 @@ Servidor MCP: GitMCP `https://gitmcp.io/saadeghi/daisyui`. Sin claves. Blueprint
 - Tema claro `vigila2` por defecto en todas las vistas. Paleta: blanco suave `#FAFAFD` (base), `#362AEE` (`primary`), `#772BED` (`secondary`), texto `#1E1B3A`.
 - Bordes apenas redondeados: `--radius-selector` 4 px, `--radius-field` 6 px, `--radius-box` 8 px (`daisyui.css`). En CSS, `var(--radius-*)`; en clases, `rounded-box`/`-field`/`-selector`. Nada de `rounded-full` salvo puntos y avatares.
 - `primary` solo para la acción principal de cada vista; `secondary` para acciones de apoyo y acentos.
-- Colores semánticos del tema, nunca el hex de la marca escrito a mano. Hex fijo solo para datos de dominio (semáforo, agentes, flujos), series de gráficos y lo que va sobre video de cámara.
+- Colores semánticos del tema, nunca el hex de la marca escrito a mano. Hex fijo solo para datos de dominio (semáforo, agentes, flujos), y series de gráficos.
 - Textos de la interfaz en español. Roles de obra, nunca nombres de personas.
 - Regla de oro: un botón. Hablar, foto o firma.
-- Mapas SVG, canvas 3D, YOLO y planos conservan su render: daisyUI es para barras, tarjetas, botones, tablas y formularios.
+- Mapas SVG, canvas 3D y planos conservan su render: daisyUI es para barras, tarjetas, botones, tablas y formularios.
 - Botones de firma: conservar `disabled` y sus textos exactos.
 - No actives Preflight de Tailwind: rompe los mapas.
 - `dui-stats` usa `grid-auto-flow: column`. Si las cifras deben partir en varias filas, fija `grid-auto-flow: row` en tu CSS.
 - Las cuentas (stock, faltantes) siguen en código.
-- Cámara: encuadra material, nunca identifica personas.
+- Ninguna vista identifica personas.
 - No instales otra librería de UI ni otra fuente.
 - Iconos: solo `lucide-react` (`import { Camera } from "lucide-react"`). Heredan color y tamaño del texto (`.lucide` en `apps/web/src/app/styles.css`). Puntos de estado: `<Circle className="punto tono-ok" />` (`tono-ok`, `tono-riesgo`, `tono-error`, `tono-apagado`, mapeados a `success`, `warning`, `error` y `base-content/40` del tema). Botón de solo icono: lleva `aria-label`. Los emojis quedan solo en textos que salen por WhatsApp o voz.
 
@@ -97,4 +97,4 @@ npm --prefix apps/web run build
 node apps/web/tests/navigation.ts   # BROWSER_PATH=<chromium> fuera de Windows
 ```
 
-Abre `http://localhost:5173` y recorre `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=3d&scanner=1` y `?sender`. Las vistas desconocidas vuelven al mapa 2D; el escáner tiene que verse.
+Abre `http://localhost:5173` y recorre `?view=2d`, `?view=3d` y `?view=dashboard`. Las vistas desconocidas vuelven al mapa 2D.

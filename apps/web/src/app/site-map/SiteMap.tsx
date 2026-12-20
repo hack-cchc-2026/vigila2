@@ -1,6 +1,6 @@
 // Mapa 2D de la faena: planta tipo (desde el DXF) + acopios, bodega y grúa, coloreados por estado.
 // Coordenadas: metros de obra (origen eje 1 / eje A, y hacia el norte). En el SVG, y_svg = -y.
-import { Camera, CircleHelp } from "lucide-react";
+import { CircleHelp } from "lucide-react";
 import type { Estado, Pregunta, Zona } from "../../shared/site-data";
 import { DEPTOS } from "../../shared/site-data";
 
@@ -60,8 +60,7 @@ export function Mapa({ zonas, piso, preguntas }: { zonas: Zona[]; piso: number; 
             <polygon points={pts(z.poligono)} fill={COLOR[z.estado]} fillOpacity={0.22} stroke={COLOR[z.estado]} strokeWidth={0.18} />
             <text x={cx} y={z.tipo === "faena" ? cy + 2.1 : cy - 0.2} className="zona">{z.nombre.split(" · ")[0]}</text>
             {z.nombre.includes(" · ") && <text x={cx} y={cy + 0.9} className="zona-sub">{z.nombre.split(" · ")[1]}</text>}
-            {z.tipo === "acopio" && <Camera x={cx + 2.6} y={cy - 2.5} className="icono" />}
-            {pregunta && <CircleHelp x={cx - 4.5} y={cy - 2.5} className="icono pregunta" />}
+            {pregunta && <CircleHelp x={cx - 4.5} y={cy - 2.5} size={1.4} className="icono pregunta" />}
           </g>
         );
       })}

@@ -118,14 +118,14 @@ export const PASOS_DEMO: { titulo: string; aplicar: (o: EstadoObra) => EstadoObr
       preguntas: [
         {
           id: "p-demo-1",
-          agente: "site-monitoring",
+          agente: "case-management",
           zone_id: "acopio-a",
           texto: "Salió 1 pallet de planchas de yeso-cartón del Acopio A y no estaba programado. ¿A dónde fue?",
           opciones: ["Piso 2", "Piso 3", "Otro"],
           respuesta: null,
         },
       ],
-      bitacora: [...o.bitacora, { hora: "11:00", agente: "site-monitoring", texto: "Cámara Acopio A: salida no programada (1 pallet ≈ 20 planchas)." }],
+      bitacora: [...o.bitacora, { hora: "11:00", agente: "case-management", texto: "Cámara Acopio A: salida no programada (1 pallet ≈ 20 planchas)." }],
     }),
   },
 ];

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { crearEntornoFicticio } from "../src/modules/site-monitoring/map-3d/site-environment.ts";
+import { crearEntornoFicticio } from "../src/app/site-map/site-environment.ts";
 
 test("crea una capa ficticia reusable en coordenadas este, elevación, -norte", () => {
   const entorno = crearEntornoFicticio();

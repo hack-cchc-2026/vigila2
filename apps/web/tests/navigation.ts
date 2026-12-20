@@ -87,6 +87,12 @@ try {
     assert.ok(result.app.includes('130') && result.app.includes('30 reservadas') && result.app.includes('100 disponible') && result.app.includes('120 necesita piso 3'), `${retired} renders observed stock and demand details`);
     assert.ok(result.mapSvg, `${retired} renders the 2D map SVG`);
   }
+  // retired modes (camera sender, document scanner) must not come back
+  const sender = await inspect('?sender=acA');
+  assert.match(sender.active, /Mapa 2D/, 'old ?sender URL falls back to the 2D map');
+  const scanner = await inspect('?view=3d&scanner=1');
+  assert.match(scanner.active, /Mapa 3D/);
+  assert.equal(await evaluate<boolean>(`!!document.querySelector('.modal, dialog[open]') || /Escanear|Cámaras/.test(document.querySelector('.m3d-panel')?.innerText ?? '')`), false, 'no scanner or camera controls in the 3D view');
   const map = await inspect('?view=2d');
   assert.ok(map.app.includes('PLANTA PISO 3 Y FAENA') && map.app.includes('ACOPIO A · PLANCHAS YESO-CARTÓN'), '2D map content rendered');
   assert.ok(map.app.includes('130') && map.app.includes('30 reservadas') && map.app.includes('100 disponible') && map.app.includes('120 necesita piso 3'), '2D map renders observed stock and demand details');
@@ -97,7 +103,7 @@ try {
   const map3d = await inspect('?view=3d');
   assert.match(map3d.active, /Mapa 3D/);
   assert.ok(map3d.map3dCanvas, 'independent 3D map renders its canvas');
-  console.log('Navegación browser OK: service worker activo, Raleway y daisyUI en controles, 3 pestañas, 3 rutas retiradas en mapa 2D, mapa 2D/3D y dashboard renderizados.');
+  console.log('Navegación browser OK: service worker activo, Raleway y daisyUI en controles, 3 pestañas, 3 rutas retiradas en mapa 2D, sin emisor ni escáner, mapa 2D/3D y dashboard renderizados.');
 } finally {
   ws?.close();
   browser?.kill();

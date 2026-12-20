@@ -1,35 +1,23 @@
 // Mapa 3D de la faena con la historia de Libera. Fondo: PredictiveArcCanvas (ThreeUI).
 import "@designcodeio/threeui/style.css";
 import { PredictiveArcCanvas } from "@designcodeio/threeui";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Bot, Camera, CircleCheck, CirclePause, Cog, Eye, MapPin, OctagonX, Play, ScanLine, TriangleAlert, Video,
+  ArrowLeft, ArrowRight, Bot, CircleCheck, CirclePause, Cog, Eye, MapPin, OctagonX, Play, TriangleAlert,
 } from "lucide-react";
-import { Asistente } from "../../../integrations/voice/Assistant";
+import { Asistente } from "../../integrations/voice/Assistant";
 import {
-  AGENTES, AGENTES_POR_PASO, CAMARAS, COLOR_SEMAFORO, PASOS, ZONAS,
+  AGENTES, AGENTES_POR_PASO, COLOR_SEMAFORO, PASOS, ZONAS,
   historialZona, parosHasta, type ZonaId,
-} from "../../../demo/scenarios/libera";
+} from "../../demo/scenarios/libera";
 import { crearEscena, type Escena } from "./scene";
-import { responder } from "../../case-management";
+import { responder } from "../../modules/case-management";
 import {
   estadoBodega, pasoCamara, type EstadoBodega,
   PanelBodega, SimulacionBodega,
   admiteSimulacion, escenaBodega, indicador, resumenSimulado, useSimulacionBodega,
-} from "../../inventory";
-import { PUNTOS, useRedCamaras, type CamaraId } from "../../../integrations/camera-network/cameras";
+} from "../../modules/inventory";
 import "./map-3d.css";
-import "../../../integrations/camera-network/network.css";
-
-const CamaraYolo = lazy(() => import("../cameras/CameraYolo").then((m) => ({ default: m.CamaraYolo })));
-const Escaner = lazy(() => import("../../document-processing").then((m) => ({ default: m.Escaner })));
-const VistaCamara = lazy(() => import("../../../integrations/camera-network/CameraView").then((m) => ({ default: m.VistaCamara })));
-const MuroCamaras = lazy(() => import("../../../integrations/camera-network/CameraView").then((m) => ({ default: m.MuroCamaras })));
-
-type Modal =
-  | { tipo: "camara" | "escaner"; titulo: string; fuente?: string }
-  | { tipo: "red"; cam: CamaraId }
-  | { tipo: "muro" };
 
 export interface EstadoHistoria {
   paso: number;
@@ -50,42 +38,15 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
     history.replaceState(null, "", url);
     setSimulando(activa);
   };
-  const [modal, setModal] = useState<Modal | null>(() => {
-    const q = new URLSearchParams(location.search);
-    const cam = PUNTOS.find((p) => p.id === q.get("cam"));
-    if (cam) return { tipo: "red", cam: cam.id };
-    if (q.has("camaras")) return { tipo: "muro" };
-    if (q.get("yolo")) return { tipo: "camara", titulo: "Prueba", fuente: q.get("yolo")! };
-    if (q.get("scanner")) return { tipo: "escaner", titulo: CAMARAS.acc!.titulo };
-    return null;
-  });
   const montaje = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const escena = useRef<Escena | null>(null);
 
   useEffect(() => {
-    escena.current = crearEscena(montaje.current!, (id) => setZona(id), (id) => setModal({ tipo: "red", cam: id as CamaraId }));
+    escena.current = crearEscena(montaje.current!, (id) => setZona(id));
     return () => escena.current?.destruir();
   }, []);
 
-  // red de cámaras: miniatura en vivo sobre cada punto del mapa
-  const red = useRedCamaras();
-  const enVivo = PUNTOS.filter((x) => red.vivo(x.id)).length;
-  useEffect(() => {
-    escena.current?.camaras(
-      PUNTOS.map((x) => {
-        const c = red.cuadros[x.id];
-        return {
-          id: x.id,
-          zona: x.zona,
-          titulo: x.titulo,
-          img: c?.img,
-          vivo: red.vivo(x.id),
-          texto: c ? `${c.equipo} · ${c.ip} · ${c.conteo.map(([n, k]) => `${k} ${n}`).join(", ") || "sin materiales"}` : "Sin equipo conectado: clic para conectar uno",
-        };
-      }),
-    );
-  });
   const activos = AGENTES_POR_PASO[paso];
   useEffect(() => {
     if (simulando) {
@@ -110,14 +71,14 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   useEffect(() => {
     if (simulando) return;
     const tecla = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === "INPUT" || modal) return;
+      if ((e.target as HTMLElement).tagName === "INPUT") return;
       if (e.key === "ArrowRight" && !falta) setPaso((n) => Math.min(PASOS.length - 1, n + 1));
       if (e.key === "ArrowLeft") setPaso((n) => Math.max(0, n - 1));
       if (e.key === "Escape") setZona(null);
     };
     addEventListener("keydown", tecla);
     return () => removeEventListener("keydown", tecla);
-  }, [falta, modal, setPaso, simulando]);
+  }, [falta, setPaso, simulando]);
 
   return (
     <div className="m3d">
@@ -154,11 +115,11 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
             <PanelBodega b={bodega} consumido={p.consumido} confirmar={confirmar} />
             <details>
               <summary>Ficha de zona · {zona === "bod" ? "Bodega" : "Acopio A"}</summary>
-              <FichaZona id={zona} paso={paso} abrir={setModal} />
+              <FichaZona id={zona} paso={paso} />
             </details>
           </>
         ) : zona ? (
-          <FichaZona id={zona} paso={paso} abrir={setModal} />
+          <FichaZona id={zona} paso={paso} />
         ) : (
           <>
             <div className="m3d-kicker">Libera · paso {paso + 1} de {PASOS.length}</div>
@@ -184,37 +145,19 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
           </>
         )}
 
-        <div className="flex gap-2">
-          <button className="dui-btn flex-1" onClick={() => setModal({ tipo: "muro" })}><Video /> Cámaras{enVivo ? ` · ${enVivo} en vivo` : ""}</button>
-          <button className="dui-btn flex-1" onClick={() => setModal({ tipo: "escaner", titulo: CAMARAS.acc!.titulo })}><ScanLine /> Escanear guía</button>
-        </div>
         <div className="m3d-nav">
           <button className="dui-btn" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0} aria-label="Paso anterior" title="Paso anterior"><ArrowLeft /></button>
           <button className="dui-btn dui-btn-primary flex-1" onClick={() => falta ? setZona(null) : setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || (falta && !zona)}>
             {revisar ? "Revisar salida" : falta ? (zona ? "Ver firma pendiente" : "Falta la firma") : <>Siguiente <ArrowRight /></>}
           </button>
         </div>
-        <p className="m3d-nota">Clic en una zona para ver su ficha · en una miniatura para ver su cámara · arrastra para girar · datos ficticios</p>
+        <p className="m3d-nota">Clic en una zona para ver su ficha · arrastra para girar · datos ficticios</p>
       </aside>)}
-
-      <Suspense fallback={null}>
-        {modal?.tipo === "camara" && <CamaraYolo titulo={modal.titulo} fuenteInicial={modal.fuente} cerrar={() => setModal(null)} />}
-        {modal?.tipo === "red" && (
-          <VistaCamara
-            id={modal.cam}
-            red={red}
-            cerrar={() => setModal(null)}
-            probar={() => setModal({ tipo: "camara", titulo: PUNTOS.find((x) => x.id === modal.cam)!.titulo })}
-          />
-        )}
-        {modal?.tipo === "muro" && <MuroCamaras red={red} cerrar={() => setModal(null)} abrir={(id) => setModal({ tipo: "red", cam: id })} />}
-        {modal?.tipo === "escaner" && <Escaner titulo={modal.titulo} cerrar={() => setModal(null)} />}
-      </Suspense>
     </div>
   );
 }
 
-function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: Modal) => void }) {
+function FichaZona({ id, paso }: { id: ZonaId; paso: number }) {
   const z = ZONAS.find((q) => q.id === id)!;
   const p = PASOS[paso];
   const pines = p.pines.filter((x) => x[0] === id);
@@ -222,8 +165,6 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
   const historial = historialZona(id, paso);
   const peor = pines.some((x) => x[3] === "c" || x[3] === "r") ? "rojo" : pines.length || paros.some((x) => x.abierto) ? "amarillo" : "verde";
   const Icono = { rojo: OctagonX, amarillo: TriangleAlert, verde: CircleCheck }[peor];
-  const cam = CAMARAS[id] ?? (PUNTOS.some((x) => x.zona === id) ? { titulo: PUNTOS.find((x) => x.zona === id)!.titulo, escanea: false } : undefined);
-  const puntoRed = PUNTOS.find((x) => x.zona === id);
   return (
     <div className="ficha">
       <div className="m3d-kicker">Ficha de zona</div>
@@ -233,7 +174,7 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
 
       <section className="dui-card bg-base-200 px-3 py-2.5">
         <div className="m3d-kicker"><CirclePause /> Paros</div>
-        {paros.length === 0 && <p className="gris3d">Sin paros registrados esta semana.</p>}
+        {paros.length === 0 && <p className="gris">Sin paros registrados esta semana.</p>}
         {paros.map((x) => (
           <p key={x.causa} className="ficha-item">
             <b>{x.horas} h × {x.personas} pers. = {x.horas * x.personas} HH</b>
@@ -245,24 +186,17 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
 
       <section className="dui-card bg-base-200 px-3 py-2.5">
         <div className="m3d-kicker"><MapPin /> Restricciones</div>
-        {pines.length === 0 && <p className="gris3d">Ninguna abierta en este paso.</p>}
+        {pines.length === 0 && <p className="gris">Ninguna abierta en este paso.</p>}
         {pines.map(([, , largo, s]) => <p key={largo} className="ficha-pin"><i style={{ background: COLOR_SEMAFORO[s] }} />{largo}</p>)}
       </section>
 
       <section className="dui-card bg-base-200 px-3 py-2.5">
         <div className="m3d-kicker"><Bot /> Lo que hizo el agente aquí</div>
-        {historial.length === 0 && <p className="gris3d">Todavía nada.</p>}
+        {historial.length === 0 && <p className="gris">Todavía nada.</p>}
         <ol className="ficha-hist">
           {historial.map(({ i, p: q }) => <li key={i}><b>{i + 1} · {q.chip}</b> {q.hace}</li>)}
         </ol>
       </section>
-
-      {cam && (
-        <div className="flex gap-2">
-          <button className="dui-btn flex-1" onClick={() => abrir(puntoRed ? { tipo: "red", cam: puntoRed.id } : { tipo: "camara", titulo: cam.titulo })}><Camera /> Ver cámara (YOLO)</button>
-          {cam.escanea && <button className="dui-btn flex-1" onClick={() => abrir({ tipo: "escaner", titulo: cam.titulo })}><ScanLine /> Escanear</button>}
-        </div>
-      )}
     </div>
   );
 }

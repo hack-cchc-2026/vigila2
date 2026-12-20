@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Camera, CircleCheck, CircleHelp, PenLine, Play, RotateCcw } from "lucide-react";
-import { Corte, Mapa, COLOR } from "../modules/site-monitoring";
+import { CircleCheck, CircleHelp, PenLine, Play, RotateCcw } from "lucide-react";
+import { Corte, Mapa, COLOR } from "./site-map";
 import { askCaseManagement } from "../modules/case-management";
 import {
   DEMO_INICIAL, PASOS_DEMO, decidirDemo, responderDemo, supabase, useObraEnVivo,
@@ -141,7 +141,7 @@ function TarjetaPregunta({ p, responder, enVivo }: { p: Pregunta; responder: (r:
     <div className="dui-card tarjeta pregunta bg-base-100 shadow-sm">
       <div className="dui-card-body">
       <div className="kicker" style={{ color: bodega ? COLOR_AGENTE.bodega : COLOR_AGENTE.vigia }}>
-        {bodega ? "Bodega avisa" : <><Camera /> El Vigía pregunta</>}
+        {bodega ? "Bodega avisa" : <><CircleHelp /> La obra pregunta</>}
       </div>
       <p className="texto">{p.texto}</p>
       <div className="opciones">
@@ -177,7 +177,7 @@ function Leyenda() {
       {(["verde", "amarillo", "rojo"] as const).map((e) => (
         <span key={e}><i style={{ background: COLOR[e] }} />{{ verde: "sin problemas", amarillo: "en riesgo", rojo: "detenido o por detenerse" }[e]}</span>
       ))}
-      <span><Camera /> cámara · <CircleHelp /> pregunta abierta</span>
+      <span><CircleHelp /> pregunta abierta</span>
     </div>
   );
 }
