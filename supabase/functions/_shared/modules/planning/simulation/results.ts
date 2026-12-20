@@ -247,7 +247,7 @@ export function comparar(sim: Simulador) {
   };
 }
 
-// ─── exportación (para excel.py y resumen.md) ────────────────────────────────
+// ─── exportación (para excel.ts y resumen.md) ────────────────────────────────
 
 export function exportar(sim: Simulador, msTotal: number) {
   const validacion = validar(sim);
@@ -329,7 +329,7 @@ export function resumenMd(x: Exportacion): string {
     "# Simulación masiva · agente Restricciones",
     "",
     `Datos ficticios de la Obra A. Semilla ${c.semilla}, ${c.semanas} semanas (${c.desde} a ${c.hasta})${c.escenario ? `, escenario ${c.escenario}` : ", escenarios sorteados por semana"}.`,
-    "Generado con `simulacion/simular.ts`; el Excel sale de `simulacion/excel.py`.",
+    "Generado con `simulacion/simular.ts`; el Excel sale de `simulation/excel.ts`.",
     "",
     "## Volumen",
     "",
