@@ -112,25 +112,25 @@ export const PASOS_DEMO: { titulo: string; aplicar: (o: EstadoObra) => EstadoObr
     }),
   },
   {
-    titulo: "11:00 · La cámara del Acopio A ve salir un pallet",
+    titulo: "11:00 · El conteo del Acopio A muestra un pallet menos",
     aplicar: (o) => ({
       ...o,
       preguntas: [
         {
           id: "p-demo-1",
-          agente: "site-monitoring",
+          agente: "case-management",
           zone_id: "acopio-a",
           texto: "Salió 1 pallet de planchas de yeso-cartón del Acopio A y no estaba programado. ¿A dónde fue?",
           opciones: ["Piso 2", "Piso 3", "Otro"],
           respuesta: null,
         },
       ],
-      bitacora: [...o.bitacora, { hora: "11:00", agente: "site-monitoring", texto: "Cámara Acopio A: salida no programada (1 pallet ≈ 20 planchas)." }],
+      bitacora: [...o.bitacora, { hora: "11:00", agente: "inventory", texto: "Conteo Acopio A: salida no programada (1 pallet ≈ 20 planchas)." }],
     }),
   },
 ];
 
-/** Qué pasa cuando el capataz responde la pregunta del Vigía (demo). */
+/** Qué pasa cuando el capataz responde la pregunta de la obra (demo). */
 export function responderDemo(o: EstadoObra, id: string, respuesta: string): EstadoObra {
   const preguntas = o.preguntas.map((p) => (p.id === id ? { ...p, respuesta } : p));
   const inventario = o.inventario.map((i) =>

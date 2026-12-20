@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { CircleCheck, CirclePause, OctagonX, PenLine, TriangleAlert, Volume2 } from "lucide-react";
 import { PASOS, PEDIDO_CEMENTO, SEMANA, ZONAS, parosHasta } from "../demo/scenarios/libera";
-import type { EstadoHistoria } from "../modules/site-monitoring";
+import type { EstadoHistoria } from "./site-map";
 import { informeDelDia } from "../modules/case-management";
 import { estadoBodega } from "../modules/inventory";
 import { hablar } from "../integrations/voice/voice";

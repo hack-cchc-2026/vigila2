@@ -90,7 +90,7 @@ export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
                 <div>
                   <span>Losa P4 · Jueves</span>
                   <strong className="my-0.5 block text-lg text-base-content">{consumido ? "Losa terminada" : estado}</strong>
-                  <span>{b.pendiente ? "Proyección de cámara" : "Cemento de 25 kg"}</span>
+                  <span>{b.pendiente ? "Proyección del conteo" : "Cemento de 25 kg"}</span>
                 </div>
               </div>
               {saldo}

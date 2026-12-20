@@ -1,6 +1,6 @@
 // Simulación masiva del agente Restricciones (local, sin Supabase).
 // Recorre la Obra A día hábil a día hábil y hace de "resto del mundo": reunión semanal, Bodega,
-// responsables, capataces, cámara, jefe de obra que firma. Cada evento pasa por el agente real
+// responsables, capataces, conteo de Bodega, jefe de obra que firma. Cada evento pasa por el agente real
 // (`resolver`) con un repositorio en memoria instrumentado, y todo queda registrado para el Excel.
 import { Mission, Result, type EventType } from "../../../contracts/mission.ts";
 import { type Actividad, diasHabilesEntre, esHabil, leerPredecesoras, type Programa, sumarDiasHabiles } from "../gantt.ts";
@@ -603,10 +603,10 @@ export class Simulador {
           this.movimiento({ tipo: "desvio", material: n.material, unidad: n.unidad, cantidad, actividad: n.actividad, zona: destino, documento: "sin vale", registrado: false });
           const siguiente = this.necesidades.find((x) => x.material === n.material && x.fecha > this.hoy && !x.revisadaSim);
           if (siguiente) siguiente.desviado += cantidad;
-          // la cámara lo ve y el capataz lo confirma más tarde
+          // el conteo de Bodega lo detecta y el capataz lo confirma más tarde
           this.en(this.azar.entre(0, 2), async () => {
             this.mensaje("capataz", "respuesta", `Confirmo salida de ${cantidad} ${n.unidad} de ${n.material} a ${destino}`);
-            await this.llamar("outbound_movement_confirmed", { material: n.material, cantidad, destino, evidence: [`camara:${this.hoy}`] });
+            await this.llamar("outbound_movement_confirmed", { material: n.material, cantidad, destino, evidence: [`conteo:${this.hoy}`] });
           });
           continue;
         }

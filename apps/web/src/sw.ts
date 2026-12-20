@@ -1,12 +1,12 @@
 // Service worker de Vigila2 (PWA). Fuente en TypeScript; plugins/service-worker.ts lo sirve y lo emite como /sw.js.
-// Producción: la app, los planos y los modelos YOLO quedan guardados en el equipo (sirve con mala señal en obra).
-// Desarrollo (?mode=dev): solo deja pasar a la red, para no romper la recarga de Vite ni la red de cámaras.
+// Producción: la app y los planos quedan guardados en el equipo (sirve con mala señal en obra).
+// Desarrollo (?mode=dev): solo deja pasar a la red, para no romper la recarga de Vite.
 export {};
 declare const self: ServiceWorkerGlobalScope;
 
 const DEV = new URL(self.location.href).searchParams.get("mode") === "dev";
-const CACHE = "vigila2-v1";
-const GUARDAR = /^\/(assets|models|ort|icons|drawings)\//;
+const CACHE = "vigila2-v2";
+const GUARDAR = /^\/(assets|icons|drawings)\//;
 
 self.addEventListener("install", (e) => {
   void self.skipWaiting();
@@ -42,7 +42,7 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  // archivos estáticos y modelos: lo guardado primero, y se actualiza por detrás
+  // archivos estáticos: lo guardado primero, y se actualiza por detrás
   if (GUARDAR.test(url.pathname)) {
     e.respondWith(
       caches.open(CACHE).then(async (c) => {

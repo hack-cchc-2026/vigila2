@@ -16,8 +16,8 @@ Cópiala en la descripción del PR o en `ideas/modules/<module>.md`. Corta lo qu
 
 | # | Pantalla o estado | Por qué existe | Qué hace avanzar | Rama o recuperación |
 |---|---|---|---|---|
-| 1 | Captura | … | Foto | Sin permiso de cámara → subir archivo |
-| 2 | Agente leyendo | … | Respuesta del agente | Error → reintentar sin perder la foto |
+| 1 | Captura | … | Voz o toque | Sin permiso de micrófono → escribir o tocar una opción |
+| 2 | Agente trabajando | … | Respuesta del agente | Error → reintentar sin perder la captura |
 | 3 | Propuesta | … | «Confirmar» | «Corregir» edita en el lugar |
 | 4 | Cierre | … | — | «Deshacer» durante 5 s |
 

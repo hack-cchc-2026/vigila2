@@ -1,6 +1,6 @@
 ---
 name: implement-module
-description: Implementar o corregir un módulo de Vigila2. Usar cuando el pedido nombra site-monitoring, inventory, planning, document-processing o case-management.
+description: Implementar o corregir un módulo de Vigila2. Usar cuando el pedido nombra inventory, planning o case-management (con field-reports, reporting o whatsapp). site-monitoring y document-processing están retirados: no se implementan.
 ---
 
 # Implementar un módulo

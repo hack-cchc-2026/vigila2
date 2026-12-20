@@ -1,7 +1,7 @@
 /* Base styles. Colors come from the daisyUI theme (daisyui.css); the short aliases below
    keep the 2D map and older rules on the same palette. Typeface: Raleway via --font-sans. */
 :root {
-  --bg: var(--color-base-200); --ink: var(--color-base-content); --line: var(--color-base-300); --vigia: var(--color-primary);
+  --bg: var(--color-base-200); --ink: var(--color-base-content); --line: var(--color-base-300); --brand: var(--color-primary);
   --muted: color-mix(in oklab, var(--color-base-content) 62%, transparent);
   font-family: var(--font-sans); font-weight: 400; color: var(--ink); background: var(--bg);
 }

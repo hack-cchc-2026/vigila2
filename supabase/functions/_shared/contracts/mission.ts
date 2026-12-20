@@ -2,25 +2,19 @@
 import { z } from "npm:zod@3";
 
 export const Agent = z.enum([
-  "site-monitoring",
   "inventory",
   "planning",
-  "document-processing",
   "field-reports",
   "whatsapp",
 ]);
 export type Agent = z.infer<typeof Agent>;
 
 export const EventType = z.enum([
-  "stockpile_photo",
-  "outbound_movement_detected",
   "outbound_movement_confirmed",
   "question_created",
   "question_answered",
   "delivery_note_received",
   "voucher_recorded",
-  "qr_read",
-  "document_scanned",
   "stock_updated",
   "shortage_forecast",
   "weekly_meeting",
@@ -66,10 +60,8 @@ export const Result = z.object({
 export type Result = z.infer<typeof Result>;
 
 export const AGENT_ROUTE: Record<Agent, string> = {
-  "site-monitoring": "site-monitoring",
   inventory: "inventory",
   planning: "planning",
-  "document-processing": "document-processing",
   "field-reports": "field-reports",
   whatsapp: "whatsapp",
 };

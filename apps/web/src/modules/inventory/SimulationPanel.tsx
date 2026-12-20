@@ -35,7 +35,7 @@ function Acciones({ estado: e, enviar, enviando }: Control) {
         <Cantidad etiqueta="Sacos reservados" inicial={0} min={0} max={e.stock}
           boton="Iniciar simulación" aceptar={(reserva) => enviar({ tipo: "iniciar", reserva })} />
       </> : e.fase === "salida" ? <>
-        <p>La cámara ve {e.observada} sacos menos. El saldo no cambia hasta verificar la salida.</p>
+        <p>El conteo de Bodega da {e.observada} sacos menos. El saldo no cambia hasta verificar la salida.</p>
         <div role="status">
           {e.whatsapp === "enviando" && "Consultando al capataz por WhatsApp…"}
           {e.whatsapp === "pendiente" && <>Esperando al capataz por WhatsApp · <b>{e.version.slice(0, 8).toUpperCase()}</b></>}
@@ -59,7 +59,7 @@ function Acciones({ estado: e, enviar, enviando }: Control) {
         : e.fase === "rechazada" ? <p>Pedido rechazado. El faltante sigue abierto.</p>
         : <>
           <p>{e.pausada ? "Reloj en pausa." : e.porRecibir ? `En camino: ${e.porRecibir} sacos. Esperando guía…`
-            : e.fase === "revision" ? "Esperando la primera guía…" : "Verificando el acopio con la cámara simulada…"}</p>
+            : e.fase === "revision" ? "Esperando la primera guía…" : "Verificando el acopio con el conteo simulado…"}</p>
           <button className="dui-btn dui-btn-outline dui-btn-sm" onClick={() => enviar({ tipo: e.pausada ? "reanudar" : "pausar" })}>
             {e.pausada ? "Reanudar" : "Pausar"}
           </button>

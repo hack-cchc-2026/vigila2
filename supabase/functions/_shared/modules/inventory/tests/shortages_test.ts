@@ -51,9 +51,9 @@ Deno.test("al faltar cubicación se consulta a la OT, sin inventar ni proponer",
   equal(r.humanAction, "none");
 });
 
-Deno.test("una foto o una cantidad en el evento no sustituye el movimiento confirmado", async () => {
+Deno.test("una cantidad en el evento no sustituye el movimiento confirmado", async () => {
   const context = { cantidad: 999, confirmado: true };
-  const r = await resolve({ ...mission, request: "document_scanned", context }, read);
+  const r = await resolve({ ...mission, request: "delivery_note_received", context }, read);
   equal(r.data.estado, "por_confirmar");
   equal(r.data.disponible, undefined);
 });

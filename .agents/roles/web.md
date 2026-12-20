@@ -18,7 +18,7 @@ Presentar el estado de la obra. La regla oficial vive en el servidor.
 - No importar archivos internos de otro módulo.
 - No meter SDK de servidor, claves ni código Deno en la web.
 - Textos para la persona en español. Identificadores en inglés.
-- No identificar personas en cámara.
+- No identificar personas.
 
 ## Interfaz (daisyUI 5)
 
@@ -26,8 +26,8 @@ Presentar el estado de la obra. La regla oficial vive en el servidor.
 - Cómo aplicarla en este repo: `.skills/daisyui-vigila2/SKILL.md`. Iconos: solo `lucide-react`.
 - Flujos, estados y firmas: `.skills/ux-workflows/SKILL.md`.
 - Documentación oficial de daisyUI: MCP `daisyui-gitmcp` (`.mcp.json`).
-- No usar `dui-modal`: la web ya tiene `.modal` para cámara y escáner.
-- daisyUI para barras, tarjetas, botones, tablas y formularios; no para mapas SVG, canvas 3D, YOLO ni planos.
+- Diálogos: `<dialog>` nativo (ver `.skills/ux-workflows/SKILL.md`); no usar `dui-modal`.
+- daisyUI para barras, tarjetas, botones, tablas y formularios; no para mapas SVG, canvas 3D ni planos.
 - No activar Preflight de Tailwind (rompe los mapas). No instalar otra librería de UI ni otra fuente.
 
 ## Verificación
@@ -40,4 +40,4 @@ npm --prefix apps/web run build
 node apps/web/tests/navigation.ts
 ```
 
-Abrir `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=3d&scanner=1` y `?sender`.
+Abrir `?view=2d`, `?view=3d` y `?view=dashboard`.

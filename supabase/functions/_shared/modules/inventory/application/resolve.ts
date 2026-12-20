@@ -25,7 +25,7 @@ const requests = new Set([
   "prepare_order",
   "query",
 ]);
-const events = new Set(["outbound_movement_confirmed", "delivery_note_received", "document_scanned", "voucher_recorded"]);
+const events = new Set(["outbound_movement_confirmed", "delivery_note_received", "voucher_recorded"]);
 type Reply = Omit<Result, "caseId" | "agent">;
 
 export async function resolve(mission: Mission, read: () => Promise<DatosBodega>): Promise<Reply> {
@@ -67,7 +67,7 @@ export async function resolve(mission: Mission, read: () => Promise<DatosBodega>
     const movement = data.movimientos.find((m) => m.id === filter.movimientoId);
     const outbound = request === "outbound_movement_confirmed" || request === "voucher_recorded";
     if (
-      !movement || !respaldado(movement) || (request !== "document_scanned" && outbound !== (movement.cantidad < 0)) ||
+      !movement || !respaldado(movement) || outbound !== (movement.cantidad < 0) ||
       (filter.material && movement.material !== filter.material) ||
       (filter.acopioId && movement.zone_id !== filter.acopioId)
     ) {
