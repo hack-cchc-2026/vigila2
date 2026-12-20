@@ -180,7 +180,7 @@ Correspondencia entre la base `bf0e996` y el árbol vigente. Los originales de l
 | ideas/recursos/B_Condominio_Parque_Los_Boldos_3p/02_Carta_Gantt_B_Condominio_Parque_Los_Boldos.xlsx | ideas/sources/site-b/schedule.xlsx |
 | ideas/recursos/B_Condominio_Parque_Los_Boldos_3p/02_Carta_Gantt_B_Condominio_Parque_Los_Boldos_MSProject.xml | ideas/sources/site-b/schedule.xml |
 | scripts/conectar-kapso.mjs | scripts/connect-kapso.mjs |
-| supabase/functions/restricciones/extraer_gantt.py | scripts/extract_schedule.py |
+| supabase/functions/restricciones/extraer_gantt.py | scripts/extract_schedule.ts |
 | supabase/functions/_shared/agente.ts | retirado |
 | — | supabase/functions/_shared/contracts/mission.ts |
 | supabase/functions/_shared/contrato.ts | retirado |
@@ -225,7 +225,7 @@ Correspondencia entre la base `bf0e996` y el árbol vigente. Los originales de l
 | supabase/functions/restricciones/reglas.ts | supabase/functions/_shared/modules/planning/rules.ts |
 | supabase/functions/restricciones/simulacion/README.md | supabase/functions/_shared/modules/planning/simulation/README.md |
 | supabase/functions/restricciones/simulacion/catalogo.ts | supabase/functions/_shared/modules/planning/simulation/catalog.ts |
-| supabase/functions/restricciones/simulacion/excel.py | supabase/functions/_shared/modules/planning/simulation/excel.py |
+| supabase/functions/restricciones/simulacion/excel.py | supabase/functions/_shared/modules/planning/simulation/excel.ts |
 | supabase/functions/restricciones/simulacion/salida/.gitignore | supabase/functions/_shared/modules/planning/simulation/output/.gitignore |
 | supabase/functions/restricciones/simulacion/salida/Simulacion_Vigila2_Obra_A.xlsx | supabase/functions/_shared/modules/planning/simulation/output/Vigila2_Site_A_Simulation.xlsx |
 | supabase/functions/restricciones/simulacion/salida/masivo/resumen.md | supabase/functions/_shared/modules/planning/simulation/output/bulk/summary.md |

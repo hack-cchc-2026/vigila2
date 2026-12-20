@@ -1,7 +1,7 @@
 # Simulación masiva · agente Restricciones
 
 Datos ficticios de la Obra A. Semilla 2027, 52 semanas (2027-08-02 a 2028-07-28), escenarios sorteados por semana.
-Generado con `simulacion/simular.ts`; el Excel sale de `simulacion/excel.py`.
+Generado con `simulacion/simular.ts`; el Excel sale de `simulation/excel.ts`.
 
 ## Volumen
 

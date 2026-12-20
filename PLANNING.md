@@ -256,7 +256,7 @@ Workflow previsto: `.github/workflows/release-gate.yml`, manual (`workflow_dispa
 | Módulo | Rutas | Validación local |
 |---|---|---|
 | M2 `inventory` | `supabase/functions/inventory/` · `_shared/modules/inventory/` · `apps/web/src/modules/inventory/` | `deno check supabase/functions/inventory/index.ts` · `deno test supabase/functions/_shared/modules/inventory/` |
-| M3 `planning` | `supabase/functions/planning/` · `_shared/modules/planning/` · `apps/web/src/modules/planning/` · `scripts/extract_schedule.py` | `deno check supabase/functions/planning/index.ts` · `deno test supabase/functions/_shared/modules/planning/` |
+| M3 `planning` | `supabase/functions/planning/` · `_shared/modules/planning/` · `apps/web/src/modules/planning/` · `scripts/extract_schedule.ts` | `deno check supabase/functions/planning/index.ts` · `deno test supabase/functions/_shared/modules/planning/` |
 | M5 `case-management` | `supabase/functions/{case-management,field-reports,reporting,whatsapp}/` · `_shared/modules/case-management/` · `apps/web/src/modules/case-management/` · `apps/web/src/integrations/{whatsapp,voice}/` · `scripts/connect-kapso.mts` | `deno check` de las cuatro rutas · `deno test supabase/functions/_shared/modules/case-management/` |
 | Contrato | `_shared/contracts/` · `_shared/infrastructure/` · `supabase/migrations/` · `supabase/seed.sql` | Suite completa |
 | Web común | `apps/web/src/{main.tsx,app/,shared/,demo/}` · `apps/web/{package.json,vite.config.ts,tsconfig.json,index.html,plugins/,public/}` · `apps/web/tests/` | `npm run build` · `node --test apps/web/tests/site-environment.test.ts` · `node apps/web/tests/navigation.ts` |
