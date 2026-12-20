@@ -7,13 +7,15 @@ function makeStore(pending: {
   id: string;
   case_id: string | null;
   zone_id: string | null;
+  text?: string | null;
+  options?: unknown;
   answered_at: string | null;
 } | null) {
   const calls: string[] = [];
   const store: ReplyStore = {
     findPendingQuestion: () => Promise.resolve(pending),
-    confirmExit: ({ reference, quantity, destination }) => {
-      calls.push(`confirm:${reference}:${quantity}:${destination}`);
+    confirmExit: ({ material, reference, quantity, destination }) => {
+      calls.push(`confirm:${material}:${reference}:${quantity}:${destination}`);
       return Promise.resolve();
     },
     discardExit: ({ reference }) => {
@@ -34,11 +36,12 @@ Deno.test("rejects missing or invalid token with 403", async () => {
   assertEquals(res.status, 403);
 });
 
-Deno.test("confirms pending foreman reply and returns 204", async () => {
+Deno.test("confirms pending foreman reply and infers cement from question text", async () => {
   const { store, calls } = makeStore({
     id: "a1b2c3d4-0000-0000-0000-000000000001",
     case_id: "a1b2c3d4-0000-0000-0000-000000000001",
     zone_id: "acopio-a",
+    text: "En Acopio A se ven 15 sacos de cemento menos.",
     answered_at: null,
   });
   const req = new Request("http://localhost/inventory", {
@@ -48,7 +51,7 @@ Deno.test("confirms pending foreman reply and returns 204", async () => {
   });
   const res = await handleForemanReply(req, { expectedToken: TOKEN, store });
   assertEquals(res.status, 204);
-  assertEquals(calls, ["confirm:A1B2C3D4:15:P2"]);
+  assertEquals(calls, ["confirm:cemento-especial-25kg:A1B2C3D4:15:P2"]);
 });
 
 Deno.test("returns 409 when question is already answered", async () => {
