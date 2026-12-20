@@ -2,7 +2,7 @@
 project: vigila2
 status: planned
 scope: team, modules, branches, validation, release, module removal
-flow: feature/<module> -> develop -> main
+flow: feature/<module> | chore/* | hotfix/* -> main (PR)
 modules: [inventory, planning, case-management]
 removed_modules: [site-monitoring, document-processing]
 related: [AGENTS.md, REMATCH.md]
@@ -102,29 +102,31 @@ Migraciones y `seed.sql` no nombran a los agentes retirados: no requieren cambio
 
 ### 3.2. Reglas del retiro
 
-- Un solo PR `chore/remove-site-monitoring-document-processing` → `develop`, sin lógica nueva de ningún módulo.
+- Un solo PR `chore/remove-site-monitoring-document-processing` → `main`, sin lógica nueva de ningún módulo.
 - **Antes** de abrirlo se fusionan los trabajos en curso que tocan esas carpetas (ya hecho: `refactor/raleway-daisyui`, `feat/web-lucide-icons` y `restricts` están en `main`). Si no, el retiro pisa esos cambios.
 - Aprueban Mauricio (arquitectura) y Exequiel (web común); Matías revisa el contrato.
-- Listo cuando: `rg "site-monitoring|document-processing"` solo aparece en `ideas/` como historia, y la puerta 2 (§6.2) pasa completa.
+- Listo cuando: `rg "site-monitoring|document-processing"` solo aparece en `ideas/` como historia, y las validaciones de la puerta 2 (§6.2) pasan, a mano mientras no exista la CI (B05).
 
 ## 4. Estructura de ramas
 
+No hay rama de integración: todo llega a `main` por PR.
+
 ```text
-main                              producción · solo recibe develop o hotfix/*
-└── develop                       integración · recibe feature/*, task/*, chore/*
-    ├── feature/inventory             Cristofer
-    ├── feature/planning              Mauricio
-    └── feature/case-management       Matías
+main                              producción · recibe PR de feature/*, chore/* y hotfix/*
+├── feature/inventory             Cristofer
+├── feature/planning              Mauricio
+├── feature/case-management       Matías
+├── chore/<topic>                 web común, contrato, CI, retiro, docs
+└── hotfix/<topic>                urgencias
 ```
 
 | Rama | Vida | Nace de | Se fusiona en | Quién escribe |
 |---|---|---|---|---|
 | `main` | Permanente | — | — | Nadie directo: solo PR |
-| `develop` | Permanente | `main` | `main` (PR de release) | Nadie directo: solo PR |
-| `feature/<module>` | Durante el proyecto | `develop` | `develop` | Dueño y apoyo |
+| `feature/<module>` | Durante el proyecto | `main` | `main` | Dueño y apoyo |
 | `task/<module>-<topic>` | Corta, opcional | `feature/<module>` | `feature/<module>` | Dueño o apoyo |
-| `chore/<topic>` | Corta | `develop` | `develop` | Web común, contrato, CI, retiro (§3), docs |
-| `hotfix/<topic>` | Corta | `main` | `main` y luego `develop` | Cualquiera, con revisión |
+| `chore/<topic>` | Corta | `main` | `main` | Web común, contrato, CI, retiro (§3), docs |
+| `hotfix/<topic>` | Corta | `main` | `main` | Cualquiera, con revisión |
 
 **Nombres:** inglés y `kebab-case`. No crear `feature/inventory/<algo>` (Git no admite ambas a la vez): usar `task/inventory-<topic>`. Las ramas `feature/site-monitoring` y `feature/document-processing` no se crean.
 
@@ -136,19 +138,16 @@ flowchart BT
     F3["feature/planning<br/>Mauricio"]
     F5["feature/case-management<br/>Matías"]
     C["chore/*<br/>web común · contrato · retiro"]
-    G1{"Puerta 1<br/>CI del módulo + revisión"}
-    DEV["develop<br/>integración"]
-    G2{"Puerta 2<br/>suite completa + demo + 2 firmas"}
-    MAIN["main<br/>producción"]
     HF["hotfix/*"]
+    G1{"Puerta 1<br/>CI + revisión"}
+    MAIN["main<br/>producción"]
+    G2{"Puerta 2<br/>suite completa + demo + 2 firmas"}
+    TAG["Etiqueta vYYYY.MM.DD-N"]
 
-    F2 & F3 & F5 & C --> G1
-    G1 -->|PR aprobado| DEV
-    DEV --> G2
-    G2 -->|PR de release| MAIN
-    MAIN -.->|urgencia| HF
-    HF -.->|PR| MAIN
-    MAIN -.->|back-merge| DEV
+    F2 & F3 & F5 & C & HF --> G1
+    G1 -->|PR aprobado| MAIN
+    MAIN --> G2
+    G2 -->|release| TAG
 ```
 
 ### 5.1. Día a día
@@ -156,31 +155,31 @@ flowchart BT
 ```bash
 git fetch origin
 git switch feature/inventory
-git merge origin/develop          # antes de empezar y antes de abrir el PR
+git merge origin/main             # antes de empezar y antes de abrir el PR
 # ...commits pequeños (Conventional Commits en inglés)...
 git push origin feature/inventory
-gh pr create --base develop --head feature/inventory --title "feat(inventory): <what changes>"
+gh pr create --base main --head feature/inventory --title "feat(inventory): <what changes>"
 ```
 
 - Sincroniza con `merge`, no con `rebase`: `git push --force` está prohibido.
-- Un PR a `develop` por bloque terminado y probado. Tras cada fusión, los demás hacen `git merge origin/develop`.
+- Un PR a `main` por bloque terminado y probado. Tras cada fusión, los demás hacen `git merge origin/main`.
 
 ### 5.2. Release
 
-1. Se congela `develop` mientras corre la puerta 2.
-2. PR `develop` → `main` titulado `release: <fecha> · <resumen>` con la plantilla de §6.2.
-3. Si algo falla, el arreglo entra a `develop` y se repite la puerta.
-4. Merge commit y etiqueta `vYYYY.MM.DD-N`. Despliegue (§8) y humo en producción.
+1. Se avisa en el equipo y nadie fusiona en `main` mientras corre la puerta 2.
+2. Se corre la puerta 2 (§6.2) sobre el último commit de `main` y se llena la plantilla de §6.2 en las notas del release.
+3. Si algo falla, el arreglo entra a `main` por PR (puerta 1) y se repite la puerta 2.
+4. Etiqueta `vYYYY.MM.DD-N` sobre ese commit. Despliegue (§8) y humo en producción.
 
 ### 5.3. Hotfix
 
-`hotfix/<topic>` nace de `main`, pasa la puerta 2 reducida (checks completos, una firma) y se fusiona en `main`. Enseguida, PR `main` → `develop`.
+`hotfix/<topic>` nace de `main`, pasa la puerta 1 con la suite completa y se fusiona en `main`. Si va a producción de inmediato, se etiqueta con la puerta 2 reducida (checks completos, una firma).
 
 ### 5.4. Cambios de contrato
 
 `supabase/functions/_shared/contracts/`, `supabase/migrations/*` y `supabase/seed.sql` afectan a los tres módulos.
 
-- Rama `chore/contract-<topic>` desde `develop`, PR propio, sin lógica de módulo. El retiro (§3) es la única excepción: cambia `mission.ts` dentro de su propio PR.
+- Rama `chore/contract-<topic>` desde `main`, PR propio, sin lógica de módulo. El retiro (§3) es la única excepción: cambia `mission.ts` dentro de su propio PR.
 - Aprueban los dueños afectados (CODEOWNERS, §9). La CI corre la suite completa.
 
 ### 5.5. Estrategia de fusión
@@ -188,19 +187,18 @@ gh pr create --base develop --head feature/inventory --title "feat(inventory): <
 | PR | Estrategia |
 |---|---|
 | `task/*` → `feature/*` | Squash |
-| `feature/*` y `chore/*` → `develop` | Merge commit |
-| `develop` → `main` | Merge commit |
-| `hotfix/*` → `main` | Merge commit |
+| `feature/*`, `chore/*` y `hotfix/*` → `main` | Merge commit |
 
 ## 6. Validaciones
 
-### 6.1. Puerta 1 · `feature/*` → `develop`
+### 6.1. Puerta 1 · PR → `main`
 
-Workflow previsto: `.github/workflows/ci.yml`, en `push` a `feature/**` y `pull_request` hacia `develop`. Corre los trabajos de los módulos cuyas rutas cambiaron (§7) más los comunes.
+Workflow previsto: `.github/workflows/ci.yml`, en `push` a `feature/**` y `pull_request` hacia `main`. Corre los trabajos de los módulos cuyas rutas cambiaron (§7) más los comunes. Mientras no exista (B05), el autor corre los mismos comandos a mano y pega el resultado en el PR.
 
 | Control | Comando o regla | Bloquea |
 |---|---|---|
-| Rama de origen | Solo `feature/*`, `task/*`, `chore/*` o `main` (back-merge) | Sí |
+| Rama de origen | Solo `feature/*`, `chore/*` o `hotfix/*` | Sí |
+| Rama al día | `git merge-base --is-ancestor origin/main HEAD` | Sí |
 | Tipos | `npx -y deno@2 check` de las rutas del módulo | Sí |
 | Pruebas | `npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys <rutas del módulo>` | Sí |
 | Web | `npm ci && npm run build` en `apps/web`, si cambió `apps/web/**` | Sí |
@@ -211,14 +209,13 @@ Workflow previsto: `.github/workflows/ci.yml`, en `push` a `feature/**` y `pull_
 
 **Lista del autor:** corrí las validaciones · probé el caso de la demo · sin datos personales reales · textos para la persona en español · avisé si cambié un contrato · no agregué código a módulos retirados.
 
-### 6.2. Puerta 2 · `develop` → `main`
+### 6.2. Puerta 2 · Release sobre `main`
 
-Workflow previsto: `.github/workflows/release-gate.yml`, en `pull_request` hacia `main`. Corre todo.
+Workflow previsto: `.github/workflows/release-gate.yml`, manual (`workflow_dispatch`) sobre `main` antes de etiquetar. Corre todo.
 
 | Control | Detalle | Bloquea |
 |---|---|---|
-| Origen | Solo `develop` o `hotfix/*` | Sí |
-| `develop` al día | `git merge-base --is-ancestor origin/main HEAD` | Sí |
+| Origen | Último commit de `main` | Sí |
 | Tipos | `npx -y deno@2 check` de las seis rutas (§7) | Sí |
 | Pruebas Deno | `npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/` | Sí |
 | Web | `npm ci && npm run build` · `node --test apps/web/tests/site-environment.test.ts` · `node apps/web/tests/navigation.ts` | Sí |
@@ -229,14 +226,14 @@ Workflow previsto: `.github/workflows/release-gate.yml`, en `pull_request` hacia
 | Sin módulos retirados | `rg "site-monitoring\|document-processing" supabase apps` vacío | Sí |
 | Secretos | `gitleaks` sobre todo el árbol | Sí |
 | Demo guiada | Diego recorre `?view=2d`, `?view=3d` y `?view=dashboard` | Sí |
-| Revisión | 2 aprobaciones de dueños distintos | Sí |
+| Firmas | Visto bueno de 2 dueños distintos en las notas del release | Sí |
 
-**Plantilla del PR de release:**
+**Plantilla de las notas del release:**
 
 ```markdown
 ## Release <fecha>
 - Módulos: M2 inventory · M3 planning · M5 case-management
-- PR fusionados en develop desde el último release: #…
+- PR fusionados en main desde el último release: #…
 - Cambios de contrato o migraciones: sí / no (cuáles)
 - Estado por caso de la demo: live / demo / pending
 - Riesgos conocidos y cómo revertir:
@@ -275,7 +272,7 @@ npx -y deno@2 check supabase/functions/inventory/index.ts supabase/functions/pla
 | Entorno | Rama | Base y funciones | Web | Secretos |
 |---|---|---|---|---|
 | Local | `feature/*` | `npx supabase start` + `functions serve` | `npm run dev` | `.env` local, nunca en Git |
-| CI | PR a `develop` y `main` | Supabase local en el runner | `npm run build` | Ninguno real: modo demo |
+| CI | PR a `main` | Supabase local en el runner | `npm run build` | Ninguno real: modo demo |
 | Producción | `main` | Proyecto Supabase de la obra | Web publicada | `npx supabase secrets set`, solo la persona autorizada |
 
 El despliegue es manual. Automatizarlo desde `main` requiere secretos en el repositorio y aprobación del equipo.
@@ -284,16 +281,16 @@ El despliegue es manual. Automatizarlo desde `main` requiere secretos en el repo
 
 Rulesets del repositorio (requiere administrador).
 
-| Regla | `main` | `develop` | `feature/*` |
-|---|---|---|---|
-| Solo por PR | Sí | Sí | No |
-| Checks obligatorios | `release-gate` | `ci` | `ci` informativo |
-| Aprobaciones | 2 | 1 | — |
-| CODEOWNERS obligatorio | Sí | Sí | — |
-| Descartar aprobaciones con commits nuevos | Sí | Sí | — |
-| Rama al día antes de fusionar | Sí | Sí | — |
-| Bloquear `force push` y borrado | Sí | Sí | Sí |
-| Fusión permitida | Merge commit | Merge commit | — |
+| Regla | `main` | `feature/*` |
+|---|---|---|
+| Solo por PR | Sí | No |
+| Checks obligatorios | `ci` | `ci` informativo |
+| Aprobaciones | 1 (2 si toca el contrato) | — |
+| CODEOWNERS obligatorio | Sí | — |
+| Descartar aprobaciones con commits nuevos | Sí | — |
+| Rama al día antes de fusionar | Sí | — |
+| Bloquear `force push` y borrado | Sí | Sí |
+| Fusión permitida | Merge commit | — |
 
 **`.github/CODEOWNERS` previsto** (usuarios de GitHub; sin correos ni teléfonos):
 
@@ -330,7 +327,7 @@ En CODEOWNERS gana la última regla que coincide: por eso `apps/web/` va primero
 | Elemento | Estado |
 |---|---|
 | `main` | Rama predeterminada · incluye Raleway + daisyUI (PR #58), iconos Lucide y la skill `ux-workflows` |
-| `develop` y `feature/*` | **No existen en el remoto.** Hoy todo llega a `main` por PR desde ramas de tarea |
+| `feature/*` | **No existen en el remoto.** Hoy todo llega a `main` por PR desde ramas de tarea. No se usa rama `develop` |
 | GitHub Actions, CODEOWNERS, plantillas, rulesets | No existen |
 | Módulos en el código | Los cinco siguen presentes (`supabase/functions/` y `apps/web/src/modules/`) |
 | Trabajo en curso que toca módulos retirados | Ninguno: `refactor/raleway-daisyui`, `feat/web-lucide-icons` y `restricts` ya están en `main` |
@@ -343,13 +340,13 @@ En CODEOWNERS gana la última regla que coincide: por eso `apps/web/` va primero
 |---|---|---|---|---|
 | B01 | — | Confirmar el retiro de M1 y M4, la reasignación (§2.2) y los usuarios de GitHub | Todos | Tablas §2 confirmadas |
 | B02 | — | ~~Fusionar `refactor/raleway-daisyui`, `feat/web-lucide-icons` y `restricts` en `main`~~ **Hecho** | Exequiel · Mauricio | Sin trabajo vivo sobre módulos retirados |
-| B03 | B01, B02 | PR de retiro (§3) | Mauricio · Exequiel (web) · Matías (contrato) | Puerta 2 en verde y `rg` vacío |
-| B04 | B03 | Crear `develop` desde `main` y las tres ramas `feature/<module>` | Mauricio | Cuatro ramas en el remoto |
+| B03 | B01, B02 | PR de retiro (§3) → `main` | Mauricio · Exequiel (web) · Matías (contrato) | Comandos de §6.2 en verde (a mano) y `rg` vacío |
+| B04 | B03 | Crear las tres ramas `feature/<module>` desde `main` | Mauricio | Tres ramas en el remoto |
 | B05 | B04 | `ci.yml`, `release-gate.yml`, `CODEOWNERS` y plantillas por `chore/ci` | Mauricio · Matías | Workflows corren en un PR de prueba |
 | B06 | B05 | Prueba de contrato de resultados y humo de la demo | Cada dueño su agente · Cristofer las cifras | Ambas en la puerta 2 |
-| B07 | B01, B05 | Rulesets de §9 | Administrador | Push directo a `main` o `develop` rechazado |
+| B07 | B01, B05 | Rulesets de §9 | Administrador | Push directo a `main` rechazado |
 | B08 | B03 | Actualizar `AGENTS.md`, `REMATCH.md`, `.skills/`, `.agents/` e `ideas/` a tres módulos | Diego · Mauricio | Sin referencias vigentes a M1 ni M4 |
-| B09 | B03–B07 | Release `develop` → `main` con puerta 2 completa | Todos · Diego guía la demo | Etiqueta `v2026.12.20-1` |
+| B09 | B03–B07 | Release sobre `main` con puerta 2 completa | Todos · Diego guía la demo | Etiqueta `v2026.12.20-1` |
 | B10 | B09 | Pasar este documento a `status: active` | Mauricio | Sin reglas de Git contradictorias |
 
 ### 10.3. Calendario hasta la entrega
@@ -360,7 +357,7 @@ Entrega: domingo 20-dic-2026 antes de las 14:00.
 |---|---|
 | Domingo, primera hora | B01–B03: confirmar, fusionar trabajo en curso, retirar módulos |
 | Domingo, mañana | B04–B08 e integración continua; release intermedio si la puerta 2 está en verde |
-| Domingo, 12:00 | **Congelamiento:** último release a `main` |
+| Domingo, 12:00 | **Congelamiento:** último release (etiqueta) sobre `main` |
 | 12:00–14:00 | Solo `hotfix/*`. Ensayo de la demo sobre `main` |
 
 Si a las 10:00 B03 no está en verde, se entrega con los cinco módulos y el retiro queda como primer trabajo posterior: la demo no se arriesga por limpieza.
