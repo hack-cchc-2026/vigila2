@@ -1,6 +1,7 @@
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import Raiz from "./app/Root";
+import "@fontsource-variable/raleway";
 import "./app/daisyui.css";
 import "./app/styles.css";
 

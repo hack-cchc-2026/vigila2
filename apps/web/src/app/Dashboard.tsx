@@ -8,7 +8,7 @@ import { hablar } from "../integrations/voice/voice";
 import { WhatsApp } from "../integrations/whatsapp/WhatsAppPanel";
 import "./dashboard.css";
 
-const SERIE = "#338ced"; // un solo color de serie (dataviz, modo oscuro)
+const SERIE = "#362AEE"; // un solo color de serie: primario de la marca
 const ESTADO = { liberadas: "#0aac23", enRiesgo: "#fbb315", vencidas: "#dc3c3d" } as const; // paleta de estado
 
 type Tip = { x: number; y: number; texto: string } | null;
@@ -37,11 +37,11 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
   const maxHH = Math.max(1, ...porZona.map((x) => x.hh));
 
   return (
-    <div className="dash" data-theme="vigila2-noche">
+    <div className="dash">
       <div className="dash-principal">
         <header className="dash-cab">
           <div>
-            <div className="m3d-kicker">Semana 23 · faena de Libera (ficticia)</div>
+            <div className="dash-kicker">Semana 23 · faena de Libera (ficticia)</div>
             <h1>¿Cómo vamos?</h1>
             <p className="dash-sub">Al paso {paso + 1} · {p.chip}: {p.titulo}</p>
           </div>
@@ -53,7 +53,7 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
           </div>
         </header>
 
-        <section className="dui-stats dash-kpis shadow">
+        <section className="dui-stats dash-kpis shadow-sm">
           <Kpi valor={`${r.liberadas}/${r.total}`} etiqueta="restricciones liberadas" detalle={`${Math.round((r.liberadas / r.total) * 100)} %`} />
           <Kpi valor={String(r.vencidas)} etiqueta="vencidas" estado={r.vencidas ? "⛔" : "✅"} />
           <Kpi valor={`${hhAbiertas}`} etiqueta="HH detenidas abiertas" detalle={`${hhTotal} HH en la semana`} estado={hhAbiertas ? "⏸" : "✅"} />
@@ -96,14 +96,14 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
               <table className="dui-table"><thead><tr><th>Zona</th><th>HH</th><th>Causa</th><th>Estado</th></tr></thead><tbody>
                 {paros.map((x) => <tr key={x.causa}><td>{ZONAS.find((z) => z.id === x.zona)!.nombre}</td><td>{x.horas * x.personas}</td><td>{x.causa}</td><td>{x.abierto ? "abierto" : "resuelto"}</td></tr>)}
               </tbody></table>
-            ) : porZona.length === 0 ? <p className="gris3d">Sin paros.</p> : (
+            ) : porZona.length === 0 ? <p className="gris">Sin paros.</p> : (
               <div className="dash-hbarras">
                 {porZona.map((x) => (
                   <div key={x.zona.id} className="hb" onMouseMove={(e) => mover(e, `${x.zona.nombre}: ${x.hh} HH · ${paros.filter((q) => q.zona === x.zona.id).map((q) => q.causa).join("; ")}`)} onMouseLeave={() => setTip(null)}>
                     <span className="hb-nom">{x.zona.nombre.split(" · ")[0]}</span>
                     <span className="hb-pista"><i style={{ width: `${(x.hh / maxHH) * 100}%`, background: SERIE }} /></span>
                     <b>{x.hh}</b>
-                    <em className={x.abierto ? "abierto" : ""}>{x.abierto ? "⏸ abierto" : "✔ resuelto"}</em>
+                    <span className={`dui-badge dui-badge-sm ${x.abierto ? "dui-badge-warning" : "dui-badge-success dui-badge-soft"}`}>{x.abierto ? "⏸ abierto" : "✔ resuelto"}</span>
                   </div>
                 ))}
                 <p className="dash-nota">El paro de la losa P4 no aparece: es el que el agente evitó.</p>
@@ -147,7 +147,7 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
 
 function Kpi({ valor, etiqueta, detalle, estado }: { valor: string; etiqueta: string; detalle?: string; estado?: string }) {
   return (
-    <div className="dui-stat kpi">
+    <div className="dui-stat">
       <div className="dui-stat-value">{estado && <span>{estado}</span>}{valor}</div>
       <div className="dui-stat-title">{etiqueta}</div>
       {detalle && <div className="dui-stat-desc">{detalle}</div>}

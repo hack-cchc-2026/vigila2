@@ -24,7 +24,7 @@ export default function Raiz() {
   };
   return (
     <>
-      <nav className="vistas" data-theme="vigila2-noche">
+      <nav className="vistas">
         <div role="tablist" className="dui-tabs dui-tabs-box">
           {([
             ["2d", "🗺️ Mapa 2D · Vigía"],

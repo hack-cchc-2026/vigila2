@@ -32,30 +32,30 @@ export function WhatsApp({ paso, firmados }: { paso: number; firmados: Record<nu
   };
 
   return (
-    <aside className="wa" data-theme="vigila2-noche">
+    <aside className="wa">
       <div className="wa-cab">
-        <span className="wa-avatar">V2</span>
+        <div className="dui-avatar dui-avatar-placeholder"><div className="w-9 rounded-full bg-base-100 text-primary"><span className="text-xs font-extrabold">V2</span></div></div>
         <div><b>Vigila2 · Obra</b><small>número de la obra · {hayVivo ? "en vivo (base de datos)" : "demo"}</small></div>
       </div>
       <div className="wa-chat">
         {msgs.map((m, i) => (
-          <div key={i} className={`dui-chat ${m.de === "yo" ? "dui-chat-end" : "dui-chat-start"} wa-msg ${m.de}`}>
+          <div key={i} className={`dui-chat ${m.de === "yo" ? "dui-chat-end" : "dui-chat-start"}`}>
             {m.voz && <span className="wa-voz">🎙 nota de voz · transcrita</span>}
-            <p className="dui-chat-bubble">{m.texto}</p>
+            <p className={`dui-chat-bubble ${m.de === "yo" ? "dui-chat-bubble-primary" : ""}`}>{m.texto}</p>
             <small className="dui-chat-footer">{m.hora}{m.de === "yo" ? " ✓✓" : ""}</small>
           </div>
         ))}
-        {oyendo && <div className="dui-chat dui-chat-end wa-msg yo grabando"><span className="wa-voz">🎙 grabando…</span><p className="dui-chat-bubble">{parcial || "…"}</p></div>}
+        {oyendo && <div className="dui-chat dui-chat-end wa-grabando"><span className="wa-voz">🎙 grabando…</span><p className="dui-chat-bubble dui-chat-bubble-primary">{parcial || "…"}</p></div>}
         <div ref={fin} />
       </div>
       <div className="wa-rapidas">
-        {RAPIDAS.map((q) => <button key={q} className="dui-btn dui-btn-sm" onClick={() => enviar(q)}>{q}</button>)}
+        {RAPIDAS.map((q) => <button key={q} className="dui-btn dui-btn-sm dui-btn-soft dui-btn-secondary" onClick={() => enviar(q)}>{q}</button>)}
       </div>
       <form className="wa-barra" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); enviar(String(f.get("m") ?? "")); e.currentTarget.reset(); }}>
         <input className="dui-input" name="m" placeholder="Mensaje" autoComplete="off" />
         <button
           type="button"
-          className={`dui-btn dui-btn-circle wa-mic ${oyendo ? "on" : ""}`}
+          className={`dui-btn dui-btn-circle wa-mic ${oyendo ? "dui-btn-error animate-pulse" : "dui-btn-secondary"}`}
           disabled={!hayDictado}
           title={hayDictado ? "Mantén para grabar una nota de voz" : "Dictado no disponible: usa Chrome o Edge"}
           onPointerDown={() => { setOyendo(true); setParcial(""); parar.current = escuchar(setParcial, (t) => { setOyendo(false); enviar(t, true); }, () => setOyendo(false)); }}

@@ -36,12 +36,12 @@ export function Asistente({ responder }: { responder: (pregunta: string) => stri
           {pregunta && <p className="asis-q">🎙 {pregunta}</p>}
           {respuesta && !oyendo && <p className="asis-r">{respuesta}</p>}
           {error && <p className="asis-err">{error}</p>}
-          <button className="asis-x" onClick={() => { setPregunta(""); setRespuesta(""); setError(""); speechSynthesis?.cancel(); }} aria-label="Cerrar">✕</button>
+          <button className="dui-btn dui-btn-ghost dui-btn-xs dui-btn-circle absolute top-2 right-2" onClick={() => { setPregunta(""); setRespuesta(""); setError(""); speechSynthesis?.cancel(); }} aria-label="Cerrar">✕</button>
         </div>
       )}
       <div className="asis-barra">
         <button
-          className={`asis-mic ${oyendo ? "oyendo" : ""}`}
+          className={`asis-mic dui-btn touch-none select-none disabled:pointer-events-auto ${oyendo ? "dui-btn-error animate-pulse" : "dui-btn-primary"}`}
           onPointerDown={empezar}
           onPointerUp={soltar}
           onPointerLeave={soltar}
@@ -51,9 +51,9 @@ export function Asistente({ responder }: { responder: (pregunta: string) => stri
           {oyendo ? "Escuchando… suelta para preguntar" : "🎙 Mantén y pregunta"}
         </button>
         <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); contestar(String(f.get("q") ?? "")); e.currentTarget.reset(); }}>
-          <input name="q" placeholder="o escribe: ¿cómo vamos?" autoComplete="off" />
+          <input className="dui-input dui-input-ghost dui-input-sm w-[210px]" name="q" placeholder="o escribe: ¿cómo vamos?" autoComplete="off" />
         </form>
-        <button className={`asis-voz ${enVoz ? "on" : ""}`} onClick={() => setEnVoz(!enVoz)} title="Leer la respuesta en voz alta">{enVoz ? "🔊" : "🔇"}</button>
+        <button className={`asis-voz dui-btn dui-btn-sm dui-btn-circle ${enVoz ? "" : "opacity-60"}`} onClick={() => setEnVoz(!enVoz)} title="Leer la respuesta en voz alta">{enVoz ? "🔊" : "🔇"}</button>
       </div>
     </div>
   );

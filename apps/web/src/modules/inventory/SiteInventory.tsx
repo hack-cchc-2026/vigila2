@@ -56,21 +56,23 @@ export function BodegaObra() {
   }, [revision]);
 
   return (
-    <div className="bod-obra" aria-live="polite">
-      <div className="bod-fila"><b>Obra · Supabase</b><button onClick={actualizar}>↻ Actualizar</button></div>
-      {error ? <p>No se pudo consultar Bodega. Verifica la conexión y la función desplegada.</p>
+    <div className="grid gap-2 [overflow-wrap:anywhere]" aria-live="polite">
+      <div className="flex flex-wrap items-center justify-between gap-1.5"><b>Obra · Supabase</b><button className="dui-btn dui-btn-ghost dui-btn-xs" onClick={actualizar}>↻ Actualizar</button></div>
+      {error ? <p className="dui-alert dui-alert-error dui-alert-soft">No se pudo consultar Bodega. Verifica la conexión y la función desplegada.</p>
         : !resultado ? <p>Consultando existencias…</p>
         : <>
-          {resultado.proyecciones.map((p, i) => (
-            <div className="bod-partida" key={`${p.actividad}-${p.material}-${i}`}>
-              <b>{p.descripcion}</b>
-              <span>{p.material} · {p.fecha}</span>
-              <div className="bod-fila">
-                <span>{p.disponible} / {p.necesita} {p.unidad}</span>
-                <strong className={p.faltan ? "bod-riesgo" : "bod-cubierto"}>{p.faltan ? `Faltan ${p.faltan}` : "Cubierto"}</strong>
-              </div>
-            </div>
-          ))}
+          {resultado.proyecciones.length > 0 && <ul className="dui-list m-0 p-0">
+            {resultado.proyecciones.map((p, i) => (
+              <li className="dui-list-row bod-entra flex flex-col gap-2 px-0 py-2" key={`${p.actividad}-${p.material}-${i}`}>
+                <b>{p.descripcion}</b>
+                <span>{p.material} · {p.fecha}</span>
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span>{p.disponible} / {p.necesita} {p.unidad}</span>
+                  <strong className={`dui-badge dui-badge-soft ${p.faltan ? "dui-badge-error" : "dui-badge-success"}`}>{p.faltan ? `Faltan ${p.faltan}` : "Cubierto"}</strong>
+                </div>
+              </li>
+            ))}
+          </ul>}
           {resultado.preguntas.map((pregunta, i) => <p key={i}>{pregunta}</p>)}
           {!resultado.proyecciones.length && !resultado.preguntas.length && <p>Sin partidas para mostrar.</p>}
         </>}

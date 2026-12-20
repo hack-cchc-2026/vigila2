@@ -19,7 +19,7 @@ Presentar el estado de la obra. La regla oficial vive en el servidor.
 - No meter SDK de servidor, claves ni código Deno en la web.
 - Textos para la persona en español. Identificadores en inglés.
 - No identificar personas en cámara.
-- Interfaz: lee `.skills/daisyui/SKILL.md` (oficial) y `.skills/daisyui-vigila2/SKILL.md`. Clases con prefijo `dui-`.
+- Interfaz: sigue la sección «Interfaz» de `AGENTS.md` (Raleway + daisyUI 5 con prefijo `dui-`). Lee `.skills/daisyui/SKILL.md` (oficial) y `.skills/daisyui-vigila2/SKILL.md`.
 
 ## Verificación
 
@@ -27,4 +27,8 @@ Presentar el estado de la obra. La regla oficial vive en el servidor.
 npm --prefix apps/web run build
 ```
 
-Abrir `?view=2d`, `3d`, `dashboard`, `modules`, `architecture`, `building` y `?sender`.
+```bash
+node apps/web/tests/navigation.ts
+```
+
+Abrir `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=3d&scanner=1` y `?sender`.

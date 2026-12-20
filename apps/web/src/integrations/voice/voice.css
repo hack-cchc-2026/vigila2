@@ -1,15 +1,8 @@
-.asistente { position: absolute; left: 16px; bottom: 16px; right: 400px; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; font-family: "Segoe UI", sans-serif; }
+.asistente { position: absolute; left: 16px; bottom: 16px; right: 400px; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; font-family: var(--font-sans); }
 .asistente > * { pointer-events: auto; }
-.asis-globo { position: relative; max-width: 560px; background: rgba(11, 18, 32, .94); border: 1px solid #F2A623; border-radius: 14px; padding: 12px 40px 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-.asis-q { font-size: 13px; color: #B9C7D8; margin-bottom: 6px; }
-.asis-r { font-size: 14.5px; line-height: 1.45; color: #fff; white-space: pre-line; }
-.asis-err { font-size: 13px; color: #F87171; }
-.asis-x { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; padding: 0; background: #1E3047; color: #B9C7D8; border-radius: 8px; font-size: 12px; }
-.asis-barra { display: flex; gap: 8px; align-items: center; background: rgba(11, 18, 32, .88); border: 1px solid #22385A; border-radius: 99px; padding: 6px; }
-.asis-mic { border-radius: 99px; padding: 10px 18px; background: #F2A623; color: #0B1220; font-weight: 700; touch-action: none; user-select: none; }
-.asis-mic.oyendo { background: #DC2626; color: #fff; animation: latido 1s ease-in-out infinite; }
-.asis-barra input { background: transparent; border: 0; outline: 0; color: #E6EDF6; font: 14px "Segoe UI", sans-serif; width: 210px; }
-.asis-barra input::placeholder { color: #6F86A3; }
-.asis-voz { background: #1E3047; color: #E6EDF6; border-radius: 99px; padding: 8px 12px; opacity: .6; }
-.asis-voz.on { opacity: 1; }
+.asis-globo { position: relative; background: var(--color-base-100); color: var(--color-base-content); max-width: 560px; border: 1px solid var(--color-primary); border-radius: var(--radius-box); padding: 12px 40px 12px 14px; box-shadow: 0 10px 30px rgba(30,27,58,.2); }
+.asis-q { font-size: 13px; color: color-mix(in oklab, var(--color-base-content) 75%, transparent); margin-bottom: 6px; }
+.asis-r { font-size: 14.5px; line-height: 1.45; white-space: pre-line; }
+.asis-err { font-size: 13px; color: var(--color-error); }
+.asis-barra { background: var(--color-base-100); color: var(--color-base-content); display: flex; gap: 8px; align-items: center; border: 1px solid var(--color-base-300); border-radius: var(--radius-selector); padding: 6px; }
 @media (max-width: 900px) { .asistente { right: 16px; bottom: calc(46% + 24px); } }

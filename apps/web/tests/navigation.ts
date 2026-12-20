@@ -20,7 +20,7 @@ server.stderr.on('data', (chunk: string) => { serverOutput += chunk.replaceAll(/
 type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void };
 type CdpMessage = { id?: number; result?: unknown; error?: { message: string } };
 type Target = { type: string; webSocketDebuggerUrl: string };
-type RouteState = { query: string; active: string; tabs: string[]; app: string; dashboard: string; mapSvg: boolean; map3dCanvas: boolean };
+type RouteState = { query: string; active: string; tabs: string[]; app: string; dashboard: string; mapSvg: boolean; map3dCanvas: boolean; unstyledButtons: number; controlFont: string };
 
 let browser: ChildProcess | undefined;
 let ws: WebSocket | undefined;
@@ -68,8 +68,10 @@ try {
     await cdp('Page.navigate', { url: destination.href });
     await waitFor(async () => evaluate(`location.search === ${JSON.stringify(query)} && document.readyState !== 'loading' && !!document.querySelector('nav.vistas [role="tablist"]') && document.querySelectorAll('nav.vistas [role="tab"]').length === 3`), `render route ${query}`);
     await waitFor(async () => evaluate('!document.querySelector(".cargando")'), `content route ${query}`);
-    const result = await evaluate<RouteState>(`({ query: location.search, active: document.querySelector('nav.vistas [role="tab"].dui-tab-active')?.innerText.trim() || '', tabs: [...document.querySelectorAll('nav.vistas [role="tab"]')].map(el => el.innerText.trim()), app: document.querySelector('.app')?.innerText || '', dashboard: document.querySelector('.dash')?.innerText || '', mapSvg: !!document.querySelector('.app svg.mapa'), map3dCanvas: !!document.querySelector('.m3d canvas.lienzo-3d') })`);
+    const result = await evaluate<RouteState>(`({ query: location.search, active: document.querySelector('nav.vistas [role="tab"].dui-tab-active')?.innerText.trim() || '', tabs: [...document.querySelectorAll('nav.vistas [role="tab"]')].map(el => el.innerText.trim()), app: document.querySelector('.app')?.innerText || '', dashboard: document.querySelector('.dash')?.innerText || '', mapSvg: !!document.querySelector('.app svg.mapa'), unstyledButtons: document.querySelectorAll('button:not(.dui-btn):not(.dui-tab)').length, controlFont: getComputedStyle(document.querySelector('nav.vistas [role="tab"]')).fontFamily, map3dCanvas: !!document.querySelector('.m3d canvas.lienzo-3d') })`);
     result.app = result.app.replaceAll(/\s+/g, ' ').trim();
+    assert.equal(result.unstyledButtons, 0, `every button uses dui-btn or dui-tab on ${query || '/'}`);
+    assert.match(result.controlFont, /Raleway/, `controls inherit Raleway on ${query || '/'}: ${result.controlFont}`);
     return result;
   };
   const tabs = await inspect('');
@@ -95,7 +97,7 @@ try {
   const map3d = await inspect('?view=3d');
   assert.match(map3d.active, /Mapa 3D/);
   assert.ok(map3d.map3dCanvas, 'independent 3D map renders its canvas');
-  console.log('Navegación browser OK: service worker activo, 3 pestañas, 3 rutas retiradas en mapa 2D, mapa 2D/3D y dashboard renderizados.');
+  console.log('Navegación browser OK: service worker activo, Raleway y daisyUI en controles, 3 pestañas, 3 rutas retiradas en mapa 2D, mapa 2D/3D y dashboard renderizados.');
 } finally {
   ws?.close();
   browser?.kill();

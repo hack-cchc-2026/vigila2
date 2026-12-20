@@ -107,24 +107,24 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
             <div className="m3d-kicker">🧾 {titulo}</div>
             <b>Escanear guía, factura o vale</b>
           </div>
-          <button className="dui-btn dui-btn-ghost dui-btn-sm cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="dui-btn dui-btn-ghost dui-btn-sm dui-btn-square" onClick={cerrar} aria-label="Cerrar">✕</button>
         </header>
 
         <div className="esc-cuerpo">
           <div className="esc-foto">
             {foto ? <img src={foto} alt="Documento escaneado" /> : <div className="esc-vacio">📄<span>Saca una foto al documento sobre el mesón</span></div>}
-            {leyendo && <div className="esc-leyendo">Leyendo el documento…</div>}
+            {leyendo && <div className="esc-leyendo"><span className="dui-loading dui-loading-spinner" aria-hidden="true" />Leyendo el documento…</div>}
           </div>
 
           <aside className="cam-lado">
-            <div className="cam-acciones">
-              <label className="boton">📷 Sacar foto<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => tomar(e.target.files?.[0])} /></label>
-              <button className="dui-btn sec3d" onClick={probarDemo}>Probar con la guía de la demo</button>
+            <div className="flex flex-col gap-2">
+              <label className="dui-btn dui-btn-primary">📷 Sacar foto<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => tomar(e.target.files?.[0])} /></label>
+              <button className="dui-btn" onClick={probarDemo}>Probar con la guía de la demo</button>
             </div>
 
             {res && (
               <>
-                <div className="cam-conteo">
+                <div className="cam-conteo dui-card bg-base-200 p-3">
                   <div className="m3d-kicker">Leído {res.demo ? "(demo)" : "por el agente Escaneo"} · confianza {Math.round(res.lectura.confianza * 100)}%</div>
                   <p><span>Tipo</span><b>{res.lectura.tipo}</b></p>
                   <p><span>N°</span><b>{res.lectura.numero}</b></p>
@@ -133,22 +133,22 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
                   {res.lectura.items.map((i) => <p key={i.material}><span>{i.material}</span><b>{i.cantidad} {i.unidad}</b></p>)}
                 </div>
 
-                <div className={`esc-cruce ${falta > 0 ? "falta" : "ok"}`}>
+                <div className={`esc-cruce dui-card border-2 p-3 ${falta > 0 ? "border-warning" : "border-success"}`}>
                   <div className="m3d-kicker">Cruce con el pedido · {pedido.ref}</div>
-                  <div className="esc-barras">
-                    <div><span>Pedido</span><b>{pedido.cantidad}</b></div>
-                    <div><span>Llegó</span><b>{llegado}</b></div>
-                    <div><span>{falta > 0 ? "Falta" : "Sobra"}</span><b>{Math.abs(falta)}</b></div>
+                  <div className="dui-stats w-full">
+                    <div className="dui-stat place-items-center px-2 py-1"><span className="dui-stat-title">Pedido</span><b className="dui-stat-value text-2xl">{pedido.cantidad}</b></div>
+                    <div className="dui-stat place-items-center px-2 py-1"><span className="dui-stat-title">Llegó</span><b className="dui-stat-value text-2xl">{llegado}</b></div>
+                    <div className="dui-stat place-items-center px-2 py-1"><span className="dui-stat-title">{falta > 0 ? "Falta" : "Sobra"}</span><b className="dui-stat-value text-2xl">{Math.abs(falta)}</b></div>
                   </div>
                   <p>{falta > 0 ? `Despacho incompleto: la restricción sigue abierta.` : "Despacho completo."}</p>
                 </div>
 
                 {decision ? (
-                  <p className="nota3d">{decision === "confirmada" ? "✔ Recepción confirmada por bodega. Queda la foto de la guía como evidencia." : "✎ Marcada para corregir: bodega revisa el conteo."}</p>
+                  <p role="status" className={`dui-alert dui-alert-soft ${decision === "confirmada" ? "dui-alert-success" : "dui-alert-warning"}`}>{decision === "confirmada" ? "✔ Recepción confirmada por bodega. Queda la foto de la guía como evidencia." : "✎ Marcada para corregir: bodega revisa el conteo."}</p>
                 ) : (
-                  <div className="cam-acciones fila">
-                    <button className="dui-btn dui-btn-success ok" onClick={() => setDecision("confirmada")}>Confirmar recepción</button>
-                    <button className="dui-btn sec3d" onClick={() => setDecision("corregir")}>Corregir</button>
+                  <div className="flex gap-2">
+                    <button className="dui-btn dui-btn-success flex-1" onClick={() => setDecision("confirmada")}>Confirmar recepción</button>
+                    <button className="dui-btn flex-1" onClick={() => setDecision("corregir")}>Corregir</button>
                   </div>
                 )}
               </>

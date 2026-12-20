@@ -42,9 +42,9 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="dui-navbar">
+      <header className="dui-navbar bg-base-100 border-b border-base-300">
         <div className="dui-navbar-start">
-          <b>Vigila2</b> · Vigía <span className="gris">· Obra A, Edificio Mirador Los Aromos · 15-dic-2027</span>
+          <b className="text-primary">Vigila2</b> · Vigía <span className="gris">· Obra A, Edificio Mirador Los Aromos · 15-dic-2027</span>
         </div>
         <div className="dui-navbar-end controles">
           <span className={`dui-badge ${modo === "demo" ? "dui-badge-warning" : "dui-badge-success"}`}>{modo}</span>

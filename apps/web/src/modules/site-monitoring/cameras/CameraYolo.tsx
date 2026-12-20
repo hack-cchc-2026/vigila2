@@ -91,7 +91,7 @@ export function CamaraYolo({ titulo, cerrar, fuenteInicial }: { titulo: string; 
             <div className="m3d-kicker">📷 {titulo}</div>
             <b>Detección YOLO en tiempo real</b>
           </div>
-          <button className="dui-btn dui-btn-ghost dui-btn-sm cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="dui-btn dui-btn-ghost dui-btn-sm dui-btn-square" onClick={cerrar} aria-label="Cerrar">✕</button>
         </header>
 
         <div className="cam-cuerpo">
@@ -99,25 +99,25 @@ export function CamaraYolo({ titulo, cerrar, fuenteInicial }: { titulo: string; 
             <canvas ref={lienzo} />
             <video ref={video} muted playsInline hidden />
             <img ref={imagen} alt="" hidden />
-            <span className={`cam-estado ${estado === "En vivo" ? "vivo" : ""}`}>{estado === "En vivo" ? "● EN VIVO" : estado}</span>
+            <span className={`cam-estado dui-badge h-auto py-1 font-bold ${estado === "En vivo" ? "text-error" : ""}`}>{estado === "En vivo" ? "● EN VIVO" : estado}</span>
           </div>
 
           <aside className="cam-lado">
-            <div className="cam-metricas">
-              <div><b>{ms ? `${ms} ms` : "—"}</b><span>por cuadro</span></div>
-              <div><b>{ms ? Math.max(1, Math.round(1000 / ms)) : "—"}</b><span>cuadros/s</span></div>
-              <div><b>{dets.length - personas}</b><span>objetos</span></div>
+            <div className="dui-stats w-full shrink-0 bg-base-200">
+              <div className="dui-stat place-items-center px-2 py-2"><b className="dui-stat-value text-xl">{ms ? `${ms} ms` : "—"}</b><span className="dui-stat-desc">por cuadro</span></div>
+              <div className="dui-stat place-items-center px-2 py-2"><b className="dui-stat-value text-xl">{ms ? Math.max(1, Math.round(1000 / ms)) : "—"}</b><span className="dui-stat-desc">cuadros/s</span></div>
+              <div className="dui-stat place-items-center px-2 py-2"><b className="dui-stat-value text-xl">{dets.length - personas}</b><span className="dui-stat-desc">objetos</span></div>
             </div>
-            <div className="cam-conteo">
+            <div className="cam-conteo dui-card bg-base-200 p-3">
               <div className="m3d-kicker">Lo que ve</div>
               {conteo.length === 0 && <p className="gris3d">Nada detectado todavía.</p>}
               {conteo.map(([n, c]) => <p key={n}><span>{n}</span><b>{c}</b></p>)}
               {personas > 0 && <p className="privado">👤 Hay personas en el cuadro: van difuminadas y no se cuentan</p>}
             </div>
-            <div className="cam-acciones">
+            <div className="flex flex-col gap-2">
               <button className="dui-btn" onClick={() => setFuente({ tipo: "camara" })}>🎥 Cámara en vivo</button>
-              <label className="boton-sec">⬆ Subir foto o video<input type="file" accept="image/*,video/*" hidden onChange={(e) => subir(e.target.files?.[0])} /></label>
-              <button className="dui-btn dui-btn-success ok" onClick={() => setEnviado(true)} disabled={!dets.length}>📸 Enviar al Vigía</button>
+              <label className="dui-btn">⬆ Subir foto o video<input type="file" accept="image/*,video/*" hidden onChange={(e) => subir(e.target.files?.[0])} /></label>
+              <button className="dui-btn dui-btn-success" onClick={() => setEnviado(true)} disabled={!dets.length}>📸 Enviar al Vigía</button>
               {enviado && <p className="nota3d">Listo: queda como evento <code>foto_acopio</code> con el conteo y la foto de evidencia (en demo no se guarda).</p>}
             </div>
             <p className="nota3d">Modelo genérico YOLOv8n (80 clases COCO). Para sacos, pallets y fierro se entrena un YOLO propio con fotos de la obra. La cámara encuadra material: las personas se difuminan.</p>

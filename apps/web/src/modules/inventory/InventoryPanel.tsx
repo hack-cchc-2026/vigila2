@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { supabase } from "../../shared/site-data";
 import { BodegaObra } from "./SiteInventory";
 import type { EstadoBodega } from "./availability";
@@ -47,31 +47,34 @@ export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
   const verObra = !abrir && obra;
   const estado = b.pendiente ? `Faltarían ${b.faltan} sacos` : b.faltan ? `Faltan ${b.faltan} sacos` : "Meta cubierta";
   const titulo = (
-    <span className="bod-fila">
-      <span className="bod-titulo"><IconoBodega /> Bodega <small>{verObra ? "Obra" : "Demo"}</small></span>
-      {abrir && <span className="bod-enlace">Detalle <span aria-hidden="true">→</span></span>}
+    <span className="flex flex-wrap items-center justify-between gap-1.5">
+      <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
+        <IconoBodega /> Bodega <small className="dui-badge dui-badge-neutral dui-badge-xs">{verObra ? "Obra" : "Demo"}</small>
+      </span>
+      {abrir && <span className="text-xs text-base-content">Detalle <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-[3px] group-hover:text-primary">→</span></span>}
     </span>
   );
   const saldo = (
     <>
-      <span className="bod-fila">
+      <span className="flex flex-wrap items-center justify-between gap-1.5">
         <span>{consumido ? "Losa P4 · consumo" : "Cemento · Acopio A"}</span>
         <b>{b.pendiente ? "≈ " : ""}{consumido ? PEDIDO_CEMENTO : b.proyectado} / {PEDIDO_CEMENTO} sacos</b>
       </span>
-      <span className="bod-barra" aria-hidden="true">
-        <span style={{ width: `${b.porcentaje}%` }} />
-        {b.pendiente > 0 && <i style={{ left: `${b.porcentaje}%`, width: `${100 * b.pendiente / PEDIDO_CEMENTO}%` }} />}
+      <span className="relative block" aria-hidden="true">
+        <progress className="dui-progress block w-full text-(--bod)" value={b.porcentaje} max={100} />
+        {b.pendiente > 0 && <i className="bod-pendiente" style={{ left: `${b.porcentaje}%`, width: `${100 * b.pendiente / PEDIDO_CEMENTO}%` }} />}
       </span>
-      <span key={b.mensaje} className="bod-estado" role="status">
+      <span key={b.mensaje} className="bod-entra flex items-center gap-1.5 text-xs font-bold text-(--bod)" role="status">
+        <span className="dui-status bg-current!" aria-hidden="true" />
         {!abrir && !b.pendiente && b.faltan ? "Abastecimiento en riesgo" : b.mensaje}
       </span>
     </>
   );
 
   return (
-    <div className={`bod-panel bod-${b.estado}`}>
+    <div className={`bod-panel bod-${b.estado} dui-card dui-card-border flex-none gap-2.5 border-base-300 bg-base-100 px-3.5 py-3 text-[13px] text-base-content/70 tabular-nums [&_b]:text-base-content ${abrir ? "transition-colors hover:border-primary focus-within:border-primary" : ""}`}>
       {abrir ? (
-        <button className="bod-abrir" onClick={abrir} aria-label={`Ver detalle de Bodega. ${b.resumen}`}>
+        <button className="dui-btn dui-btn-ghost group h-auto w-full flex-col items-stretch gap-2 border-0! bg-transparent! p-0 text-left text-[13px] font-normal shadow-none!" onClick={abrir} aria-label={`Ver detalle de Bodega. ${b.resumen}`}>
           {titulo}{saldo}
           {alerta && <span className="dui-alert dui-alert-warning" role="alert">{alerta}</span>}
         </button>
@@ -80,41 +83,37 @@ export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
           {titulo}
           {alerta && <p className="dui-alert dui-alert-warning" role="alert">{alerta}</p>}
           {supabase && (
-            <div className="bod-fuentes">
-              <button aria-pressed={!obra} onClick={() => setObra(false)}>Historia 3D</button>
-              <button aria-pressed={obra} onClick={() => setObra(true)}>Consultar obra</button>
+            <div className="dui-join w-full">
+              <button className={`dui-btn dui-btn-sm dui-join-item flex-1 ${!obra ? "dui-btn-active" : ""}`} aria-pressed={!obra} onClick={() => setObra(false)}>Historia 3D</button>
+              <button className={`dui-btn dui-btn-sm dui-join-item flex-1 ${obra ? "dui-btn-active" : ""}`} aria-pressed={obra} onClick={() => setObra(true)}>Consultar obra</button>
             </div>
           )}
           {obra ? <BodegaObra /> : (
             <>
-              <div className="bod-detalle">
-                <div className="bod-dial" aria-hidden="true">
-                  <svg viewBox="0 0 88 88">
-                    <circle cx="44" cy="44" r="37" />
-                    <circle cx="44" cy="44" r="37" pathLength="100" strokeDasharray="100" strokeDashoffset={100 - b.porcentaje} />
-                  </svg>
-                  <b>{b.porcentaje}%</b>
+              <div className="bod-entra flex items-center gap-3.5">
+                <div className="dui-radial-progress flex-none text-(--bod) shadow-[inset_0_0_0_6px_var(--color-base-300)]" style={{ "--dui-value": b.porcentaje, "--dui-size": "5.25rem", "--dui-thickness": "6px" } as CSSProperties} aria-hidden="true">
+                  <b className="text-lg font-extrabold">{b.porcentaje}%</b>
                 </div>
                 <div>
                   <span>Losa P4 · Jueves</span>
-                  <strong>{consumido ? "Losa terminada" : estado}</strong>
+                  <strong className="my-0.5 block text-lg text-base-content">{consumido ? "Losa terminada" : estado}</strong>
                   <span>{b.pendiente ? "Proyección de cámara" : "Cemento de 25 kg"}</span>
                 </div>
               </div>
               {saldo}
-              <dl>
-                <div><dt>Saldo confirmado</dt><dd>{b.confirmado} sacos</dd></div>
+              <ul className="dui-list m-0 p-0">
+                <li className="dui-list-row px-0 py-1.5"><span className="dui-list-col-grow">Saldo confirmado</span><b>{b.confirmado} sacos</b></li>
                 {b.pendiente > 0 && <>
-                  <div><dt>Salida observada</dt><dd>−{b.pendiente} sacos</dd></div>
-                  <div><dt>Saldo proyectado</dt><dd>{b.proyectado} sacos</dd></div>
+                  <li className="dui-list-row px-0 py-1.5"><span className="dui-list-col-grow">Salida observada</span><b>−{b.pendiente} sacos</b></li>
+                  <li className="dui-list-row px-0 py-1.5"><span className="dui-list-col-grow">Saldo proyectado</span><b>{b.proyectado} sacos</b></li>
                 </>}
-              </dl>
+              </ul>
             </>
           )}
         </>
       )}
       {b.pendiente > 0 && !verObra && (
-        <button className="bod-confirmar" onClick={confirmar}>Confirmar salida de {b.pendiente} sacos · Demo</button>
+        <button className="dui-btn dui-btn-primary dui-btn-sm" onClick={confirmar}>Confirmar salida de {b.pendiente} sacos · Demo</button>
       )}
     </div>
   );
