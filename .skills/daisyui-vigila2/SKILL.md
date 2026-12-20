@@ -45,7 +45,8 @@ Sin prefijo, daisyUI choca con clases propias de los mapas y del dashboard.
 | Necesidad | Componente |
 |---|---|
 | Acción | `dui-btn` (+ `dui-btn-primary` solo para la acción principal de la vista; `dui-btn-ghost`, `dui-btn-outline`, `dui-btn-soft`, `dui-btn-circle`, tamaños `dui-btn-sm`/`-xs`) |
-| Navegación entre vistas | `dui-tabs dui-tabs-box` + `dui-tab` |
+| Navegación entre vistas | Sidebar global: `dui-drawer lg:dui-drawer-open` + `dui-menu` (`app/AppShell.tsx`). Vistas nuevas: solo en `app/navigation.ts` |
+| Pestañas dentro de una vista | `dui-tabs dui-tabs-box` + `dui-tab` |
 | Barra superior | `dui-navbar` |
 | Bloque de contenido | `dui-card` + `dui-card-body` + `dui-card-title` |
 | Estado corto | `dui-badge` (`-success`, `-warning`, `-error`, `-info`, `-ghost`) |
@@ -97,4 +98,4 @@ npm --prefix apps/web run build
 node apps/web/tests/navigation.ts   # BROWSER_PATH=<chromium> fuera de Windows
 ```
 
-Abre `http://localhost:5173` y recorre `?view=2d`, `?view=3d` y `?view=dashboard`. Las vistas desconocidas vuelven al mapa 2D.
+Abre `http://localhost:5173` y recorre desde el sidebar las ocho vistas (`?view=2d`, `3d`, `dashboard`, `cases`, `inventory`, `planning`, `operations`, `simulation`), también a 360 px. Las vistas desconocidas vuelven al mapa 2D.

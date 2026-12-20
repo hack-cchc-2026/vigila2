@@ -40,4 +40,4 @@ npm --prefix apps/web run build
 node apps/web/tests/navigation.ts
 ```
 
-Abrir `?view=2d`, `?view=3d` y `?view=dashboard`.
+Abrir desde el sidebar `?view=2d`, `3d`, `dashboard`, `cases`, `inventory`, `planning`, `operations` y `simulation`.

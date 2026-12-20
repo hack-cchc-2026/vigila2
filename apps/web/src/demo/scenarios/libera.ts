@@ -54,6 +54,8 @@ export interface Paso {
   salidaObservada?: number;
   consumido?: boolean;
   aprobacion?: string;
+  /** Human check that also blocks the clock; it is confirmed in the Bodega panel. */
+  confirmacion?: string;
   pines: [ZonaId, string, string, Semaforo][];
   flujos?: [ZonaId, ZonaId, string, string][];
   fichas?: [ZonaId, string, string][];
@@ -81,7 +83,7 @@ export const PASOS: Paso[] = [
     flujos: [["acA", "p3", "15 sacos a radier", "#F0997B"]], fichas: [["p3", "Cuadrilla 1", "#5DCAA5"]],
     pines: [["p4", "Cemento", "Cemento · consumo no previsto · alto", "r"], ["fach", "Andamio", "Certificación andamio · alta", "r"]] },
   { chip: "Conteo", titulo: "Bodega cuenta lo que queda en el acopio", zonas: ["acA", "acB"], burbuja: ["acA", "Zona A: 45 sacos. Brecha: 35."],
-    ve: "El conteo físico de Bodega en las zonas A y B.", hace: "Compara el conteo con el último saldo confirmado.", stock: 45, salidaObservada: 15,
+    ve: "El conteo físico de Bodega en las zonas A y B.", hace: "Compara el conteo con el último saldo confirmado.", stock: 45, salidaObservada: 15, confirmacion: "confirmar la salida de Bodega",
     pines: [["p4", "Crítico", "Cemento · riesgo de faltante para el jueves", "c"], ["acB", "Fierro ?", "Fierro zona B · confirmar conteo", "a"], ["fach", "Andamio", "Certificación andamio · alta", "r"]] },
   { chip: "Decide", titulo: "Luz roja en la losa y compra en borrador", zonas: ["ofi", "p4"], burbuja: ["ofi", "OC 40 sacos en borrador. Falta firma."],
     ve: "El riesgo crítico de la losa P4 y el stock real.", hace: "Pone roja la luz de la losa P4 y deja la OC lista para firmar.", stock: 45, aprobacion: "firmar la OC de 40 sacos",
@@ -169,6 +171,13 @@ export const SEMANA = {
 };
 
 export const PEDIDO_CEMENTO = 80;
+
+export function approvalsThrough(step: number, signatures: Record<number, boolean>) {
+  return PASOS.slice(0, step + 1).flatMap((entry, i) => {
+    const action = entry.aprobacion ?? entry.confirmacion;
+    return action ? [{ i, action, signed: !!signatures[i] }] : [];
+  });
+}
 
 /** Paros visibles hasta el paso n (0-based), con su estado. */
 export function parosHasta(n: number) {
