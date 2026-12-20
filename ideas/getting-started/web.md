@@ -24,13 +24,8 @@ npm run dev            # http://localhost:5173
 | Simulación de inventory | `?view=3d&inventory=simulation` |
 | Voz | barra inferior |
 | Dashboard + WhatsApp | `?view=dashboard` |
-| Módulos | `?view=modules` |
 
-## Modelo 3D · Mirador Los Aromos (`?view=building`)
-
-Código: `src/modules/site-monitoring/building-model/`. Datos: `public/models/site-a/`. Guía: [`../demo/building-model.md`](../demo/building-model.md).
-
-Prueba de navegador: `BROWSER_PATH` y `VIEWER_URL` definidos, luego `node apps/web/tests/building-viewer.mjs`.
+**Planos:** `npm run drawings` regenera `public/drawings/*.svg` desde `ideas/sources/site-a/drawings/`.
 
 ### Red de cámaras (`npm run cameras`)
 
@@ -49,10 +44,6 @@ Prueba del enlace: `node apps/web/tests/camera-link.mjs`.
 ### PWA
 
 `public/manifest.webmanifest` + `public/sw.js`. Atajo de cámara: `/?sender`.
-
-### Pestaña Arquitectura (`?view=architecture`)
-
-Datos en `src/app/views/architecture/data.ts`.
 
 **Planos:** `npm run drawings` regenera `public/drawings/*.svg` desde `ideas/sources/site-a/drawings/`.
 

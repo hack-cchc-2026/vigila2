@@ -5,13 +5,8 @@ import { IndicadorCamara } from "../integrations/camera-network/CameraIndicator"
 // El 3D (three + ThreeUI) y el dashboard se cargan solo cuando se abre su pestaña.
 const Mapa3D = lazy(() => import("../modules/site-monitoring").then((m) => ({ default: m.Mapa3D })));
 const Dashboard = lazy(() => import("./Dashboard").then((m) => ({ default: m.Dashboard })));
-const Arquitectura = lazy(() => import("./views/architecture/ArchitectureView").then((m) => ({ default: m.Arquitectura })));
-const Nucleos = lazy(() => import("./views/modules/ModulesView").then((m) => ({ default: m.Nucleos })));
-// Mirador se carga solo cuando se selecciona, igual que los otros modos diferidos.
-const Mirador = lazy(() => import("../modules/site-monitoring").then((m) => ({ default: m.Mirador })));
-
-type Vista = "2d" | "3d" | "dashboard" | "modules" | "architecture" | "building";
-const VISTAS: Vista[] = ["2d", "3d", "dashboard", "modules", "architecture", "building"];
+type Vista = "2d" | "3d" | "dashboard";
+const VISTAS: Vista[] = ["2d", "3d", "dashboard"];
 
 export default function Raiz() {
   const q = new URLSearchParams(location.search);
@@ -35,9 +30,6 @@ export default function Raiz() {
             ["2d", "🗺️ Mapa 2D · Vigía"],
             ["3d", "🧊 Mapa 3D · Libera"],
             ["dashboard", "📊 Dashboard + WhatsApp"],
-            ["modules", "🧩 Módulos"],
-            ["architecture", "🧱 Arquitectura"],
-            ["building", "🏗️ Mirador Los Aromos"],
           ] as const).map(([id, texto]) => (
             <button key={id} role="tab" className={`dui-tab ${vista === id ? "dui-tab-active" : ""}`} onClick={() => cambiar(id)}>{texto}</button>
           ))}
@@ -47,9 +39,6 @@ export default function Raiz() {
       <Suspense fallback={<div className="cargando">Cargando…</div>}>
         {vista === "3d" && <Mapa3D {...historia} />}
         {vista === "dashboard" && <Dashboard {...historia} />}
-        {vista === "modules" && <Nucleos />}
-        {vista === "architecture" && <Arquitectura />}
-        {vista === "building" && <Mirador />}
       </Suspense>
       <IndicadorCamara />
     </>

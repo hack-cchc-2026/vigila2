@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+import { fileURLToPath } from 'node:url';
+
+process.env.NO_COLOR ??= '1';
+const root = process.env.WEB_ROOT ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const edge = process.env.BROWSER_PATH ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const profile = await mkdtemp(path.join(os.tmpdir(), 'vigila-navigation-'));
+const vite = process.env.VITE_BIN ?? path.join(root, 'node_modules/vite/bin/vite.js');
+const server = spawn(process.execPath, [vite, 'preview', '--host', '127.0.0.1', '--port', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+let serverOutput = '';
+server.stdout.setEncoding('utf8'); server.stderr.setEncoding('utf8');
+server.stdout.on('data', chunk => { serverOutput += chunk.replaceAll(/\u001b\[[0-9;]*m/g, ''); });
+server.stderr.on('data', chunk => { serverOutput += chunk.replaceAll(/\u001b\[[0-9;]*m/g, ''); });
+let browser;
+let ws;
+async function waitFor(fn, label, timeout = 30000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    const value = await fn();
+    if (value) return value;
+    if (server.exitCode !== null) throw new Error(`Vite exited: ${serverOutput}`);
+    await delay(150);
+  }
+  throw new Error(`Timeout ${label}: ${serverOutput.slice(-3000)}`);
+}
+try {
+  const url = await waitFor(() => serverOutput.match(/https?:\/\/127\.0\.0\.1:(\d+)\//)?.[0], 'Vite ready');
+  await waitFor(async () => { try { return (await fetch(url)).ok; } catch { return false; } }, 'HTTP server');
+  browser = spawn(edge, ['--headless', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--remote-debugging-port=0', `--user-data-dir=${profile}`, url], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let browserOutput = '';
+  browser.stderr.setEncoding('utf8'); browser.stderr.on('data', chunk => { browserOutput += chunk; });
+  const port = await waitFor(() => browserOutput.match(/DevTools listening on ws:\/\/[^:]+:(\d+)/)?.[1], 'Edge CDP endpoint');
+  const targets = await waitFor(async () => { try { return await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { return null; } }, 'Edge tab');
+  const target = targets.find(item => item.type === 'page'); assert.ok(target, 'Edge page exists');
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await Promise.race([new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; }), delay(10000).then(() => { throw new Error('Timeout opening CDP websocket'); })]);
+  let nextId = 0;
+  const pending = new Map();
+  ws.onmessage = event => {
+    const message = JSON.parse(event.data);
+    if (message.id && pending.has(message.id)) {
+      const p = pending.get(message.id); pending.delete(message.id);
+      message.error ? p.reject(new Error(message.error.message)) : p.resolve(message.result);
+    }
+  };
+  const cdp = (method, params = {}) => new Promise((resolve, reject) => {
+    const id = ++nextId;
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 20000);
+    pending.set(id, { resolve: value => { clearTimeout(timer); resolve(value); }, reject: error => { clearTimeout(timer); reject(error); } });
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+  await cdp('Page.enable'); await cdp('Runtime.enable');
+  const evaluate = async expression => (await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
+  const inspect = async query => {
+    const destination = new URL(url); destination.search = query;
+    await cdp('Page.navigate', { url: destination.href });
+    await waitFor(async () => evaluate(`location.search === ${JSON.stringify(query)} && document.readyState !== 'loading' && !!document.querySelector('nav.vistas [role="tablist"]') && document.querySelectorAll('nav.vistas [role="tab"]').length === 3`), `render route ${query}`);
+    await waitFor(async () => evaluate('!document.querySelector(".cargando")'), `content route ${query}`);
+    const result = await evaluate(`({ query: location.search, active: document.querySelector('nav.vistas [role="tab"].dui-tab-active')?.innerText.trim() || '', tabs: [...document.querySelectorAll('nav.vistas [role="tab"]')].map(el => el.innerText.trim()), app: document.querySelector('.app')?.innerText || '', dashboard: document.querySelector('.dash')?.innerText || '', mapSvg: !!document.querySelector('.app svg.mapa'), map3dCanvas: !!document.querySelector('.m3d canvas.lienzo-3d') })`);
+    result.app = result.app.replaceAll(/\s+/g, ' ').trim();
+    return result;
+  };
+  const tabs = await inspect('');
+  assert.equal(tabs.tabs.length, 3, `exactly three navigation tabs: ${JSON.stringify(tabs.tabs)}`);
+  assert.match(tabs.tabs[0], /Mapa 2D/); assert.match(tabs.tabs[1], /Mapa 3D/); assert.match(tabs.tabs[2], /Dashboard/);
+  for (const retired of ['building', 'architecture', 'modules']) {
+    const result = await inspect(`?view=${retired}`);
+    assert.equal(result.query, `?view=${retired}`);
+    assert.match(result.active, /Mapa 2D/, `${retired} falls back to the active 2D tab`);
+    assert.ok(result.app.includes('PLANTA PISO 3 Y FAENA') && result.app.includes('ACOPIO A · PLANCHAS YESO-CARTÓN'), `${retired} renders 2D site map content`);
+    assert.ok(result.app.includes('130') && result.app.includes('30 reservadas') && result.app.includes('100 disponible') && result.app.includes('120 necesita piso 3'), `${retired} renders observed stock and demand details`);
+    assert.ok(result.mapSvg, `${retired} renders the 2D map SVG`);
+  }
+  const map = await inspect('?view=2d');
+  assert.ok(map.app.includes('PLANTA PISO 3 Y FAENA') && map.app.includes('ACOPIO A · PLANCHAS YESO-CARTÓN'), '2D map content rendered');
+  assert.ok(map.app.includes('130') && map.app.includes('30 reservadas') && map.app.includes('100 disponible') && map.app.includes('120 necesita piso 3'), '2D map renders observed stock and demand details');
+  assert.ok(map.mapSvg, '2D map renders its SVG');
+  const dashboard = await inspect('?view=dashboard');
+  assert.match(dashboard.active, /Dashboard/);
+  assert.ok(dashboard.dashboard.includes('¿Cómo vamos?') && dashboard.dashboard.includes('restricciones liberadas') && dashboard.dashboard.includes('Vigila2 · Obra'), `dashboard-specific content rendered: ${dashboard.dashboard.slice(0, 300)}`);
+  const map3d = await inspect('?view=3d');
+  assert.match(map3d.active, /Mapa 3D/);
+  assert.ok(map3d.map3dCanvas, 'independent 3D map renders its canvas');
+  console.log('Navegación browser OK: 3 pestañas, 3 rutas retiradas en mapa 2D, mapa 2D/3D y dashboard renderizados.');
+} finally {
+  ws?.close();
+  browser?.kill();
+  server.kill();
+  await delay(300);
+  await rm(profile, { recursive: true, force: true });
+}

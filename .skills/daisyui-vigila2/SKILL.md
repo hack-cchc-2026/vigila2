@@ -43,7 +43,7 @@ Servidor MCP: GitMCP `https://gitmcp.io/saadeghi/daisyui`. Sin claves. Blueprint
 
 ## Reglas de la obra
 
-- Temas: `vigila2` (claro, mapa 2D y Mirador) y `vigila2-noche` (oscuro).
+- Temas: `vigila2` (claro, mapa 2D) y `vigila2-noche` (oscuro).
 - Textos de la interfaz en español. Roles de obra, nunca nombres de personas.
 - Regla de oro: un botón. Hablar, foto o firma.
 - Mapas SVG, canvas 3D, YOLO y planos: daisyUI es para barras, tarjetas, botones, tablas y formularios.
@@ -59,4 +59,4 @@ Servidor MCP: GitMCP `https://gitmcp.io/saadeghi/daisyui`. Sin claves. Blueprint
 npm --prefix apps/web run build
 ```
 
-Abre `http://localhost:5173` y recorre `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=modules`, `?view=architecture`, `?view=building` y `?view=3d&scanner=1`. El escáner tiene que verse.
+Abre `http://localhost:5173` y recorre `?view=2d`, `?view=3d`, `?view=dashboard` y `?view=3d&scanner=1`. Las vistas desconocidas vuelven al mapa 2D; el escáner tiene que verse.
