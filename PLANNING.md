@@ -94,7 +94,8 @@ El **apoyo** revisa los PR del módulo y lo cubre si el principal no está.
 | Ajustar | `apps/web/package.json` · `vite.config.ts` | Quitar `onnxruntime-web`, `qrcode` y plugins de cámara si nadie más los usa |
 | Ajustar | `apps/web/src/shared/site-data.ts` | Bitácora: `agente: "site-monitoring"` → `case-management` |
 | Ajustar | `_shared/contracts/mission.ts` | Quitar los dos agentes del enum y del mapa de rutas (§5.4) |
-| Ajustar | `_shared/modules/case-management/orchestration/router.ts` | `stockpile_photo` → `inventory` (o retirar el disparador) |
+| Ajustar | `_shared/contracts/mission.ts` · `orchestration/router.ts` · `inventory/application/resolve.ts` · `planning/constraints.ts` | **Hecho:** fuera los eventos que solo emitían la cámara y el escáner (`stockpile_photo`, `outbound_movement_detected`, `qr_read`, `document_scanned`) |
+| Ajustar | `apps/web/src/demo/scenarios/libera.ts` · `shared/site-data.ts` | **Hecho:** la historia usa el conteo de Bodega en vez de cámara; sin Vigía ni Escaneo en la red del agente |
 | Ajustar | `.../orchestration/graph_test.ts` | «Una pregunta no abre aprobación» con una pregunta de `inventory` o `case-management` |
 | Ajustar | `AGENTS.md` · `REMATCH.md` · `.skills/` · `.agents/roles/` · `ideas/` | Tres módulos, seis rutas, sin `?sender` ni `?scanner` |
 

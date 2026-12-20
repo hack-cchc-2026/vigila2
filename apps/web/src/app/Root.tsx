@@ -27,7 +27,7 @@ export default function Raiz() {
       <nav className="vistas">
         <div role="tablist" className="dui-tabs dui-tabs-box">
           {([
-            ["2d", <><Map /> Mapa 2D · Vigía</>],
+            ["2d", <><Map /> Mapa 2D · Obra</>],
             ["3d", <><Box /> Mapa 3D · Libera</>],
             ["dashboard", <><LayoutDashboard /> Dashboard + WhatsApp</>],
           ] as const).map(([id, texto]) => (

@@ -13,7 +13,7 @@ import {
 import { crearEscena, type Escena } from "./scene";
 import { responder } from "../../modules/case-management";
 import {
-  estadoBodega, pasoCamara, type EstadoBodega,
+  estadoBodega, pasoConteo, type EstadoBodega,
   PanelBodega, SimulacionBodega,
   admiteSimulacion, escenaBodega, indicador, resumenSimulado, useSimulacionBodega,
 } from "../../modules/inventory";
@@ -64,8 +64,8 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   const bodega = estadoBodega(paso, firmados);
   const enBodega = zona === "bod" || zona === "acA";
   const abrirBodega = () => setZona("bod");
-  const confirmar = () => setFirmados({ ...firmados, [pasoCamara]: true });
-  const revisar = paso === pasoCamara && bodega.pendiente > 0;
+  const confirmar = () => setFirmados({ ...firmados, [pasoConteo]: true });
+  const revisar = paso === pasoConteo && bodega.pendiente > 0;
   const falta = revisar || (!!p.aprobacion && !firmados[paso]);
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
 
       {!simulando && <div className="m3d-pasos">
         {PASOS.map((q, i) => (
-          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === paso ? "dui-btn-primary" : i < paso ? "dui-btn-outline" : ""}`} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoCamara && bodega.pendiente > 0)}>
+          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === paso ? "dui-btn-primary" : i < paso ? "dui-btn-outline" : ""}`} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoConteo && bodega.pendiente > 0)}>
             {i + 1} · {q.chip}
           </button>
         ))}

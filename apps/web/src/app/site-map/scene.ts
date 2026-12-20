@@ -138,21 +138,6 @@ export function crearEscena(
       materiales.push(mat);
       g.userData.pila = new THREE.Group(); // sacos o barras, según el paso
       g.add(g.userData.pila);
-    } else if (z.tipo === "camara") {
-      const mat = new THREE.MeshStandardMaterial({ color: "#6B7394", emissive: AMBAR, emissiveIntensity: 0 });
-      const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, z.h), mat);
-      poste.position.y = z.h / 2;
-      const cabeza = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.5), mat);
-      cabeza.position.set(0, z.h, 0);
-      // cono de visión hacia los acopios A y B (solo material, nunca personas)
-      const cono = new THREE.Mesh(
-        new THREE.ConeGeometry(6.5, z.h, 24, 1, true),
-        new THREE.MeshBasicMaterial({ color: MARCA_HEX, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }),
-      );
-      cono.position.set(0, z.h / 2, 5);
-      cono.rotation.x = -0.55;
-      g.add(poste, cabeza, cono);
-      materiales.push(mat);
     } else if (z.tipo === "patio") {
       const { mesh, mat } = caja(z.w, 0.06, z.d, "#E8D5AE", 0.9);
       g.add(mesh);

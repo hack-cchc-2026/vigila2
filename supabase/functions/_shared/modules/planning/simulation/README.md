@@ -14,7 +14,7 @@ Cada evento pasa por el **agente real** (`resolver`), con un repositorio en memo
 |---|---|
 | `parameters.ts` | Escenarios, mezcla semanal, tipos, modelo manual y perfiles. **Todo son hipótesis** |
 | `catalog.ts` | Materiales por partida, textos de compromisos y avisos (ficticios) |
-| `simulator.ts` | Ciclo diario: reunión de los lunes, inventory, responsables, capataces, cámara y firma del jefe de obra |
+| `simulator.ts` | Ciclo diario: reunión de los lunes, inventory, responsables, capataces, conteo de Bodega y firma del jefe de obra |
 | `results.ts` | Invariantes del agente, comparación manual vs Vigila2 y exportación |
 | `simulate.ts` | CLI: escribe `simulacion.json` y `summary.md` |
 | `excel.py` | Arma el Excel de obra desde el JSON |

@@ -132,7 +132,7 @@ async function responderPregunta(pregunta: string): Promise<string> {
 async function respuestaDe(payload: Record<string, unknown>): Promise<string> {
   const clase = clasificar(payload);
   if (clase === "guia") {
-    return "📷 Recibí la foto. Si es una guía o un vale, el escaneo la lee en la web. Si es un aviso, cuéntame qué pasó y dónde.";
+    return "📷 Recibí la foto. Si es una guía o un vale, escribe material y cantidad para que Bodega lo registre. Si es un aviso, cuéntame qué pasó y dónde.";
   }
   if (clase === "aviso") {
     return "⚠️ Recibí el aviso. Queda para Aviso a tiempo: qué pasó, dónde y si hay peligro. No se arma un ranking de personas.";

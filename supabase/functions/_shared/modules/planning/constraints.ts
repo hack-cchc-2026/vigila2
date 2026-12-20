@@ -8,7 +8,7 @@
 //   faltante_previsto                    → restricción de material con fecha requerida e impacto en el programa
 //   salida_confirmada                    → anota la salida en las restricciones de ese material
 //   aviso_creado                         → convierte un aviso de terreno en restricción
-//   registrar_evidencia | guia_recibida | vale_registrado | documento_escaneado | avance_reportado
+//   registrar_evidencia | guia_recibida | vale_registrado | avance_reportado
 //                                        → agrega evidencia; si basta, propone liberar (firma una persona)
 //   liberar_restriccion | aprobacion_resuelta → libera solo con una aprobación firmada
 //
@@ -801,7 +801,6 @@ export async function resolve(m: Mission, repo: Repo, p: Programa = GANTT_OBRA_A
     case "record_evidence":
     case "delivery_note_received":
     case "voucher_recorded":
-    case "document_scanned":
     case "progress_reported":
       return recordEvidence(c);
     case "release_constraint":

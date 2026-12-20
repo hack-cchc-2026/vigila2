@@ -8,7 +8,7 @@ import {
 } from "../shared/site-data";
 
 const COLOR_AGENTE: Record<string, string> = {
-  vigia: "#0F766E", bodega: "#B45309", restricciones: "#4338CA", aviso: "#B91C1C", escaneo: "#A21CAF", whatsapp: "#15803D",
+  bodega: "#B45309", restricciones: "#4338CA", aviso: "#B91C1C", whatsapp: "#15803D",
   orquestador: "#1C1917", "jefe de obra": "#57534E",
 };
 
@@ -45,7 +45,7 @@ export default function App() {
     <div className="app">
       <header className="dui-navbar bg-base-100 border-b border-base-300">
         <div className="dui-navbar-start">
-          <b className="text-primary">Vigila2</b> · Vigía <span className="gris">· Obra A, Edificio Mirador Los Aromos · 15-dic-2027</span>
+          <b className="text-primary">Vigila2</b> <span className="gris">· Obra A, Edificio Mirador Los Aromos · 15-dic-2027</span>
         </div>
         <div className="dui-navbar-end controles">
           <span className={`dui-badge ${modo === "demo" ? "dui-badge-warning" : "dui-badge-success"}`}>{modo}</span>
@@ -140,7 +140,7 @@ function TarjetaPregunta({ p, responder, enVivo }: { p: Pregunta; responder: (r:
   return (
     <div className="dui-card tarjeta pregunta bg-base-100 shadow-sm">
       <div className="dui-card-body">
-      <div className="kicker" style={{ color: bodega ? COLOR_AGENTE.bodega : COLOR_AGENTE.vigia }}>
+      <div className="kicker" style={{ color: bodega ? COLOR_AGENTE.bodega : "var(--color-primary)" }}>
         {bodega ? "Bodega avisa" : <><CircleHelp /> La obra pregunta</>}
       </div>
       <p className="texto">{p.texto}</p>

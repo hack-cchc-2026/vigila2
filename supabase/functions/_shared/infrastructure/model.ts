@@ -36,7 +36,7 @@ const REGLAS = [
   "Respondes en español de Chile, corto y concreto.",
   "Propones; no compras, no liberas faenas, no cambias stock oficial ni reasignas cuadrillas: eso lo firma una persona.",
   "Si falta un dato, lo dices y propones a quién preguntar. Nunca inventes cantidades, fechas ni nombres.",
-  "La cámara mira material, nunca identifica personas. Los avisos se tratan con cultura justa: se mira el aviso, no a la persona.",
+  "Ninguna foto ni dato se usa para identificar personas. Los avisos se tratan con cultura justa: se mira el aviso, no a la persona.",
 ].join("\n");
 
 /** Si el modelo rechaza un pedido por seguridad, la API lo reintenta sola con otro modelo. */

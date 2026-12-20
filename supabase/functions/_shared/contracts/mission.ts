@@ -10,15 +10,11 @@ export const Agent = z.enum([
 export type Agent = z.infer<typeof Agent>;
 
 export const EventType = z.enum([
-  "stockpile_photo",
-  "outbound_movement_detected",
   "outbound_movement_confirmed",
   "question_created",
   "question_answered",
   "delivery_note_received",
   "voucher_recorded",
-  "qr_read",
-  "document_scanned",
   "stock_updated",
   "shortage_forecast",
   "weekly_meeting",

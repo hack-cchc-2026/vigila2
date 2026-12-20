@@ -2,12 +2,10 @@
 import { AGENT_ROUTE, type Agent, type Mission, Result, type EventType } from "../../../contracts/mission.ts";
 
 export const ROUTE: Partial<Record<EventType, Agent[]>> = {
-  // stockpile_photo: no route since the camera agent was retired (PLANNING.md §3).
   outbound_movement_confirmed: ["inventory", "planning"],
   delivery_note_received: ["inventory"],
   shortage_forecast: ["planning"],
   whatsapp_received: ["whatsapp"],
-  document_scanned: ["inventory"],
   field_report_received: ["field-reports"],
   weekly_meeting: ["planning", "inventory"],
 };

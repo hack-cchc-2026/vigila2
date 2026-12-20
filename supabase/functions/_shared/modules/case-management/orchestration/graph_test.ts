@@ -2,7 +2,7 @@ import { Command } from "npm:@langchain/langgraph@^1";
 import type { Mission, Result } from "../../../contracts/mission.ts";
 import { crearGrafo } from "./graph.ts";
 import { ROUTE } from "./router.ts";
-import { Agent } from "../../../contracts/mission.ts";
+import { Agent, EventType } from "../../../contracts/mission.ts";
 
 const fake = (m: Mission): Promise<Result> =>
   Promise.resolve({
@@ -68,7 +68,12 @@ Deno.test("an inventory question does not open an approval", async () => {
   equal(r.decision, "no_requiere");
 });
 
-Deno.test("routes only call live agents; stockpile_photo has no route after the retirement", () => {
-  for (const agents of Object.values(ROUTE)) for (const a of agents ?? []) Agent.parse(a);
-  equal(ROUTE.stockpile_photo, undefined);
+Deno.test("routes only use live events and agents (camera and scanner events were retired)", () => {
+  for (const [event, agents] of Object.entries(ROUTE)) {
+    EventType.parse(event);
+    for (const a of agents ?? []) Agent.parse(a);
+  }
+  for (const retired of ["stockpile_photo", "outbound_movement_detected", "qr_read", "document_scanned"]) {
+    equal(EventType.safeParse(retired).success, false);
+  }
 });
