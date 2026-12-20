@@ -1,6 +1,6 @@
 // Respuestas del agente a "¿cómo vamos?", por voz o por WhatsApp (modo demo, desde la historia de Libera).
 // En vivo, la misma pregunta la responde supabase/functions/reporting con los datos de la base.
-import { STEPS, WEEK, ZONES, stoppagesThrough, type ZoneId } from "../../../demo/scenarios/libera";
+import { STEPS, WEEK, ZONES, approvalsThrough, stoppagesThrough, type ZoneId } from "../../../demo/scenarios/libera";
 import { estadoBodega } from "../../inventory";
 
 const hh = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} HH`;
@@ -12,6 +12,7 @@ export function informeDelDia(paso: number, firmados: Record<number, boolean> = 
   const abiertos = paros.filter((x) => x.open);
   const hhTotal = paros.reduce((s, x) => s + x.hours * x.people, 0);
   const criticos = p.pins.filter((x) => x[3] === "c" || x[3] === "r");
+  const pending = approvalsThrough(paso, firmados).filter((item) => !item.signed);
   return [
     `📋 Informe · ${p.chip}`,
     `• ${p.title}.`,
@@ -19,7 +20,7 @@ export function informeDelDia(paso: number, firmados: Record<number, boolean> = 
     `• ${estadoBodega(paso, firmados).resumen}`,
     `• Paros de la semana: ${paros.length} (${abiertos.length} abiertos), ${hh(hhTotal)} detenidas.`,
     criticos.length ? `• Ojo: ${criticos.map((x) => x[2]).join("; ")}.` : "• Sin riesgos críticos.",
-    p.approval && !firmados[paso] ? `• Pendiente de tu firma: ${p.approval}.` : "• Nada pendiente de firma.",
+    pending.length ? `• Pendiente de tu firma: ${pending.map((item) => item.action).join("; ")}.` : "• Nada pendiente de firma.",
   ].join("\n");
 }
 
@@ -44,8 +45,8 @@ export function responder(pregunta: string, paso: number, firmados: Record<numbe
   if (/informe|reporte|resumen del d[ií]a|parte/.test(t)) return informeDelDia(paso, firmados);
 
   if (/firm|pendiente|aprob/.test(t)) {
-    const pend = STEPS.slice(0, paso + 1).map((q, i) => ({ q, i })).filter(({ q, i }) => q.approval && !firmados[i]);
-    return pend.length ? `✍️ Tienes ${pend.length} por firmar: ${pend.map(({ q }) => q.approval).join("; ")}.` : "✅ No tienes nada pendiente de firma.";
+    const pend = approvalsThrough(paso, firmados).filter((item) => !item.signed);
+    return pend.length ? `✍️ Tienes ${pend.length} por firmar: ${pend.map((item) => item.action).join("; ")}.` : "✅ No tienes nada pendiente de firma.";
   }
 
   if (/falta|jueves|stock|alcanza|material|cemento|sacos|bodega/.test(t)) {

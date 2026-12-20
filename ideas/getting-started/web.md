@@ -6,6 +6,8 @@ npm install
 npm run dev            # http://localhost:5173
 ```
 
+Se navega desde el sidebar; además de las vistas de abajo están `?view=cases`, `inventory`, `planning`, `operations` y `simulation`. Flujos de usuario de cada vista y módulo: [`ideas/ux/`](../ux/index.md).
+
 | Modo | Cómo |
 |---|---|
 | Demo (sin claves) | Botón ▶ avanza la historia. `?step=1..4` salta directo: 1 faltante · 2 pregunta · 3 respondida · 4 firmada |
@@ -13,37 +15,22 @@ npm run dev            # http://localhost:5173
 
 ## Mapa 3D · Libera (`?view=3d`)
 
-`?view=3d&step3d=1..9` salta a un paso. Código: `src/modules/site-monitoring/map-3d/`.
+`?view=3d&step3d=1..9` salta a un paso. Código: `src/app/site-map/`.
 
 | Qué | URL directa |
 |---|---|
 | Agente visible | `?view=3d&step3d=8` |
 | Ficha de zona | `?view=3d&zone=p3` |
-| Cámara YOLO | `?view=3d&yolo=/foto.jpg` |
-| Escáner de guía/factura | Foto → `functions/v1/document-processing` (`scan_document`) | `?view=3d&scanner=1` |
-| Simulación de inventory | `?view=3d&inventory=simulation` |
+| Bodega | `?view=3d&zone=bod` |
+| Simulación de inventory (solo `localhost` o `127.0.0.1`) | `?view=3d&inventory=simulation` |
 | Voz | barra inferior |
 | Dashboard + WhatsApp | `?view=dashboard` |
 
-**Planos:** `npm run drawings` regenera `public/drawings/*.svg` desde `ideas/sources/site-a/drawings/`.
-
-### Red de cámaras (`npm run cameras`)
-
-Cada notebook y celular del equipo es una cámara. Todos en la misma WiFi.
-
-| Quién | Qué hace |
-|---|---|
-| Cada notebook | `npm run cameras` y abrir `https://localhost:5173/?view=3d` |
-| Cada celular | Escanear el QR (`https://<ip>:5173/?sender`) |
-| Desde cualquier notebook | Encender, mover o apagar la cámara de otro equipo |
-
-Prueba del enlace: `node apps/web/tests/camera-link.ts`.
-
-**Modelo de materiales:** `public/models/site-detector.onnx` con el vocabulario de `src/integrations/camera-network/site-vocabulary.json`. Se regenera con `python scripts/export-site-detector.py`.
+Las vistas retiradas (`?view=modules|architecture|building`) vuelven al mapa 2D; `?sender`, `?scanner` y `?yolo` se ignoran.
 
 ### PWA
 
-`public/manifest.webmanifest` + `src/sw.ts` (servido como `/sw.js`). Atajo de cámara: `/?sender`.
+`public/manifest.webmanifest` + `src/sw.ts` (servido como `/sw.js`). Atajos: Mapa 3D y Dashboard y WhatsApp.
 
 **Planos:** `npm run drawings` regenera `public/drawings/*.svg` desde `ideas/sources/site-a/drawings/`.
 

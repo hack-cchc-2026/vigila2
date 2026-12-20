@@ -54,6 +54,8 @@ export interface Step {
   observedExit?: number;
   consumed?: boolean;
   approval?: string;
+  /** Human check that also blocks the clock; it is confirmed in the Bodega panel. */
+  confirmation?: string;
   pins: [ZoneId, string, string, Signal][];
   flows?: [ZoneId, ZoneId, string, string][];
   markers?: [ZoneId, string, string][];
@@ -81,7 +83,7 @@ export const STEPS: Step[] = [
     flows: [["acA", "p3", "15 sacos a radier", "#F0997B"]], markers: [["p3", "Cuadrilla 1", "#5DCAA5"]],
     pins: [["p4", "Cemento", "Cemento · consumo no previsto · alto", "r"], ["fach", "Andamio", "Certificación andamio · alta", "r"]] },
   { chip: "Conteo", title: "Bodega cuenta lo que queda en el acopio", zones: ["acA", "acB"], bubble: ["acA", "Zona A: 45 sacos. Brecha: 35."],
-    observation: "El conteo físico de Bodega en las zonas A y B.", action: "Compara el conteo con el último saldo confirmado.", stock: 45, observedExit: 15,
+    observation: "El conteo físico de Bodega en las zonas A y B.", action: "Compara el conteo con el último saldo confirmado.", stock: 45, observedExit: 15, confirmation: "confirmar la salida de Bodega",
     pins: [["p4", "Crítico", "Cemento · riesgo de faltante para el jueves", "c"], ["acB", "Fierro ?", "Fierro zona B · confirmar conteo", "a"], ["fach", "Andamio", "Certificación andamio · alta", "r"]] },
   { chip: "Decide", title: "Luz roja en la losa y compra en borrador", zones: ["ofi", "p4"], bubble: ["ofi", "OC 40 sacos en borrador. Falta firma."],
     observation: "El riesgo crítico de la losa P4 y el stock real.", action: "Pone roja la luz de la losa P4 y deja la OC lista para firmar.", stock: 45, approval: "firmar la OC de 40 sacos",
@@ -169,6 +171,13 @@ export const WEEK = {
 };
 
 export const CEMENT_ORDER = 80;
+
+export function approvalsThrough(step: number, signatures: Record<number, boolean>) {
+  return STEPS.slice(0, step + 1).flatMap((entry, i) => {
+    const action = entry.approval ?? entry.confirmation;
+    return action ? [{ i, action, signed: !!signatures[i] }] : [];
+  });
+}
 
 /** Stoppages visible up to step n (0-based), with their state. */
 export function stoppagesThrough(n: number) {

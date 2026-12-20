@@ -1,4 +1,4 @@
-.m3d { position: relative; height: calc(100vh - 42px); min-height: 560px; overflow: hidden; background: #EEEEF5; color: var(--color-base-content); }
+.m3d { container: m3d / inline-size; position: relative; height: calc(100vh - var(--shell-top, 0px)); min-height: 560px; overflow: hidden; background: #EEEEF5; color: var(--color-base-content); }
 .m3d-background, .m3d-canvas { position: absolute; inset: 0; }
 .m3d-canvas { z-index: 1; } /* keeps the z-index of the CSS2D labels under the panels */
 .m3d-background { opacity: .35; }
@@ -32,7 +32,7 @@
 .m3d-nav { display: flex; gap: 8px; margin-top: auto; }
 .m3d-note { font-size: 11.5px; color: color-mix(in oklab, var(--color-base-content) 70%, transparent); }
 
-@media (max-width: 900px) {
+@container m3d (max-width: 900px) {
   .m3d-panel { top: auto; left: 10px; right: 10px; width: auto; height: 46%; }
   .m3d-steps { right: 16px; }
 }

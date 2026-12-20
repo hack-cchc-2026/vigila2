@@ -5,4 +5,4 @@
 .assistant-reply { font-size: 14.5px; line-height: 1.45; white-space: pre-line; }
 .assistant-error { font-size: 13px; color: var(--color-error); }
 .assistant-bar { background: var(--color-base-100); color: var(--color-base-content); display: flex; gap: 8px; align-items: center; border: 1px solid var(--color-base-300); border-radius: var(--radius-selector); padding: 6px; }
-@media (max-width: 900px) { .assistant { right: 16px; bottom: calc(46% + 24px); } }
+@container m3d (max-width: 900px) { .assistant { right: 16px; bottom: calc(46% + 24px); } }

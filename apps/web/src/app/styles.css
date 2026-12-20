@@ -64,19 +64,21 @@ aside { display: flex; flex-direction: column; gap: 14px; }
 .timeline p { font-size: 13.5px; line-height: 1.4; padding: 6px 0; border-top: 1px solid var(--color-base-300); }
 .timeline .timestamp { display: inline-block; width: 42px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-@media (max-width: 1100px) {
+/* The 2D map adapts to its own width (the sidebar takes part of the screen). */
+.app { container: app / inline-size; }
+@container app (max-width: 1100px) {
   main { grid-template-columns: 1fr 200px; }
   aside { grid-column: 1 / -1; }
 }
-@media (max-width: 640px) {
+@container app (max-width: 640px) {
   main { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
   .app > header.dui-navbar { flex-wrap: wrap; padding: 8px 12px; }
   .app .dui-navbar-start { flex-basis: 100%; }
+  .app .dui-navbar-end { flex: 1 1 100%; min-width: 0; }
+  .app .controls .dui-btn-primary { flex: 1; min-width: 0; height: auto; min-height: 48px; }
   .section-panel .section-view { max-width: 200px; margin-inline: auto; }
 }
 
-.views { background: var(--color-base-100); border-bottom: 1px solid var(--color-base-300); padding: 8px 12px; overflow-x: auto; }
-.views .dui-tabs { flex-wrap: nowrap; width: max-content; }
 .view-loading { padding: 40px; color: var(--muted); }
 
 /* Lucide icons: inherit the text color and scale with the font size. */

@@ -10,6 +10,7 @@
 |---|---|---|
 | Cómo partir | [`getting-started/setup.md`](getting-started/setup.md) | vigente |
 | Web | [`getting-started/web.md`](getting-started/web.md) | vigente |
+| Flujos de usuario (consola, vistas y módulos) | [`ux/index.md`](ux/index.md) | vigente |
 | Contrato | [`architecture/contracts.md`](architecture/contracts.md) | vigente |
 | Mapa de rutas | [`decisions/path-map.md`](decisions/path-map.md) | vigente |
 

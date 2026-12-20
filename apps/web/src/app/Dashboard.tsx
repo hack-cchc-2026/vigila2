@@ -1,7 +1,7 @@
 // Week dashboard (Libera story, fictional data) + simulated site WhatsApp.
 import { useState, type ReactNode } from "react";
 import { CircleCheck, CirclePause, OctagonX, PenLine, TriangleAlert, Volume2 } from "lucide-react";
-import { STEPS, CEMENT_ORDER, WEEK, ZONES, stoppagesThrough } from "../demo/scenarios/libera";
+import { STEPS, CEMENT_ORDER, WEEK, ZONES, approvalsThrough, stoppagesThrough } from "../demo/scenarios/libera";
 import type { StoryState } from "./site-map";
 import { informeDelDia as dailyReport } from "../modules/case-management";
 import { estadoBodega as warehouseState } from "../modules/inventory";
@@ -14,7 +14,7 @@ const STATUS_COLORS = { released: "#0aac23", atRisk: "#fbb315", overdue: "#dc3c3
 
 type Tip = { x: number; y: number; text: string } | null;
 
-export function Dashboard({ step, setStep, signed }: StoryState) {
+export function Dashboard({ step, setStep, signed, limit }: StoryState) {
   const [tip, setTip] = useState<Tip>(null);
   const [tables, setTables] = useState<Record<string, boolean>>({});
   const p = STEPS[step];
@@ -23,7 +23,7 @@ export function Dashboard({ step, setStep, signed }: StoryState) {
   const stoppages = stoppagesThrough(step);
   const totalHours = stoppages.reduce((s, x) => s + x.hours * x.people, 0);
   const openHours = stoppages.filter((x) => x.open).reduce((s, x) => s + x.hours * x.people, 0);
-  const pending = STEPS.slice(0, step + 1).filter((q, i) => q.approval && !signed[i]).length;
+  const pending = approvalsThrough(step, signed).filter((item) => !item.signed).length;
   const closed = step === STEPS.length - 1;
   const ppc = closed ? [...WEEK.ppc, WEEK.closingPpc] : WEEK.ppc;
   const toggleTable = (k: string) => setTables({ ...tables, [k]: !tables[k] });
@@ -38,6 +38,8 @@ export function Dashboard({ step, setStep, signed }: StoryState) {
   const maxHH = Math.max(1, ...byZone.map((x) => x.hh));
 
   return (
+    <>
+    <div className="dash-wrap">
     <div className="dash">
       <div className="dash-main">
         <header className="dash-header">
@@ -48,7 +50,7 @@ export function Dashboard({ step, setStep, signed }: StoryState) {
           </div>
           <div className="dash-acc">
             <select className="dui-select" value={step} onChange={(e) => setStep(Number(e.target.value))} aria-label="Momento de la semana">
-              {STEPS.map((q, i) => <option key={q.chip} value={i}>{i + 1} · {q.chip}</option>)}
+              {STEPS.map((q, i) => <option key={q.chip} value={i} disabled={i > limit}>{i + 1} · {q.chip}</option>)}
             </select>
             <button className="dui-btn dui-btn-primary" onClick={() => speak(dailyReport(step, signed))}><Volume2 /> Escuchar informe</button>
           </div>
@@ -141,8 +143,10 @@ export function Dashboard({ step, setStep, signed }: StoryState) {
       </div>
 
       <WhatsApp step={step} signed={signed} />
-      {tip && <div className="dash-tip" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.text}</div>}
     </div>
+    </div>
+    {tip && <div className="dash-tip" style={{ left: tip.x + 12, top: tip.y + 12 }}>{tip.text}</div>}
+    </>
   );
 }
 

@@ -21,13 +21,17 @@ import "./map-3d.css";
 
 export interface StoryState {
   step: number;
-  setStep: (n: number | ((n: number) => number)) => void;
+  setStep: (n: number) => void;
+  limit: number;
   signed: Record<number, boolean>;
   setSigned: (f: Record<number, boolean>) => void;
 }
 
-export function SiteMap3D({ step, setStep, signed, setSigned }: StoryState) {
-  const [zone, setZone] = useState<ZoneId | null>(() => (new URLSearchParams(location.search).get("zone") as ZoneId) || null);
+export function SiteMap3D({ step, setStep, signed, setSigned, limit }: StoryState) {
+  const [zone, setZone] = useState<ZoneId | null>(() => {
+    const id = new URLSearchParams(location.search).get("zone");
+    return ZONES.find((z) => z.id === id)?.id ?? null;
+  });
   const [simulating, setSimulating] = useState(() => supportsSimulation && new URLSearchParams(location.search).get("inventory") === "simulation");
   const control = useWarehouseSimulation(simulating);
   const sim = control.estado;
@@ -40,6 +44,7 @@ export function SiteMap3D({ step, setStep, signed, setSigned }: StoryState) {
   };
   const mount = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
+  const steps = useRef<HTMLDivElement>(null);
   const scene = useRef<SiteScene | null>(null);
 
   useEffect(() => {
@@ -59,6 +64,11 @@ export function SiteMap3D({ step, setStep, signed, setSigned }: StoryState) {
     scene.current?.select(zone);
   }, [zone]);
   useEffect(() => { panel.current?.scrollTo(0, 0); }, [zone, step]);
+  // Below desktop width the steps are one scrollable row: keep the current one in view.
+  useEffect(() => {
+    const row = steps.current, chip = row?.children[step] as HTMLElement | undefined;
+    if (row && chip) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+  }, [step, simulating]);
 
   const p = STEPS[step];
   const warehouse = warehouseState(step, signed);
@@ -71,14 +81,15 @@ export function SiteMap3D({ step, setStep, signed, setSigned }: StoryState) {
   useEffect(() => {
     if (simulating) return;
     const handleKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === "INPUT") return;
-      if (e.key === "ArrowRight" && !blocked) setStep((n) => Math.min(STEPS.length - 1, n + 1));
-      if (e.key === "ArrowLeft") setStep((n) => Math.max(0, n - 1));
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.defaultPrevented || (e.target as HTMLElement).closest("input, select, textarea, nav")) return;
+      if (e.key === "ArrowRight" && !blocked) setStep(step + 1);
+      if (e.key === "ArrowLeft") setStep(step - 1);
       if (e.key === "Escape") setZone(null);
     };
     addEventListener("keydown", handleKey);
     return () => removeEventListener("keydown", handleKey);
-  }, [blocked, setStep, simulating]);
+  }, [blocked, step, setStep, simulating]);
 
   return (
     <div className="m3d">
@@ -87,9 +98,9 @@ export function SiteMap3D({ step, setStep, signed, setSigned }: StoryState) {
       </div>
       <div className="m3d-canvas" ref={mount} />
 
-      {!simulating && <div className="m3d-steps">
+      {!simulating && <div className="m3d-steps" ref={steps}>
         {STEPS.map((q, i) => (
-          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === step ? "dui-btn-primary" : i < step ? "dui-btn-outline" : ""}`} onClick={() => setStep(i)} disabled={(i > step && blocked) || (i > countStep && warehouse.pendiente > 0)}>
+          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === step ? "dui-btn-primary" : i < step ? "dui-btn-outline" : ""}`} onClick={() => setStep(i)} disabled={i > limit}>
             {i + 1} · {q.chip}
           </button>
         ))}
@@ -147,7 +158,7 @@ export function SiteMap3D({ step, setStep, signed, setSigned }: StoryState) {
 
         <div className="m3d-nav">
           <button className="dui-btn" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} aria-label="Paso anterior" title="Paso anterior"><ArrowLeft /></button>
-          <button className="dui-btn dui-btn-primary flex-1" onClick={() => blocked ? setZone(null) : setStep(Math.min(STEPS.length - 1, step + 1))} disabled={step === STEPS.length - 1 || (blocked && !zone)}>
+          <button className="dui-btn dui-btn-primary flex-1" onClick={() => reviewRequired ? openWarehouse() : blocked ? setZone(null) : setStep(step + 1)} disabled={step === STEPS.length - 1 || (reviewRequired ? inWarehouse : blocked && !zone)}>
             {reviewRequired ? "Revisar salida" : blocked ? (zone ? "Ver firma pendiente" : "Falta la firma") : <>Siguiente <ArrowRight /></>}
           </button>
         </div>
