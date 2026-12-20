@@ -1,90 +1,119 @@
 ---
 project: vigila2
 status: planned
-scope: team, modules, branches, validation, release
+scope: team, modules, branches, validation, release, module removal
 flow: feature/<module> -> develop -> main
-modules: [site-monitoring, inventory, planning, document-processing, case-management]
+modules: [inventory, planning, case-management]
+removed_modules: [site-monitoring, document-processing]
 related: [AGENTS.md, REMATCH.md]
-verified_at: 2026-12-19
+verified_at: 2026-12-20
 ---
 
-# PLANNING · Equipo, ramas y validación de Vigila2
+# PLANNING · Equipo, módulos y validación de Vigila2
 
-**Objetivo:** cada integrante trabaja en la rama de su módulo. Ningún cambio llega a `main` (producción) sin pasar antes por `develop` (integración) y por las validaciones de las dos puertas: `feature/*` → `develop` y `develop` → `main`.
+**Objetivo:** Vigila2 se queda con **tres módulos de negocio**: `inventory`, `planning` y `case-management`. `site-monitoring` y `document-processing` se eliminan (§3). Cada integrante trabaja en la rama de su módulo y ningún cambio llega a `main` sin pasar las validaciones (§6).
 
-Este documento describe el destino. La sección §9 indica qué existe hoy y qué falta poner en marcha.
+Este documento describe el destino. §10 indica qué existe hoy y qué falta.
 
 ## 1. Instrucciones para quien use este documento
 
-1. Busca tu módulo y tu rama en §2 y §3. Trabaja solo en las rutas de tu módulo (§6).
-2. Abre los PR de tu rama `feature/<module>` hacia `develop`, nunca directo a `main`.
-3. Antes de pedir revisión, corre localmente las validaciones de tu módulo (§6) y la lista de §5.1.
-4. La promoción `develop` → `main` la hace el equipo con la puerta de §5.2. No se salta ningún control, ni por apuro.
-5. Si el contrato (`_shared/contrato.ts`, migraciones o `seed.sql`) cambia, aplica la regla de §4.4.
+1. Busca tu módulo y tu rama en §2 y §4. Trabaja solo en las rutas de tu módulo (§7).
+2. No agregues código nuevo a `site-monitoring` ni a `document-processing`: están en retiro (§3).
+3. Antes de pedir revisión, corre las validaciones de tu módulo (§7) y la lista de §6.1.
+4. Si cambia el contrato (`_shared/contracts/`, migraciones o `seed.sql`), aplica §5.4.
 
 ## 2. Equipo y módulos
 
-### 2.1. Evolución de los núcleos originales
+### 2.1. De cinco a tres módulos
 
-En `AGENTS.md` había siete agentes y un orquestador repartidos entre cinco personas. `REMATCH.md` los agrupa en cinco módulos.
-
-| Núcleo original | Dueño original | Módulo de destino | Cambio |
+| ID | Módulo | Destino | Motivo |
 |---|---|---|---|
-| Vigía (mapas y cámara) | Exequiel | M1 `site-monitoring` | Se mantiene |
-| Web | Exequiel | Repartida por módulo | Cada módulo es dueño de sus pantallas |
-| Informe | Exequiel | M5 `case-management` (`reporting`) | Se integra |
-| Bodega | Cristofer | M2 `inventory` | Se mantiene |
-| Restricciones | Mauricio | M3 `planning` | Se amplía |
-| Escaneo | Mauricio | M4 `document-processing` | Se independiza |
-| Aviso | Matías | M5 `case-management` (`field-reports`) | Se integra |
-| WhatsApp | Matías | Integración usada por M5 | Pasa a canal |
-| Orquestador | Todos | M5 `case-management` | Se centraliza |
-| Presentación y demo | Diego | Transversal | Se mantiene |
+| M1 | `site-monitoring` | **Se elimina.** Los mapas 2D/3D pasan a `apps/web/src/app/` como pantalla común, sin agente | Cámaras y YOLO no entran en el alcance de la entrega |
+| M2 | `inventory` | **Se mantiene** | Núcleo del caso de la demo (faltan 20) |
+| M3 | `planning` | **Se mantiene** | Restricciones, holguras y programa |
+| M4 | `document-processing` | **Se elimina** (agente, función y escáner web) | Fuera de alcance; las recepciones se registran en `inventory` |
+| M5 | `case-management` | **Se mantiene** con `field-reports`, `reporting` y `whatsapp` | Orquestación y firma humana |
 
-### 2.2. Un integrante por módulo
+Se conservan los IDs M2, M3 y M5 para no romper referencias en `ideas/`.
 
-| ID | Módulo | Rama | Principal | Apoyo | Continuidad |
-|---|---|---|---|---|---|
-| M1 | `site-monitoring` | `feature/site-monitoring` | Exequiel | Diego | Original |
-| M2 | `inventory` | `feature/inventory` | Cristofer | Mauricio | Original |
-| M3 | `planning` | `feature/planning` | Mauricio | Cristofer | Original |
-| M4 | `document-processing` | `feature/document-processing` | Diego | Mauricio | **Propuesta:** se transfiere desde Mauricio |
-| M5 | `case-management` | `feature/case-management` | Matías | Exequiel | Ampliado con Informe y Orquestador |
+### 2.2. Dueños
 
-**Pendiente de confirmar con el equipo:** la asignación de M4 a Diego. Hasta confirmarla, `AGENTS.md` mantiene a Mauricio como dueño del agente Escaneo y a Exequiel del escáner web. El **apoyo** revisa los PR del módulo y lo cubre si el principal no está.
+| ID | Módulo | Rama | Principal | Apoyo |
+|---|---|---|---|---|
+| M2 | `inventory` | `feature/inventory` | Cristofer | Diego |
+| M3 | `planning` | `feature/planning` | Mauricio | Cristofer |
+| M5 | `case-management` | `feature/case-management` | Matías | Exequiel |
+
+| Ruta de transporte | Módulo | Dueño |
+|---|---|---|
+| `supabase/functions/inventory` | M2 | Cristofer |
+| `supabase/functions/planning` | M3 | Mauricio |
+| `supabase/functions/case-management` | M5 | Matías |
+| `supabase/functions/field-reports` | M5 (avisos) | Matías |
+| `supabase/functions/whatsapp` | M5 (canal) | Matías |
+| `supabase/functions/reporting` | M5 (informes) | Exequiel |
+
+El **apoyo** revisa los PR del módulo y lo cubre si el principal no está.
 
 ### 2.3. Responsabilidades compartidas
 
 | Elemento | Coordina |
 |---|---|
-| Arquitectura y `REMATCH.md` | Mauricio |
-| Diseño visual y componentes comunes de la web | Exequiel |
+| Arquitectura, `REMATCH.md` y retiro de módulos (§3) | Mauricio |
+| Web común: `app/` (mapas 2D/3D, dashboard), diseño visual, `reporting` | Exequiel |
 | Modelo de datos y consistencia de cifras | Cristofer |
 | Documentación, presentación, guion y demo | Diego |
-| Contrato de misiones, eventos y canales | Matías |
-| Integración en `develop` y pruebas finales | Todos |
+| Contrato de misiones, eventos y canales (WhatsApp, voz) | Matías |
+| Integración y pruebas finales | Todos |
 
 ### 2.4. Qué entrega cada módulo
 
 | ID | Entregable principal | P0 (imprescindible) | P1 (importante) | P2 (futuro) |
 |---|---|---|---|---|
-| M1 | Mapa que detecta y muestra lo que pasa en terreno | Mapas 2D/3D y cámaras | Detección de salidas y pregunta automática | Gemelo digital avanzado |
 | M2 | Qué material falta, cuánto y para cuándo | Stock neto y faltantes | Recepciones, conciliación y pedidos en borrador | Predicción de consumo |
 | M3 | Interrupciones anticipadas en el programa | Gantt y restricciones | Holguras, alertas y reunión semanal | Simulación de escenarios |
-| M4 | Documentos de obra convertidos en datos | Escaneo de guías | QR y validación | Lectura avanzada de planos |
-| M5 | Una sola propuesta clara y la firma de una persona | Orquestación y firma | WhatsApp, avisos e informes | Automatización avanzada |
+| M5 | Una sola propuesta clara y la firma de una persona | Orquestación, preguntas y firma | WhatsApp, avisos e informes | Automatización avanzada |
+| Web | Mapa de obra y dashboard que muestran lo anterior | Mapa 2D, dashboard | Mapa 3D sin cámaras | — |
 
-Las funciones, fuentes, actores y límites de cada módulo están en `AGENTS.md` (sección «Módulos del REMATCH»). No se repiten aquí.
+## 3. Retiro de `site-monitoring` y `document-processing`
 
-## 3. Estructura de ramas
+### 3.1. Qué se borra, qué se mueve y qué se ajusta
+
+| Acción | Ruta | Detalle |
+|---|---|---|
+| Borrar | `supabase/functions/site-monitoring/` · `supabase/functions/document-processing/` | Rutas de transporte |
+| Borrar | `supabase/functions/_shared/modules/site-monitoring/` · `.../document-processing/` | Reglas de negocio |
+| Borrar | `apps/web/src/modules/document-processing/` | Escáner de guías (`?scanner=1`) |
+| Borrar | `apps/web/src/modules/site-monitoring/{api,cameras,hooks}/` | Cliente del agente, YOLO, observación |
+| Borrar | `apps/web/src/integrations/camera-network/` · `apps/web/plugins/{camera-link,camera-network}.ts` | Red de cámaras y modo `?sender` |
+| Borrar | `apps/web/scripts/{copy-ort.ts,export-site-detector.py}` · `apps/web/public/models/` | Modelos ONNX/YOLO |
+| Borrar | `apps/web/tests/camera-link.ts` | Prueba del enlace de cámaras |
+| Mover | `apps/web/src/modules/site-monitoring/{SiteMap.tsx,map-3d/,types.ts,index.ts}` → `apps/web/src/app/site-map/` | Mapas como pantalla común; el 3D pierde cámaras y escáner |
+| Ajustar | `apps/web/src/app/{Root,SiteView,Dashboard}.tsx` · `src/main.tsx` | Importar desde `app/site-map`; quitar `IndicadorCamara` |
+| Ajustar | `apps/web/tests/site-environment.test.ts` | Nueva ruta de `site-environment.ts` |
+| Ajustar | `apps/web/package.json` · `vite.config.ts` | Quitar `onnxruntime-web`, `qrcode` y plugins de cámara si nadie más los usa |
+| Ajustar | `apps/web/src/shared/site-data.ts` | Bitácora: `agente: "site-monitoring"` → `case-management` |
+| Ajustar | `_shared/contracts/mission.ts` | Quitar los dos agentes del enum y del mapa de rutas (§5.4) |
+| Ajustar | `_shared/modules/case-management/orchestration/router.ts` | `stockpile_photo` → `inventory` (o retirar el disparador) |
+| Ajustar | `.../orchestration/graph_test.ts` | «Una pregunta no abre aprobación» con una pregunta de `inventory` o `case-management` |
+| Ajustar | `AGENTS.md` · `REMATCH.md` · `.skills/` · `.agents/roles/` · `ideas/` | Tres módulos, cinco rutas, sin `?sender` ni `?scanner` |
+
+Migraciones y `seed.sql` no nombran a los agentes retirados: no requieren cambio.
+
+### 3.2. Reglas del retiro
+
+- Un solo PR `chore/remove-site-monitoring-document-processing` → `develop`, sin lógica nueva de ningún módulo.
+- **Antes** de abrirlo se fusionan los trabajos en curso que tocan esas carpetas (ya hecho: `refactor/raleway-daisyui`, `feat/web-lucide-icons` y `restricts` están en `main`). Si no, el retiro pisa esos cambios.
+- Aprueban Mauricio (arquitectura) y Exequiel (web común); Matías revisa el contrato.
+- Listo cuando: `rg "site-monitoring|document-processing"` solo aparece en `ideas/` como historia, y la puerta 2 (§6.2) pasa completa.
+
+## 4. Estructura de ramas
 
 ```text
 main                              producción · solo recibe develop o hotfix/*
-└── develop                       integración · solo recibe feature/*, task/* y sincronizaciones
-    ├── feature/site-monitoring       Exequiel
+└── develop                       integración · recibe feature/*, task/*, chore/*
     ├── feature/inventory             Cristofer
     ├── feature/planning              Mauricio
-    ├── feature/document-processing   Diego (propuesta)
     └── feature/case-management       Matías
 ```
 
@@ -92,31 +121,28 @@ main                              producción · solo recibe develop o hotfix/*
 |---|---|---|---|---|
 | `main` | Permanente | — | — | Nadie directo: solo PR |
 | `develop` | Permanente | `main` | `main` (PR de release) | Nadie directo: solo PR |
-| `feature/<module>` | Permanente durante el proyecto | `develop` | `develop` | El dueño del módulo (y su apoyo) |
+| `feature/<module>` | Durante el proyecto | `develop` | `develop` | Dueño y apoyo |
 | `task/<module>-<topic>` | Corta, opcional | `feature/<module>` | `feature/<module>` | Dueño o apoyo |
+| `chore/<topic>` | Corta | `develop` | `develop` | Web común, contrato, CI, retiro (§3), docs |
 | `hotfix/<topic>` | Corta | `main` | `main` y luego `develop` | Cualquiera, con revisión |
-| `chore/<topic>` | Corta | `develop` | `develop` | Cambios transversales (contrato, CI, `REMATCH`) |
 
-**Nombres:** en inglés y `kebab-case`. No crear `feature/inventory/<algo>`: Git no permite una rama `feature/inventory` y otra `feature/inventory/<algo>` al mismo tiempo. Para tareas cortas usar `task/inventory-<topic>`.
+**Nombres:** inglés y `kebab-case`. No crear `feature/inventory/<algo>` (Git no admite ambas a la vez): usar `task/inventory-<topic>`. Las ramas `feature/site-monitoring` y `feature/document-processing` no se crean.
 
-Las ramas antiguas `agente/*` e `idea/*` dejan de usarse. Lo pendiente en ellas se lleva a la rama `feature/*` del módulo que corresponda.
-
-## 4. Flujo de trabajo
+## 5. Flujo de trabajo
 
 ```mermaid
 flowchart BT
-    F1["feature/site-monitoring<br/>Exequiel"]
     F2["feature/inventory<br/>Cristofer"]
     F3["feature/planning<br/>Mauricio"]
-    F4["feature/document-processing<br/>Diego"]
     F5["feature/case-management<br/>Matías"]
+    C["chore/*<br/>web común · contrato · retiro"]
     G1{"Puerta 1<br/>CI del módulo + revisión"}
     DEV["develop<br/>integración"]
     G2{"Puerta 2<br/>suite completa + demo + 2 firmas"}
     MAIN["main<br/>producción"]
     HF["hotfix/*"]
 
-    F1 & F2 & F3 & F4 & F5 --> G1
+    F2 & F3 & F5 & C --> G1
     G1 -->|PR aprobado| DEV
     DEV --> G2
     G2 -->|PR de release| MAIN
@@ -125,96 +151,91 @@ flowchart BT
     MAIN -.->|back-merge| DEV
 ```
 
-### 4.1. Día a día en la rama del módulo
+### 5.1. Día a día
 
 ```bash
 git fetch origin
 git switch feature/inventory
-git merge origin/develop          # sincronizar antes de empezar y antes de abrir el PR
-# ...trabajo, commits pequeños...
+git merge origin/develop          # antes de empezar y antes de abrir el PR
+# ...commits pequeños (Conventional Commits en inglés)...
 git push origin feature/inventory
-gh pr create --base develop --head feature/inventory --title "inventory: <qué cambia>"
+gh pr create --base develop --head feature/inventory --title "feat(inventory): <what changes>"
 ```
 
-- Sincroniza con `merge`, no con `rebase`: las reglas del repositorio prohíben `git push --force`.
-- Integra seguido: al menos un PR a `develop` por bloque de trabajo terminado y probado. Una rama que diverge un día entero produce conflictos en la demo.
-- Después de cada fusión en `develop`, los demás dueños hacen `git merge origin/develop` en su rama.
+- Sincroniza con `merge`, no con `rebase`: `git push --force` está prohibido.
+- Un PR a `develop` por bloque terminado y probado. Tras cada fusión, los demás hacen `git merge origin/develop`.
 
-### 4.2. Promoción a producción (release)
+### 5.2. Release
 
-1. Se congela `develop`: no entran PR nuevos mientras corre la puerta 2.
-2. Se abre el PR `develop` → `main` con el título `release: <fecha> · <resumen>` y la plantilla de §5.2.
-3. Pasa la puerta 2 completa. Si algo falla, el arreglo entra a `develop` por la rama del módulo y se repite la puerta.
-4. Se fusiona con **merge commit** y se etiqueta `vYYYY.MM.DD-N`.
-5. Se despliega (§7) y se corre la prueba de humo sobre producción.
+1. Se congela `develop` mientras corre la puerta 2.
+2. PR `develop` → `main` titulado `release: <fecha> · <resumen>` con la plantilla de §6.2.
+3. Si algo falla, el arreglo entra a `develop` y se repite la puerta.
+4. Merge commit y etiqueta `vYYYY.MM.DD-N`. Despliegue (§8) y humo en producción.
 
-### 4.3. Arreglo urgente en producción (hotfix)
+### 5.3. Hotfix
 
-`hotfix/<topic>` nace de `main`, pasa la puerta 2 en su versión reducida (checks completos, una sola firma) y se fusiona en `main`. Inmediatamente se abre el PR `main` → `develop` para que `develop` no pierda el arreglo.
+`hotfix/<topic>` nace de `main`, pasa la puerta 2 reducida (checks completos, una firma) y se fusiona en `main`. Enseguida, PR `main` → `develop`.
 
-### 4.4. Cambios de contrato
+### 5.4. Cambios de contrato
 
-`supabase/functions/_shared/contrato.ts`, `supabase/migrations/*` y `supabase/seed.sql` afectan a los cinco módulos.
+`supabase/functions/_shared/contracts/`, `supabase/migrations/*` y `supabase/seed.sql` afectan a los tres módulos.
 
-- Van en una rama `chore/contract-<topic>` desde `develop`, en un PR propio, nunca mezclados con lógica de un módulo.
-- Requieren la aprobación de los dueños de los módulos afectados (CODEOWNERS, §8).
-- La CI corre la suite completa de los cinco módulos, no solo la del módulo que lo pidió.
-- La ejecución del `REMATCH.md` (cambio en bloque) sigue este mismo camino: primero se fusionan y congelan las cinco ramas `feature/*` en `develop`, luego entra `chore/rematch`, y después cada dueño sincroniza su rama.
+- Rama `chore/contract-<topic>` desde `develop`, PR propio, sin lógica de módulo. El retiro (§3) es la única excepción: cambia `mission.ts` dentro de su propio PR.
+- Aprueban los dueños afectados (CODEOWNERS, §9). La CI corre la suite completa.
 
-### 4.5. Estrategia de fusión
+### 5.5. Estrategia de fusión
 
-| PR | Estrategia | Motivo |
-|---|---|---|
-| `task/*` → `feature/*` | Squash | Historia limpia dentro del módulo |
-| `feature/*` → `develop` | Merge commit | La rama sigue viva; un squash repetido provoca conflictos al volver a fusionar |
-| `develop` → `main` | Merge commit | `main` y `develop` quedan con la misma historia |
-| `hotfix/*` → `main` | Merge commit | Se puede llevar tal cual a `develop` |
+| PR | Estrategia |
+|---|---|
+| `task/*` → `feature/*` | Squash |
+| `feature/*` y `chore/*` → `develop` | Merge commit |
+| `develop` → `main` | Merge commit |
+| `hotfix/*` → `main` | Merge commit |
 
-## 5. Validaciones
+## 6. Validaciones
 
-### 5.1. Puerta 1 · `feature/*` → `develop`
+### 6.1. Puerta 1 · `feature/*` → `develop`
 
-Workflow previsto: `.github/workflows/ci.yml`, en `push` a `feature/**` y en `pull_request` hacia `develop`. Corre solo los trabajos del módulo cuyas rutas cambiaron (§6), más los controles comunes.
+Workflow previsto: `.github/workflows/ci.yml`, en `push` a `feature/**` y `pull_request` hacia `develop`. Corre los trabajos de los módulos cuyas rutas cambiaron (§7) más los comunes.
 
 | Control | Comando o regla | Bloquea |
 |---|---|---|
-| Rama de origen válida | El PR a `develop` solo acepta `feature/*`, `chore/*`, `task/*` o `main` (back-merge) | Sí |
-| Tipos del módulo | `npx -y deno@2 check supabase/functions/<function>/index.ts` | Sí |
-| Pruebas del módulo | `npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys <rutas del módulo>` | Sí |
+| Rama de origen | Solo `feature/*`, `task/*`, `chore/*` o `main` (back-merge) | Sí |
+| Tipos | `npx -y deno@2 check` de las rutas del módulo | Sí |
+| Pruebas | `npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys <rutas del módulo>` | Sí |
 | Web | `npm ci && npm run build` en `apps/web`, si cambió `apps/web/**` | Sí |
-| Pruebas web del módulo | Las de §6 que correspondan (Node 24) | Sí |
-| Contrato | Si cambió `_shared/`, `migrations/` o `seed.sql`: suite completa de §5.2 sin la base | Sí |
-| Secretos | `gitleaks` sobre el diff; ningún `.env`, clave, token ni número de teléfono | Sí |
-| Alcance | Un PR de `feature/<module>` que toca rutas de otro módulo pide la revisión de ese dueño (CODEOWNERS) | Sí, hasta aprobar |
-| Revisión humana | 1 aprobación: el apoyo del módulo (§2.2) | Sí |
+| Contrato | Si cambió `_shared/`, `migrations/` o `seed.sql`: suite completa sin base | Sí |
+| Secretos | `gitleaks` sobre el diff | Sí |
+| Alcance | Tocar rutas de otro módulo pide la revisión de su dueño | Sí, hasta aprobar |
+| Revisión | 1 aprobación del apoyo (§2.2) | Sí |
 
-**Lista del autor antes de pedir revisión:** corrí las validaciones de mi módulo · probé el caso de la demo de mi módulo · no hay datos personales reales · los textos para la persona siguen en español · si cambié un contrato, avisé al equipo.
+**Lista del autor:** corrí las validaciones · probé el caso de la demo · sin datos personales reales · textos para la persona en español · avisé si cambié un contrato · no agregué código a módulos retirados.
 
-### 5.2. Puerta 2 · `develop` → `main`
+### 6.2. Puerta 2 · `develop` → `main`
 
-Workflow previsto: `.github/workflows/release-gate.yml`, en `pull_request` hacia `main`. Corre todo, sin filtrar por rutas.
+Workflow previsto: `.github/workflows/release-gate.yml`, en `pull_request` hacia `main`. Corre todo.
 
 | Control | Detalle | Bloquea |
 |---|---|---|
-| Origen | Solo `develop` o `hotfix/*` pueden abrir un PR a `main` | Sí |
-| `develop` al día | `main` debe ser ancestro de `develop` (`git merge-base --is-ancestor origin/main HEAD`) | Sí |
-| Tipos de todas las funciones | `npx -y deno@2 check supabase/functions/*/index.ts` | Sí |
-| Todas las pruebas Deno | `npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/` | Sí |
-| Web completa | `npm ci && npm run build` en `apps/web` | Sí |
-| Pruebas web | Entorno ficticio, enlace de cámaras y modelo 3D (§6) | Sí |
-| Contrato de resultados | Cada agente responde la misión demo y `Result.parse` la acepta (prueba por agregar, §9) | Sí |
-| Base de datos limpia | `npx supabase start` + `npx supabase db reset`: migraciones y seed cargan; `anon` no puede escribir | Sí |
-| Prueba de humo de la demo | Funciones servidas localmente, sin `ANTHROPIC_API_KEY` ni Kapso; misión `demo-1` de `faltante_previsto` responde **faltan 20** (130 − 30 = 100 contra 120) | Sí |
-| Flujo de firma | Una pregunta no crea una aprobación; una propuesta con firma sí; la liberación lee la decisión desde `aprobaciones` | Sí |
+| Origen | Solo `develop` o `hotfix/*` | Sí |
+| `develop` al día | `git merge-base --is-ancestor origin/main HEAD` | Sí |
+| Tipos | `npx -y deno@2 check` de las seis rutas (§7) | Sí |
+| Pruebas Deno | `npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/` | Sí |
+| Web | `npm ci && npm run build` · `node --test apps/web/tests/site-environment.test.ts` · `node apps/web/tests/navigation.ts` | Sí |
+| Contrato de resultados | `inventory`, `planning` y `case-management` responden la misión demo y `Result.parse` la acepta (prueba por agregar, §10) | Sí |
+| Base limpia | `npx supabase start` + `db reset`: migraciones y seed cargan; `anon` no escribe | Sí |
+| Humo de la demo | Sin `ANTHROPIC_API_KEY` ni Kapso: la misión de faltante responde **faltan 20** (130 − 30 = 100 contra 120) | Sí |
+| Flujo de firma | Una pregunta no crea aprobación; una propuesta con firma sí; la liberación lee la decisión desde `approvals` | Sí |
+| Sin módulos retirados | `rg "site-monitoring\|document-processing" supabase apps` vacío | Sí |
 | Secretos | `gitleaks` sobre todo el árbol | Sí |
-| Demo guiada | Diego (dueño de la demo) recorre las vistas `?view=2d`, `3d`, `dash`, `nucleos`, `arq` y `mirador` y el modo `?sender` | Sí |
-| Revisión humana | 2 aprobaciones, de dueños de módulos distintos | Sí |
+| Demo guiada | Diego recorre `?view=2d`, `?view=3d` y `?view=dashboard` | Sí |
+| Revisión | 2 aprobaciones de dueños distintos | Sí |
 
 **Plantilla del PR de release:**
 
 ```markdown
 ## Release <fecha>
-- Módulos incluidos: M1 · M2 · M3 · M4 · M5
+- Módulos: M2 inventory · M3 planning · M5 case-management
 - PR fusionados en develop desde el último release: #…
 - Cambios de contrato o migraciones: sí / no (cuáles)
 - Estado por caso de la demo: live / demo / pending
@@ -223,125 +244,130 @@ Workflow previsto: `.github/workflows/release-gate.yml`, en `pull_request` hacia
 - [ ] Demo guiada recorrida
 ```
 
-### 5.3. Después de llegar a `main`
+### 6.3. Después de llegar a `main`
 
 | Paso | Detalle |
 |---|---|
 | Etiqueta | `vYYYY.MM.DD-N` sobre el merge commit |
-| Despliegue | §7, por la persona autorizada |
-| Humo en producción | Misión demo, consulta de informe y apertura de la web publicada. Sin envíos reales por WhatsApp salvo prueba acordada |
-| Reversión | Volver a desplegar la etiqueta anterior. Si hubo migración, aplicar el plan de reversión de `REMATCH.md` §8 |
+| Despliegue | §8, por la persona autorizada. Borrar del proyecto Supabase las funciones `site-monitoring` y `document-processing` ya desplegadas |
+| Humo | Misión demo, consulta de informe y web publicada. Sin envíos reales por WhatsApp salvo prueba acordada |
+| Reversión | Redesplegar la etiqueta anterior. Si hubo migración, plan de `REMATCH.md` §8 |
 
-## 6. Rutas, módulos y pruebas
+## 7. Rutas, módulos y pruebas
 
-Rutas **vigentes** (antes de ejecutar `REMATCH.md`). Al ejecutarlo, los filtros de la CI se cambian a las rutas de destino en el mismo PR `chore/rematch`.
+| Módulo | Rutas | Validación local |
+|---|---|---|
+| M2 `inventory` | `supabase/functions/inventory/` · `_shared/modules/inventory/` · `apps/web/src/modules/inventory/` | `deno check supabase/functions/inventory/index.ts` · `deno test supabase/functions/_shared/modules/inventory/` |
+| M3 `planning` | `supabase/functions/planning/` · `_shared/modules/planning/` · `apps/web/src/modules/planning/` · `scripts/extract_schedule.py` | `deno check supabase/functions/planning/index.ts` · `deno test supabase/functions/_shared/modules/planning/` |
+| M5 `case-management` | `supabase/functions/{case-management,field-reports,reporting,whatsapp}/` · `_shared/modules/case-management/` · `apps/web/src/modules/case-management/` · `apps/web/src/integrations/{whatsapp,voice}/` · `scripts/connect-kapso.mts` | `deno check` de las cuatro rutas · `deno test supabase/functions/_shared/modules/case-management/` |
+| Contrato | `_shared/contracts/` · `_shared/infrastructure/` · `supabase/migrations/` · `supabase/seed.sql` | Suite completa |
+| Web común | `apps/web/src/{main.tsx,app/,shared/,demo/}` · `apps/web/{package.json,vite.config.ts,tsconfig.json,index.html,plugins/,public/}` · `apps/web/tests/` | `npm run build` · `node --test apps/web/tests/site-environment.test.ts` · `node apps/web/tests/navigation.ts` |
+| Documentación | `ideas/` · `AGENTS.md` · `REMATCH.md` · `PLANNING.md` · `.skills/` · `.agents/` | Enlaces válidos · revisión de Diego |
 
-| Módulo | Rutas vigentes | Ruta de destino (`REMATCH.md`) | Validación local |
-|---|---|---|---|
-| M1 | `supabase/functions/vigia/` · `apps/web/src/{App.tsx,Mapa.tsx,datos.ts}` · `apps/web/src/{libera,mirador,camara,red}/` · `apps/web/plugins/` · `apps/web/public/{planos,modelos}/` · `apps/web/scripts/{dxf-a-svg.mjs,exportar-yolo-obra.py,mirador-los-aromos,entorno-ficticio,pruebas-mirador,probar-enlace.mjs}` | `modules/site-monitoring/` | `deno check` de `vigia` · `npm run build` · `node --test apps/web/scripts/entorno-ficticio/entornoFicticio.test.mjs` · `node apps/web/scripts/probar-enlace.mjs` · `node apps/web/scripts/pruebas-mirador/modelo.mjs` |
-| M2 | `supabase/functions/bodega/` | `modules/inventory/` | `deno check` + `deno test supabase/functions/bodega/` |
-| M3 | `supabase/functions/restricciones/` | `modules/planning/` | `deno check` + `deno test supabase/functions/restricciones/` (incluye la simulación) |
-| M4 | `supabase/functions/escaneo/` · `apps/web/src/escaner/` | `modules/document-processing/` | `deno check` de `escaneo` · `npm run build` |
-| M5 | `supabase/functions/{orquestador,aviso,informe,whatsapp}/` · `apps/web/src/{dashboard,voz}/` · `scripts/conectar-kapso.mjs` | `modules/case-management/` + `integrations/whatsapp/` | `deno check` de las cuatro funciones · `deno test supabase/functions/orquestador/` |
-| Contrato | `supabase/functions/_shared/` · `supabase/migrations/` · `supabase/seed.sql` | `_shared/contracts/` · `_shared/infrastructure/` | Suite completa |
-| Web común | `apps/web/src/{main.tsx,Raiz.tsx,estilos.css,nucleos,arquitectura}/` · `apps/web/{package.json,vite.config.ts,tsconfig.json,index.html,public/sw.js}` | `apps/web/src/app/` · `shared/` | `npm run build` · revisión de Exequiel |
-| Documentación | `ideas/` · `AGENTS.md` · `REMATCH.md` · `PLANNING.md` | `ideas/` | Enlaces válidos · revisión de Diego |
+Comando de tipos completo tras el retiro:
 
-`apps/web/scripts/pruebas-mirador/visor.mjs` usa una ruta fija de Edge en Windows. No entra a la CI hasta parametrizarla (`REMATCH.md` §9).
+```bash
+npx -y deno@2 check supabase/functions/inventory/index.ts supabase/functions/planning/index.ts supabase/functions/case-management/index.ts supabase/functions/field-reports/index.ts supabase/functions/reporting/index.ts supabase/functions/whatsapp/index.ts
+```
 
-## 7. Entornos y despliegue
+## 8. Entornos y despliegue
 
 | Entorno | Rama | Base y funciones | Web | Secretos |
 |---|---|---|---|---|
 | Local | `feature/*` | `npx supabase start` + `functions serve` | `npm run dev` | `.env` local, nunca en Git |
-| CI | PR a `develop` y a `main` | Supabase local en el runner | `npm run build` | Ninguno real: modo demo sin `ANTHROPIC_API_KEY` ni Kapso |
-| Integración (opcional) | `develop` | Proyecto Supabase de pruebas | Vista previa | Secretos de pruebas |
+| CI | PR a `develop` y `main` | Supabase local en el runner | `npm run build` | Ninguno real: modo demo |
 | Producción | `main` | Proyecto Supabase de la obra | Web publicada | `npx supabase secrets set`, solo la persona autorizada |
 
-Hoy el despliegue es manual. Automatizarlo desde `main` (`supabase functions deploy`, migraciones y web) es un paso posterior que requiere los secretos en el repositorio y la aprobación del equipo.
+El despliegue es manual. Automatizarlo desde `main` requiere secretos en el repositorio y aprobación del equipo.
 
-## 8. Protección de ramas (GitHub)
+## 9. Protección de ramas (GitHub)
 
-Configurar como **rulesets** del repositorio. Requiere permiso de administrador.
+Rulesets del repositorio (requiere administrador).
 
 | Regla | `main` | `develop` | `feature/*` |
 |---|---|---|---|
-| Solo por PR | Sí | Sí | No (el dueño hace push) |
-| Checks obligatorios | `release-gate` completo | `ci` del módulo + comunes | `ci` informativo |
+| Solo por PR | Sí | Sí | No |
+| Checks obligatorios | `release-gate` | `ci` | `ci` informativo |
 | Aprobaciones | 2 | 1 | — |
 | CODEOWNERS obligatorio | Sí | Sí | — |
-| Descartar aprobaciones si llegan commits nuevos | Sí | Sí | — |
+| Descartar aprobaciones con commits nuevos | Sí | Sí | — |
 | Rama al día antes de fusionar | Sí | Sí | — |
-| Bloquear `force push` | Sí | Sí | Sí |
-| Bloquear borrado | Sí | Sí | Sí |
+| Bloquear `force push` y borrado | Sí | Sí | Sí |
 | Fusión permitida | Merge commit | Merge commit | — |
 
-**`.github/CODEOWNERS` previsto** (los usuarios de GitHub los completa el equipo; no se escriben correos ni teléfonos):
+**`.github/CODEOWNERS` previsto** (usuarios de GitHub; sin correos ni teléfonos):
 
 ```text
-supabase/functions/vigia/        @<github-exequiel>
-apps/web/                        @<github-exequiel>
-supabase/functions/bodega/       @<github-cristofer>
-supabase/functions/restricciones/ @<github-mauricio>
-supabase/functions/escaneo/      @<github-diego> @<github-mauricio>
-apps/web/src/escaner/            @<github-diego> @<github-exequiel>
-supabase/functions/orquestador/  @<github-matias>
-supabase/functions/aviso/        @<github-matias>
-supabase/functions/informe/      @<github-matias> @<github-exequiel>
-supabase/functions/whatsapp/     @<github-matias>
-scripts/conectar-kapso.mjs       @<github-matias>
-supabase/functions/_shared/      @<github-exequiel> @<github-cristofer> @<github-mauricio> @<github-diego> @<github-matias>
-supabase/migrations/             @<github-exequiel> @<github-cristofer> @<github-mauricio> @<github-diego> @<github-matias>
-supabase/seed.sql                @<github-exequiel> @<github-cristofer> @<github-mauricio> @<github-diego> @<github-matias>
-.github/                         @<github-mauricio> @<github-matias>
-ideas/                           @<github-diego>
+apps/web/                                        @<github-exequiel>
+supabase/functions/inventory/                    @<github-cristofer>
+supabase/functions/_shared/modules/inventory/    @<github-cristofer>
+apps/web/src/modules/inventory/                  @<github-cristofer>
+supabase/functions/planning/                     @<github-mauricio>
+supabase/functions/_shared/modules/planning/     @<github-mauricio>
+apps/web/src/modules/planning/                   @<github-mauricio>
+supabase/functions/case-management/              @<github-matias>
+supabase/functions/_shared/modules/case-management/ @<github-matias>
+apps/web/src/modules/case-management/            @<github-matias>
+supabase/functions/field-reports/                @<github-matias>
+supabase/functions/whatsapp/                     @<github-matias>
+apps/web/src/integrations/                       @<github-matias> @<github-exequiel>
+scripts/connect-kapso.mts                        @<github-matias>
+supabase/functions/reporting/                    @<github-exequiel> @<github-matias>
+supabase/functions/_shared/contracts/            @<github-cristofer> @<github-mauricio> @<github-matias>
+supabase/functions/_shared/infrastructure/       @<github-cristofer> @<github-mauricio> @<github-matias>
+supabase/migrations/                             @<github-cristofer> @<github-mauricio> @<github-matias>
+supabase/seed.sql                                @<github-cristofer> @<github-mauricio> @<github-matias>
+.github/                                         @<github-mauricio> @<github-matias>
+ideas/                                           @<github-diego>
 ```
 
-La rama predeterminada sigue siendo `main` para que el repositorio público muestre la versión de producción. El control de origen de la puerta 2 rechaza un PR abierto por error contra `main`.
+En CODEOWNERS gana la última regla que coincide: por eso `apps/web/` va primero y las rutas de módulo después.
 
-## 9. Puesta en marcha
+## 10. Puesta en marcha
 
-### 9.1. Estado comprobado (19-dic-2026)
+### 10.1. Estado comprobado (20-dic-2026)
 
 | Elemento | Estado |
 |---|---|
-| `main` | Existe · rama predeterminada |
-| `develop` | Existe · 16 commits detrás de `main` y 2 adelante (retiro de `.pi`, ya hecho también en `main`) |
-| Ramas `feature/*` | No existen |
-| Protección de `main` y `develop` | Desactivada · sin rulesets |
-| GitHub Actions | Sin workflows |
-| CODEOWNERS y plantillas de PR | No existen |
-| Pruebas existentes | `_shared/llm_test.ts` · `orquestador/grafo_test.ts` · `bodega/pruebas/*_test.ts` (6) · `restricciones/restricciones_test.ts` · `restricciones/simulacion/simulacion_test.ts` · `apps/web/scripts/entorno-ficticio/entornoFicticio.test.mjs` · scripts `probar-enlace.mjs` y `pruebas-mirador/modelo.mjs` |
-| Pruebas que faltan | Contrato de resultados por agente · humo de la demo · `whatsapp` · `informe` · `orquestador/index.ts` · stubs de `vigia`, `aviso`, `escaneo` |
+| `main` | Rama predeterminada · incluye Raleway + daisyUI (PR #58), iconos Lucide y la skill `ux-workflows` |
+| `develop` y `feature/*` | **No existen en el remoto.** Hoy todo llega a `main` por PR desde ramas de tarea |
+| GitHub Actions, CODEOWNERS, plantillas, rulesets | No existen |
+| Módulos en el código | Los cinco siguen presentes (`supabase/functions/` y `apps/web/src/modules/`) |
+| Trabajo en curso que toca módulos retirados | Ninguno: `refactor/raleway-daisyui`, `feat/web-lucide-icons` y `restricts` ya están en `main` |
+| Pruebas existentes | `_shared/infrastructure/model_test.ts` · `inventory/tests/*_test.ts` (6) + `application/reply_test.ts` · `planning/constraints_test.ts` · `planning/simulation/simulation_test.ts` · `case-management/orchestration/graph_test.ts` · `case-management/application/shortage-alerts_test.ts` · `apps/web/tests/{site-environment.test.ts,navigation.ts,camera-link.ts}` |
+| Pruebas que faltan | Contrato de resultados por agente · humo de la demo · `whatsapp` · `reporting` · `field-reports` · `case-management/index.ts` |
 
-### 9.2. Pasos
+### 10.2. Pasos
 
 | ID | Depende de | Paso | Responsable | Listo cuando |
 |---|---|---|---|---|
-| B01 | — | Confirmar con el equipo la asignación de M4 y los usuarios de GitHub para CODEOWNERS | Todos | Tabla §2.2 confirmada |
-| B02 | — | Sincronizar `develop` con `main` (PR `main` → `develop`) | Mauricio | `main` es ancestro de `develop` |
-| B03 | B02 | Crear las cinco ramas `feature/<module>` desde `develop` | Mauricio | Cinco ramas en el remoto |
-| B04 | B02 | Agregar `ci.yml`, `release-gate.yml`, `CODEOWNERS` y plantillas de PR por `chore/ci` → `develop` | Mauricio · Matías | Los workflows corren en un PR de prueba |
-| B05 | B04 | Agregar la prueba de contrato de resultados y el script de humo de la demo | Cada dueño su agente · Cristofer coordina cifras | Ambos corren en la puerta 2 |
-| B06 | B01, B04 | Configurar rulesets de §8 | Administrador del repositorio | Un push directo a `main` o `develop` es rechazado |
-| B07 | B03 | Llevar lo pendiente de ramas `agente/*` e `idea/*` a su `feature/*` y archivarlas | Cada dueño | Sin trabajo vivo fuera del flujo |
-| B08 | B04–B06 | Primer release `develop` → `main` con la puerta 2 completa | Todos · Diego guía la demo | Etiqueta `v2026.12.20-1` |
-| B09 | B08 | Actualizar `AGENTS.md` y este documento a `status: active` | Mauricio | Sin reglas de Git contradictorias |
+| B01 | — | Confirmar el retiro de M1 y M4, la reasignación (§2.2) y los usuarios de GitHub | Todos | Tablas §2 confirmadas |
+| B02 | — | ~~Fusionar `refactor/raleway-daisyui`, `feat/web-lucide-icons` y `restricts` en `main`~~ **Hecho** | Exequiel · Mauricio | Sin trabajo vivo sobre módulos retirados |
+| B03 | B01, B02 | PR de retiro (§3) | Mauricio · Exequiel (web) · Matías (contrato) | Puerta 2 en verde y `rg` vacío |
+| B04 | B03 | Crear `develop` desde `main` y las tres ramas `feature/<module>` | Mauricio | Cuatro ramas en el remoto |
+| B05 | B04 | `ci.yml`, `release-gate.yml`, `CODEOWNERS` y plantillas por `chore/ci` | Mauricio · Matías | Workflows corren en un PR de prueba |
+| B06 | B05 | Prueba de contrato de resultados y humo de la demo | Cada dueño su agente · Cristofer las cifras | Ambas en la puerta 2 |
+| B07 | B01, B05 | Rulesets de §9 | Administrador | Push directo a `main` o `develop` rechazado |
+| B08 | B03 | Actualizar `AGENTS.md`, `REMATCH.md`, `.skills/`, `.agents/` e `ideas/` a tres módulos | Diego · Mauricio | Sin referencias vigentes a M1 ni M4 |
+| B09 | B03–B07 | Release `develop` → `main` con puerta 2 completa | Todos · Diego guía la demo | Etiqueta `v2026.12.20-1` |
+| B10 | B09 | Pasar este documento a `status: active` | Mauricio | Sin reglas de Git contradictorias |
 
-### 9.3. Calendario hasta la entrega (propuesta)
+### 10.3. Calendario hasta la entrega
 
 Entrega: domingo 20-dic-2026 antes de las 14:00.
 
 | Momento | Acción |
 |---|---|
-| Sábado 19-dic, noche | B01–B04: ramas, CI y sincronización |
-| Domingo 20-dic, mañana | Integración continua en `develop`; un release intermedio si la puerta 2 está en verde |
-| Domingo 20-dic, 12:00 | **Congelamiento:** último release `develop` → `main` |
-| 12:00–14:00 | Solo `hotfix/*` con puerta 2. Ensayo de la demo sobre `main` |
+| Domingo, primera hora | B01–B03: confirmar, fusionar trabajo en curso, retirar módulos |
+| Domingo, mañana | B04–B08 e integración continua; release intermedio si la puerta 2 está en verde |
+| Domingo, 12:00 | **Congelamiento:** último release a `main` |
+| 12:00–14:00 | Solo `hotfix/*`. Ensayo de la demo sobre `main` |
 
-## 10. Límites que la CI no reemplaza
+Si a las 10:00 B03 no está en verde, se entrega con los cinco módulos y el retiro queda como primer trabajo posterior: la demo no se arriesga por limpieza.
+
+## 11. Límites que la CI no reemplaza
 
 - Comprar, liberar faenas, cambiar el stock oficial o reasignar cuadrillas lo firma una persona. Ninguna prueba en verde autoriza eso.
-- La CI corre siempre en modo demo: sin claves reales, sin envíos por WhatsApp y con datos ficticios.
-- El repositorio es público: nunca `.env`, claves, tokens, teléfonos ni datos personales reales, tampoco en logs de la CI.
-- Una respuesta fija de demo no demuestra que un flujo funcione en producción. El PR de release marca cada caso como `live`, `demo` o `pending`.
+- La CI corre en modo demo: sin claves reales, sin WhatsApp y con datos ficticios.
+- Repositorio público: nunca `.env`, claves, tokens, teléfonos ni datos personales, tampoco en logs.
+- Una respuesta fija de demo no prueba un flujo en producción. El release marca cada caso como `live`, `demo` o `pending`.
