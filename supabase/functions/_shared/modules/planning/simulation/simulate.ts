@@ -4,7 +4,7 @@
 //     [--perfil masivo|realista] [--semanas 52] [--compromisos 3000] [--semilla 2027] [--escenario critico] [--salida <carpeta>]
 //
 // Escribe <salida>/simulacion.json y <salida>/resumen.md. Luego:
-//   uv run --with openpyxl python3 supabase/functions/_shared/modules/planning/simulation/excel.py <salida>/simulacion.json <salida>/Vigila2_Site_A_Simulation.xlsx
+//   node supabase/functions/_shared/modules/planning/simulation/excel.ts <salida>/simulacion.json <salida>/Vigila2_Site_A_Simulation.xlsx
 import { type Config, type Escenario, ESCENARIOS, type Perfil, PERFILES } from "./parameters.ts";
 import { exportar, resumenMd } from "./results.ts";
 import { Simulador } from "./simulator.ts";
