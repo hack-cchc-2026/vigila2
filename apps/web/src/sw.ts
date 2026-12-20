@@ -32,7 +32,7 @@ self.addEventListener("fetch", (e) => {
       fetch(req)
         .then((r) => {
           // only the app is stored: an error page must not replace it
-          if (r.ok && (r.headers.get("content-type") ?? "").includes("text/html")) {
+          if (r.ok && url.pathname === "/" && (r.headers.get("content-type") ?? "").includes("text/html")) {
             const copy = r.clone();
             void caches.open(CACHE).then((c) => c.put("/", copy));
           }
