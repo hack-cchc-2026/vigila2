@@ -17,7 +17,7 @@ Cada evento pasa por el **agente real** (`resolver`), con un repositorio en memo
 | `simulator.ts` | Ciclo diario: reunión de los lunes, inventory, responsables, capataces, conteo de Bodega y firma del jefe de obra |
 | `results.ts` | Invariantes del agente, comparación manual vs Vigila2 y exportación |
 | `simulate.ts` | CLI: escribe `simulacion.json` y `summary.md` |
-| `excel.py` | Arma el Excel de obra desde el JSON |
+| `excel.ts` | Arma el Excel de obra desde el JSON (Node, con `scripts/workbook.ts`) |
 
 ## Correr
 
@@ -25,7 +25,8 @@ Cada evento pasa por el **agente real** (`resolver`), con un repositorio en memo
 S=supabase/functions/_shared/modules/planning/simulation
 npx -y deno@2 run --allow-read --allow-write $S/simulate.ts --perfil masivo   --salida $S/output/bulk
 npx -y deno@2 run --allow-read --allow-write $S/simulate.ts --perfil realista --salida $S/output/realistic
-uv run --with openpyxl python3 -I $S/excel.py $S/output/bulk/simulacion.json \
+npm --prefix scripts install   # una vez: dependencia de Excel solo para utilidades Node
+node $S/excel.ts $S/output/bulk/simulacion.json \
   $S/output/Vigila2_Site_A_Simulation.xlsx --realista $S/output/realistic/simulacion.json
 ```
 

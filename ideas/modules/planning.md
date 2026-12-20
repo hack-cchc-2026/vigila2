@@ -16,7 +16,7 @@ Sigue cada restricción del lookahead hasta proponer su liberación. **Registra,
 | `_shared/modules/planning/constraints.ts` | Lógica: un manejador por pedido |
 | `_shared/modules/planning/rules.ts` | Tipos, responsables por rol, fecha requerida, estado, impacto en la holgura |
 | `_shared/modules/planning/gantt.ts` · `site-a-schedule.ts` | Días hábiles, lookahead y predecesoras · Gantt de la Obra A |
-| `scripts/extract_schedule.py` | Regenera `site-a-schedule.ts` desde el `.xlsx` |
+| `scripts/extract_schedule.ts` | Regenera `site-a-schedule.ts` desde el `.xlsx`: `npm --prefix scripts install` y `node scripts/extract_schedule.ts ideas/sources/site-a/schedule.xlsx supabase/functions/_shared/modules/planning/site-a-schedule.ts` |
 | `_shared/modules/planning/repository.ts` · `memory.ts` | Acceso a Supabase · repositorio en memoria para las pruebas |
 | `_shared/modules/planning/simulation/` | Simulación de 52 semanas ([README](../../supabase/functions/_shared/modules/planning/simulation/README.md)) |
 
