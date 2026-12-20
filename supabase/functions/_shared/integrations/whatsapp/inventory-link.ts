@@ -10,7 +10,7 @@ function configuracion() {
   const url = Deno.env.get("INVENTORY_REPLY_URL")?.trim();
   if (!url || !URL.canParse(url) || !Deno.env.get("KAPSO_WEBHOOK_SECRET")?.trim()) return null;
   const retorno = new URL(url);
-  if (retorno.pathname !== "/inventory/whatsapp") return null;
+  if (retorno.pathname !== "/inventory/whatsapp" && retorno.pathname !== "/functions/v1/inventory") return null;
   if (retorno.protocol !== "https:" && retorno.origin !== "http://127.0.0.1:8788") return null;
   return { token, to, retorno };
 }
