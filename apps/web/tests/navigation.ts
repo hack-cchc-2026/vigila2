@@ -181,6 +181,22 @@ try {
   await clickText('Avanzar el tiempo');
   await until(pageHas('Antes de avanzar'), 'reset also clears signatures');
 
+  // the Obra A question and signature are answered from the cases page and shared with the 2D map
+  const idle = await inspect('?view=cases');
+  assert.match(idle.page, /Sin preguntas abiertas ni firmas pendientes/);
+  await inspect('?view=2d&step=2');
+  await click('nav.shell-nav a[data-view="cases"]');
+  await until(pageHas('¿A dónde fue?'), 'open question shows in cases');
+  assert.equal(await evaluate<boolean>(`[...document.querySelectorAll('.shell-page button')].some(b => b.textContent.trim() === 'Firmar')`), false, 'a question shows no signing buttons');
+  await clickText('Piso 2');
+  await until(pageHas('pedido de 40 planchas'), 'answering opens the signature');
+  await until(pageHas('Respuesta registrada: Piso 2.'), 'the answer is announced');
+  assert.equal(await evaluate<string>('document.activeElement.id'), 'cases-site', 'focus stays on the section after answering');
+  await clickText('Firmar');
+  await until(pageHas('Sin preguntas abiertas ni firmas pendientes'), 'signed');
+  await click('nav.shell-nav a[data-view="2d"]');
+  await until(`(document.querySelector('.app')?.innerText ?? '').includes('Pedido enviado a compras')`, 'the 2D map keeps the answer and the signature');
+
   // no overlaps or horizontal overflow next to the sidebar
   const overflow = `[...document.querySelectorAll('.shell-content, .shell-page, .dash, .dash-kpis, .hb, .app main, .stock-summary')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className)`;
   for (const width of [1024, 1366, 1440]) {
@@ -214,11 +230,21 @@ try {
   await click(menu);
   await click('nav.shell-nav a[data-view="cases"]');
   await until(`location.search === '?view=cases' && !document.querySelector('#shell-drawer').checked`, 'phone navigation closes the sidebar');
-  for (const view of VIEWS.filter((v) => v !== '3d')) {
-    await inspect(`?view=${view}`);
-    assert.ok(await evaluate<boolean>('document.documentElement.scrollWidth <= 360'), `${view} does not scroll sideways on phones`);
+  const small = `[...document.querySelectorAll('.shell-content button, .shell-content select, nav.shell-nav a')].filter(el => el.offsetParent && el.getBoundingClientRect().height < 47.5).map(el => (el.textContent.trim() || el.getAttribute('aria-label')) + ' ' + Math.round(el.getBoundingClientRect().height))`;
+  for (const view of VIEWS) {
+    await inspect(`?view=${view}&step=2`);
+    if (view !== '3d') assert.ok(await evaluate<boolean>('document.documentElement.scrollWidth <= 360'), `${view} does not scroll sideways on phones`);
+    assert.deepEqual(await evaluate<string[]>(small), [], `${view}: every control is 48px or more on phones`);
   }
-  console.log('Navegación browser OK: service worker activo, Raleway y daisyUI en controles, sidebar con 8 vistas (M2/M3/M5), rutas retiradas en mapa 2D, sin emisor ni escáner, mapas, dashboard, módulos, operaciones y Modo Dios renderizados, clic y atrás en el historial, firmas y reinicio, sin desbordes a 360/1024/1366/1440 px y foco del menú móvil.');
+  for (const width of [360, 1000]) {
+    await viewport(width, 740, width < 500);
+    await inspect('?view=3d');
+    const hidden = await evaluate<string[]>(`[...document.querySelectorAll('.m3d-pasos button')].filter(b => { const r = b.getBoundingClientRect(); const x = r.left + r.width / 2; if (x > b.parentElement.getBoundingClientRect().right || x > innerWidth) return false; return !b.parentElement.contains(document.elementFromPoint(x, r.bottom - 4)); }).map(b => b.textContent)`);
+    assert.deepEqual(hidden, [], `no 3D step button is covered at ${width}px`);
+    await inspect('?view=3d&step3d=8');
+    assert.equal(await evaluate<boolean>(`(() => { const row = document.querySelector('.m3d-pasos').getBoundingClientRect(); const b = document.querySelectorAll('.m3d-pasos button')[7].getBoundingClientRect(); return b.left >= row.left - 1 && b.right <= row.right + 1; })()`), true, `the current 3D step is in view at ${width}px`);
+  }
+  console.log('Navegación browser OK: service worker activo, Raleway y daisyUI en controles, sidebar con 8 vistas (M2/M3/M5), rutas retiradas en mapa 2D, sin emisor ni escáner, mapas, dashboard, módulos, operaciones y Modo Dios renderizados, clic y atrás en el historial, firmas y reinicio, sin desbordes a 360/1024/1366/1440 px foco del menú móvil, preguntas en Casos y controles de 48 px en celular.');
 } finally {
   ws?.close();
   browser?.kill();

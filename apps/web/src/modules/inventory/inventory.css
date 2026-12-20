@@ -41,6 +41,12 @@
     .m3d .red-agente .m3d-kicker { display: none; }
   }
 }
+/* Taller touch targets on phones and tablets: one scrollable row of steps, agent card below it. */
+@media (max-width: 1023px) {
+  .shell .m3d .m3d-pasos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .shell .m3d .m3d-pasos button { flex: none; white-space: nowrap; }
+  .shell .m3d .red-agente { top: 80px; }
+}
 @keyframes bod-entrar { from { opacity: 0; transform: translateY(5px); } }
 @keyframes bod-onda { from { transform: scale(.85); opacity: .85; } to { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {

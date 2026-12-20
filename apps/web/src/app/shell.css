@@ -24,6 +24,12 @@
 }
 .shell-sep { width: 100%; height: 1px; background: var(--color-base-300); }
 
+/* Site conditions (gloves, sun, one hand): below the desktop width every control is 48 px or more. */
+@media (max-width: 1023px) {
+  .shell .dui-btn, .shell .dui-select, .shell .dui-input, .shell .dui-tab { --size: 3rem; min-height: 48px; }
+  .shell .shell-link { min-height: 48px; }
+}
+
 /* Module and agent pages share the same frame. */
 .shell-page { container-type: inline-size; width: 100%; display: flex; flex-direction: column; gap: 16px; padding: 16px; max-width: 1440px; }
 @media (min-width: 1024px) { .shell-page { padding: 24px; } }

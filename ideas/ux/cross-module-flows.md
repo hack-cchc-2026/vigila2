@@ -86,6 +86,6 @@ Todo el tramo es propuesto. Además, `field-reports` responde una frase fija de 
 ## Criterios de aceptación
 
 - [x] Flujo A en demo: 100 utilizables, faltan 20; tras «Piso 2», una sola aprobación; tras «Firmar», piso 3 en amarillo.
-- [ ] Flujo A en vivo: «Enterado» guarda la respuesta y deja las aprobaciones sin cambios. Un error debe mostrarse y permitir reintentar (pendiente, B2).
+- [ ] Flujo A en vivo: «Enterado» guarda la respuesta y deja las aprobaciones sin cambios. Un error debe mostrarse y permitir reintentar (construido; falta probarlo con Supabase).
 - [ ] Flujo B: no se llega al paso 9 sin las tres firmas y la confirmación del conteo (se cumple con chips, teclado, selector y Modo Dios; la URL directa todavía lo permite, B10).
 - [ ] Flujo C: un aviso nunca identifica personas y describe hechos.

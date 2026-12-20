@@ -39,7 +39,7 @@ Los recorridos que cruzan módulos (faltante → pregunta → firma) están en [
 | [Bodega · Consultar obra](modules/inventory.md#flujo-2--consultar-la-obra-en-vivo) | bodeguero, jefe de obra | ninguna | — | sí (`forecast_shortages`) |
 | [Bodega · Simulación](modules/inventory.md#flujo-3--simulación-local-de-bodega) | bodeguero | confirmación + firma simulada | servidor local | — |
 | [Planificación · Liberar restricción](modules/planning.md) | oficina técnica, jefe de obra | aprobación | solo lectura en `?view=planning`; firma dentro del 3D | **sin conexión** |
-| [Casos · Responder y firmar](modules/case-management.md) | capataz, jefe de obra | pregunta + aprobación | pregunta y firma en el 2D; lista de firmas en `?view=cases` | firma **sin endpoint** |
+| [Casos · Responder y firmar](modules/case-management.md) | capataz, jefe de obra | pregunta + aprobación | pregunta y firma en `?view=cases` y en el 2D | firma **sin endpoint** |
 | [Aviso de terreno](cross-module-flows.md#flujo-c--aviso-de-terreno-voz-o-foto--caso) | capataz, trabajador | ninguna | — | **no crea caso**: WhatsApp responde un texto fijo |
 | [WhatsApp · Preguntar a la obra](channels.md#whatsapp) | jefe de obra | ninguna | completo | `reporting`, con caída silenciosa |
 | [Voz · Mantén y pregunta](channels.md#voz) | jefe de obra | ninguna | completo | no existe |
@@ -50,15 +50,15 @@ Los recorridos que cruzan módulos (faltante → pregunta → firma) están en [
 
 | # | Brecha | Flujo | Dónde |
 |---|---|---|---|
-| B1 | Firmar, corregir y rechazar están deshabilitados en vivo, y `case-management` no tiene un pedido para decidir una aprobación | 2D, Casos | `app/SiteView.tsx:165-167` · `orchestration/serve.ts:128-141` |
-| B2 | Fallas en vivo silenciosas: `.catch(() => undefined)` al responder y avisar faltantes; `useObraEnVivo` sin manejo de error: muestra la demo con la insignia «en vivo» mientras carga, o listas vacías si Supabase devuelve error | 2D, Bodega | `SiteView.tsx:31-33,88` · `site-data.ts:188-230` · `InventoryPanel.tsx:37` |
+| B1 | Firmar, corregir y rechazar están deshabilitados en vivo, y `case-management` no tiene un pedido para decidir una aprobación | 2D, Casos | `components/SignatureCard.tsx` · `orchestration/serve.ts:128-141` |
+| B2 | **Parcial.** Un error al responder ya se ve, con «Reintentar», y Casos dice «Cargando…». Siguen en silencio el aviso de faltantes (`.catch(() => undefined)`) y los errores de `useObraEnVivo` (listas vacías); el 2D muestra la demo con la insignia «en vivo» mientras carga | 2D, Casos, Bodega | `app/useObraA.ts` · `shared/site-data.ts` · `InventoryPanel.tsx:37` |
 | B3 | WhatsApp cae a la respuesta demo sin decirlo | WhatsApp | `integrations/whatsapp/WhatsAppPanel.tsx:29` |
 | B4 | **Parcial.** Planificación tiene pantalla de solo lectura con datos de demo (usa `RestrictionsPanel` y `slackOf`). No llama a `askPlanning` ni permite proponer o firmar una liberación | Planificación | `modules/planning/PlanningView.tsx` |
 | B5 | El dashboard cuenta «por firmar» sin enlace a la firma. Desde «Gestión de casos» sí se llega con «Revisar en el gemelo» | Dashboard | `app/Dashboard.tsx:64` |
-| B6 | **Parcial.** `step3d` ya se escribe en la URL. `zone` y `step` se leen y no se actualizan (cerrar una zona y volver al 3D la reabre). Salir del 2D reinicia su demo; recargar borra las firmas simuladas | 2D, 3D | `app/Root.tsx:20-31` · `SiteView.tsx:18-21` · `site-map/SiteMap3D.tsx:31` |
+| B6 | **Parcial.** `step3d` se escribe en la URL y la demo de planchas se conserva al cambiar de vista. `zone` y `step` se leen y no se actualizan (cerrar una zona y volver al 3D la reabre). Recargar borra las firmas simuladas | 2D, 3D | `app/Root.tsx` · `app/useObraA.ts` · `site-map/SiteMap3D.tsx` |
 | B7 | «Corregir» registra la decisión pero no abre ninguna edición | 2D | `SiteView.tsx:166` · `site-data.ts:163-174` |
 | B8 | No hay aviso de terreno en la web (voz o foto → caso) | Aviso | falta |
-| B9 | `QuestionCard`, `SignatureCard` y `useCase` no se usan | Casos | `modules/case-management/` |
+| B9 | **Parcial.** `QuestionCard` y `SignatureCard` ya se usan en Casos y en el 2D; `useCase` sigue sin uso | Casos | `modules/case-management/hooks/useCase.ts` |
 | B10 | **Parcial.** Chips, teclado, selector del dashboard y Modo Dios ya se detienen en la decisión pendiente. Abrir `?step3d=9` todavía muestra el paso sin firmas y habilita los chips anteriores | 3D, Dashboard | `app/Root.tsx:22-24` |
 
 Cerradas: **B11** (el KPI, el informe y «¿Qué tengo por firmar?» usan `approvalsThrough`, `demo/scenarios/libera.ts`; comprobado el 20-dic-2026).

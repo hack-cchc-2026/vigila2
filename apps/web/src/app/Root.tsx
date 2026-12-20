@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import App from "./SiteView";
 import { AppShell } from "./AppShell";
+import { useObraA } from "./useObraA";
 import { hrefFor, stepFromSearch, viewFromSearch, type ViewId } from "./navigation";
 import { PASOS, approvalsThrough } from "../demo/scenarios/libera";
 
@@ -30,6 +31,7 @@ export default function Raiz() {
     setSearch(url.search);
   };
   const historia = { paso, setPaso, firmados, setFirmados, limit };
+  const obraA = useObraA(vista === "2d" || vista === "cases");
 
   useEffect(() => {
     const onPop = () => setSearch(location.search);
@@ -61,20 +63,22 @@ export default function Raiz() {
   const reset = () => {
     setFirmados({});
     setPaso(0);
+    obraA.reiniciar();
   };
 
   return (
     <AppShell view={vista} onNavigate={navegar}>
-      {vista === "2d" && <App />}
+      {vista === "2d" && <App obraA={obraA} />}
       <Suspense fallback={<div className="cargando">Cargando…</div>}>
         {vista === "3d" && <Mapa3D {...historia} />}
         {vista === "dashboard" && <Dashboard {...historia} />}
-        {vista === "cases" && <CasesView paso={paso} firmados={firmados} onReview={review} />}
+        {vista === "cases" && <CasesView paso={paso} firmados={firmados} onReview={review}
+          obra={obraA.obra} live={obraA.live} loading={obraA.loading} onAnswer={obraA.responder} onDecide={obraA.decidir} onOpenMap={() => navegar("2d")} />}
         {vista === "inventory" && <InventoryView paso={paso} firmados={firmados} setFirmados={setFirmados} />}
         {vista === "planning" && <PlanningView paso={paso} />}
         {vista === "operations" && <OperationsView />}
         {vista === "simulation" && <SimulationView paso={paso} setPaso={setPaso} blocked={pending === paso}
-          onReview={() => review(paso)} onOpenSimulation={openSimulation} onReset={reset} canReset={paso > 0 || Object.keys(firmados).length > 0} />}
+          onReview={() => review(paso)} onOpenSimulation={openSimulation} onReset={reset} canReset={paso > 0 || obraA.paso > 0 || Object.keys(firmados).length > 0} />}
       </Suspense>
     </AppShell>
   );

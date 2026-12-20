@@ -1,14 +1,38 @@
-// M5 · Gestión de casos: approvals, daily report and trace of the shared week (Libera demo story).
-// Signing stays in the 3D twin, where the evidence of each step is shown.
+// M5 · Gestión de casos: open questions and signatures of Obra A, plus approvals, daily report and
+// trace of the Libera week. Libera signatures stay in the 3D twin, where each step shows its evidence.
+// The two stories have different stock: they are shown in separate, labelled blocks.
+import { useRef, useState } from "react";
 import { CircleCheck, PenLine } from "lucide-react";
 import { PASOS, approvalsThrough } from "../../demo/scenarios/libera";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { PendingNotice } from "../../shared/ui/PendingNotice";
 import { informeDelDia } from "./reporting/report";
+import { QuestionCard } from "./components/QuestionCard";
+import { SignatureCard } from "./components/SignatureCard";
+import type { Aprobacion, Pregunta } from "./types";
 
-type Props = { paso: number; firmados: Record<number, boolean>; onReview: (step: number) => void };
+type Props = {
+  paso: number;
+  firmados: Record<number, boolean>;
+  onReview: (step: number) => void;
+  obra: { preguntas: Pregunta[]; aprobaciones: Aprobacion[] };
+  live: boolean;
+  loading: boolean;
+  onAnswer: (id: string, answer: string) => Promise<void>;
+  onDecide: (id: string, decision: Aprobacion["decision"]) => void;
+  onOpenMap: () => void;
+};
 
-export function CasesView({ paso, firmados, onReview }: Props) {
+export function CasesView({ paso, firmados, onReview, obra, live, loading, onAnswer, onDecide, onOpenMap }: Props) {
+  const questions = obra.preguntas.filter((q) => !q.respuesta);
+  const signatures = obra.aprobaciones.filter((a) => !a.decision);
+  // The answered card unmounts: announce the result and keep keyboard focus on its section.
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [done, setDone] = useState("");
+  const finish = (message: string) => {
+    setDone(message);
+    heading.current?.focus();
+  };
   const p = PASOS[paso];
   const aprobaciones = approvalsThrough(paso, firmados);
   const pendientes = aprobaciones.filter((item) => !item.signed);
@@ -18,9 +42,35 @@ export function CasesView({ paso, firmados, onReview }: Props) {
       <PageHeader
         kicker="M5 · Gestión de casos"
         title="Decisiones de la semana"
-        source="Demo · Libera (ficticia)"
-        subtitle={`Paso ${paso + 1} · ${p.chip}: ${p.titulo}`}
+        subtitle="Primero lo que espera tu respuesta."
       />
+
+      <section className="flex flex-col gap-3" aria-labelledby="cases-site">
+        <h2 id="cases-site" ref={heading} tabIndex={-1} className="flex flex-wrap items-center gap-2 text-lg">
+          Obra A · planchas del piso 3
+          <span className={`dui-badge dui-badge-sm ${live ? "dui-badge-success" : "dui-badge-warning"}`}>{live ? "en vivo" : "demo"}</span>
+        </h2>
+        <p role="status" className="text-sm text-success empty:hidden">{done}</p>
+        {loading ? (
+          <p className="text-sm text-base-content/70">Cargando…</p>
+        ) : questions.length + signatures.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-base-content/70">Sin preguntas abiertas ni firmas pendientes.{!live && " La demo de planchas avanza en el Mapa 2D."}</p>
+            <button className="dui-btn dui-btn-ghost dui-btn-sm" onClick={onOpenMap}>Abrir Mapa 2D</button>
+          </div>
+        ) : (
+          <div className="grid items-start gap-4 @3xl:grid-cols-2">
+            {questions.map((q) => <QuestionCard key={q.id} question={q} live={live} onAnswer={async (answer) => { await onAnswer(q.id, answer); finish(`Respuesta registrada: ${answer}.`); }} />)}
+            {signatures.map((a) => <SignatureCard key={a.id} approval={a} live={live} onDecide={(d) => { onDecide(a.id, d); finish(`Propuesta ${d}.`); }} />)}
+          </div>
+        )}
+      </section>
+
+      <h2 className="flex flex-wrap items-center gap-2 text-lg">
+        Semana de Libera
+        <span className="dui-badge dui-badge-sm dui-badge-ghost">Demo · ficticia</span>
+        <span className="text-sm font-normal text-base-content/70">Paso {paso + 1} · {p.chip}: {p.titulo}</span>
+      </h2>
 
       <section className="dui-stats dui-stats-vertical sm:dui-stats-horizontal w-full bg-base-100 shadow-sm" aria-label="Decisiones humanas">
         <div className="dui-stat">

@@ -31,7 +31,7 @@ flowchart TD
 |---|---|---|---|---|
 | 0 | Inicio · todo verde, «Sin novedades.» | Punto de partida de la demo | «8:05 · Bodega cruza stock con la necesidad del piso 3» (`dui-btn-primary` con ícono ▶, cabecera) | «Reiniciar demo» (↺) vuelve aquí |
 | 1 | Faltante · piso 3 y Acopio A amarillos, tarjeta de stock: 130 stock · 30 reservadas · **100 disponible** (rojo) · 120 necesita piso 3 | `planning` dice lo que se necesita; `inventory` cuenta lo utilizable | «11:00 · El conteo del Acopio A muestra un pallet menos» | — |
-| 2 | Pregunta · «La obra pregunta» con «Piso 2», «Piso 3», «Otro» | Una salida no programada: se pregunta, no se inventa | Un toque en una opción | En vivo, si falla el envío no se avisa (B2) |
+| 2 | Pregunta · «La obra pregunta» con «Piso 2», «Piso 3», «Otro» | Una salida no programada: se pregunta, no se inventa | Un toque en una opción | En vivo, «Enviando…» y, si falla, «Reintentar» |
 | 3a | Respuesta «Piso 3» · Acopio A amarillo, sin propuesta | El pallet fue al destino correcto | — | Termina en «Nada que hacer» |
 | 3b | Respuesta «Piso 2» u «Otro» · piso 3 y Acopio A rojos; tarjeta «Para firmar · jefe de obra» con la propuesta | El pallet se desvió: el faltante crece a 40 | «Firmar», «Corregir» o «Rechazar» | En vivo los tres están deshabilitados (B1) |
 | 4 | Decisión · «Firmó. Pedido enviado a compras; piso 3 vuelve a amarillo.» o «Decisión: corregida/rechazada.» | Cierre visible en «Qué pasó» | — | «Corregir» no abre edición (B7) |
@@ -52,8 +52,8 @@ Tras responder, el stock baja 20 (130 → 110, disponible 80) en las tres opcion
 |---|---|
 | Inactivo | «Nada que hacer…» con `CircleCheck` |
 | Procesando | No hay: la respuesta en vivo no muestra que algo pasa |
-| Pregunta | Tarjeta con opciones tocables (`TarjetaPregunta`, `SiteView.tsx:138-156`) |
-| Aprobación | Tarjeta con resumen y tres botones (`TarjetaFirma`, `SiteView.tsx:158-172`) |
+| Pregunta | Tarjeta con opciones tocables (`QuestionCard`, también en `?view=cases`) |
+| Aprobación | Tarjeta con resumen y tres botones (`SignatureCard`, también en `?view=cases`) |
 | Éxito | Línea en «Qué pasó» (demo) |
 | Vacío | «Sin novedades.» |
 | Error / sin conexión | No hay: mientras la carga en vivo no llega se ve la demo con la insignia «en vivo»; si Supabase devuelve error, el mapa queda con listas vacías sin aviso (B2) |
@@ -61,7 +61,7 @@ Tras responder, el stock baja 20 (130 → 110, disponible 80) en las tres opcion
 ### Variaciones
 
 - **Ancho:** las columnas se adaptan al ancho que deja el sidebar (`app/styles.css`).
-- **Demo:** insignia «demo» (`dui-badge-warning`), botón ▶ y ↺. Al salir y volver se reconstruye el paso inicial de la URL. Se pierden las respuestas y decisiones posteriores (B6).
+- **Demo:** insignia «demo» (`dui-badge-warning`), botón ▶ y ↺. El estado se comparte con «Gestión de casos» y se conserva al cambiar de vista; recargar vuelve al paso inicial de la URL (B6).
 - **En vivo:** insignia «en vivo» (`dui-badge-success`), sin ▶; las tarjetas salen de la base.
 
 ### Criterios de aceptación
@@ -71,7 +71,7 @@ Tras responder, el stock baja 20 (130 → 110, disponible 80) en las tres opcion
 - [x] Responder «Piso 3» no crea una aprobación; «Piso 2» u «Otro» crea una sola.
 - [x] «Firmar» deja el piso 3 en amarillo; «Corregir» y «Rechazar» lo dejan en rojo. En todos los casos la tarjeta vuelve a «Nada que hacer».
 - [x] `?step=4` llega con la aprobación firmada.
-- [ ] En vivo, un error al responder se muestra con `role="alert"` y «Reintentar», y la opción elegida se conserva (pendiente, B2).
+- [ ] En vivo, un error al responder se muestra con `role="alert"` y «Reintentar», y la opción elegida se conserva (construido; falta probarlo con Supabase).
 - [ ] En vivo, firmar guarda la decisión en `approvals` y la tarjeta desaparece por Realtime (pendiente, B1).
 
 Comprobado el 20-dic-2026 en el navegador (preguntas, aprobaciones y cierre) y con `demoHasta`, `responderDemo` y `decidirDemo` ejecutados en Node: las tres respuestas y las tres decisiones dan lo descrito arriba.

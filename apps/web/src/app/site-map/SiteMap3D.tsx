@@ -44,6 +44,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados, limit }: EstadoHi
   };
   const montaje = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
+  const steps = useRef<HTMLDivElement>(null);
   const escena = useRef<Escena | null>(null);
 
   useEffect(() => {
@@ -63,6 +64,11 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados, limit }: EstadoHi
     escena.current?.elegir(zona);
   }, [zona]);
   useEffect(() => { panel.current?.scrollTo(0, 0); }, [zona, paso]);
+  // Below desktop width the steps are one scrollable row: keep the current one in view.
+  useEffect(() => {
+    const row = steps.current, chip = row?.children[paso] as HTMLElement | undefined;
+    if (row && chip) row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+  }, [paso, simulando]);
 
   const p = PASOS[paso];
   const bodega = estadoBodega(paso, firmados);
@@ -92,7 +98,7 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados, limit }: EstadoHi
       </div>
       <div className="m3d-lienzo" ref={montaje} />
 
-      {!simulando && <div className="m3d-pasos">
+      {!simulando && <div className="m3d-pasos" ref={steps}>
         {PASOS.map((q, i) => (
           <button key={q.chip} className={`dui-btn dui-btn-sm ${i === paso ? "dui-btn-primary" : i < paso ? "dui-btn-outline" : ""}`} onClick={() => setPaso(i)} disabled={i > limit}>
             {i + 1} · {q.chip}

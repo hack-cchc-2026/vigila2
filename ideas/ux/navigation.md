@@ -37,7 +37,7 @@ Retirados: `view=modules|architecture|building` vuelve al 2D; `sender`, `scanner
 ## Pendiente de la consola
 
 - Cada entrada debería mostrar cuántos pendientes tiene (preguntas, firmas, salidas por confirmar) y llevar a su tarjeta (B5).
-- Botones de 48 px o más: en 360 px los enlaces del sidebar miden 44 px, «Abrir menú» 40 px, los chips de paso del 3D 32 px y «Ver tabla» 24 px.
+- Bajo 1024 px todo botón, selector y enlace del menú mide 48 px o más (`app/shell.css`, `tests/navigation.ts`); los pasos del 3D forman una fila deslizable que mantiene visible el paso actual. En escritorio se usan los tamaños de daisyUI.
 
 ### Criterios de aceptación
 
