@@ -14,7 +14,7 @@ export function IndicadorCamara() {
         <b>{local.fase === "transmitiendo" ? "🔴 Tu cámara está en vivo" : local.fase === "error" ? "⚠️ Tu cámara no encendió" : "⏳ Encendiendo tu cámara…"}</b>
         <span>{local.fase === "error" ? local.mensaje : titulo}</span>
       </div>
-      <button onClick={apagarLocal}>{local.fase === "error" ? "Cerrar" : "Apagar"}</button>
+      <button className="dui-btn dui-btn-error dui-btn-sm shrink-0" onClick={apagarLocal}>{local.fase === "error" ? "Cerrar" : "Apagar"}</button>
     </div>
   );
 }

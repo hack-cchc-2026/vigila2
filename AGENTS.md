@@ -50,6 +50,32 @@ Trabaja solo en la carpeta del módulo que te pidieron. No toques la de otro due
 - Las cuentas (stock neto, faltantes, holguras) las hace el código, no el modelo.
 - Grafo: `_shared/modules/case-management/orchestration/graph.ts`. La versión servida está en `serve.ts`.
 
+## Interfaz (obligatorio)
+
+Toda la interfaz de `apps/web` se construye así. Detalle y ejemplos: `.skills/daisyui-vigila2/SKILL.md`.
+
+- **Tipografía: Raleway**, alojada en el repo (`@fontsource-variable/raleway`, importada en `src/main.tsx`). Nada de Google Fonts ni CDN.
+- Una sola fuente: `--font-sans` (`src/app/daisyui.css`). En CSS usa `var(--font-sans)` o hereda; en canvas, `"Raleway Variable", sans-serif`. No escribas otra familia.
+- Pesos: 400 texto · 500 etiquetas · 600 botones y pestañas · 700 títulos · 800 cifras clave.
+- **Componentes: daisyUI 5** con prefijo `dui-` (`dui-btn`, `dui-card`, `dui-tabs`, `dui-badge`, `dui-alert`, `dui-table`, `dui-stats`, `dui-progress`, `dui-input`, `dui-select`…). Si daisyUI tiene el componente, se usa; si no, utilidades de Tailwind 4. CSS propio solo para lo que ninguno de los dos cubre.
+- Todo `<button>` lleva `dui-btn` (o `dui-tab` dentro de `dui-tabs`). Sin variantes caseras de botón.
+- **Tema claro por defecto en todas las vistas**: `vigila2` (`data-theme` en `index.html`). No pongas `data-theme` oscuro en contenedores; `vigila2-noche` existe solo si se pide una vista oscura.
+- **Paleta de marca**: blanco suave (no `#FFFFFF`) como base, **`#362AEE`** (`primary`) y **`#772BED`** (`secondary`).
+
+  | Token | Color | Uso |
+  |---|---|---|
+  | `base-100` / `base-200` / `base-300` | `#FAFAFD` / `#F2F2F8` / `#E4E3EF` | fondos, tarjetas, bordes |
+  | `base-content` | `#1E1B3A` | texto |
+  | `primary` | `#362AEE` | acción principal (una por vista), marca, agente |
+  | `secondary` | `#772BED` | acciones de apoyo, acentos, detecciones de cámara |
+  | `success` · `warning` · `error` · `info` | del tema | estados |
+
+- En código usa los tokens (`bg-base-100`, `text-primary`, `dui-btn-secondary`, `var(--color-primary)`…), nunca el hex. Hex fijo solo para datos de dominio (semáforo, agentes, flujos), series de gráficos y lo que está sobre video de cámara.
+- **Bordes apenas redondeados**: radios del tema `--radius-selector` 4 px · `--radius-field` 6 px · `--radius-box` 8 px. Usa `rounded-box`/`rounded-field`/`rounded-selector` o `var(--radius-*)`; sin `rounded-full` ni radios grandes fijos (salvo puntos y avatares circulares).
+- Excepciones: mapa SVG, planos (`public/drawings`), canvas 3D (Three.js) y video/canvas de cámara y YOLO mantienen su render; sus controles y paneles sí usan daisyUI.
+- No actives Preflight de Tailwind. No instales otra librería de UI ni otra fuente.
+- Antes de entregar: `npm --prefix apps/web run build` y `node apps/web/tests/navigation.ts`; recorre `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=3d&scanner=1` y `?sender`.
+
 ## Límites (no negociables)
 
 - Proponer sí; **comprar, liberar faenas, cambiar stock oficial o reasignar cuadrillas lo firma una persona**.
@@ -63,7 +89,7 @@ Trabaja solo en la carpeta del módulo que te pidieron. No toques la de otro due
 | Implementar o corregir un módulo | `_shared/modules/<module>/` y `apps/web/src/modules/<module>/` | `.skills/implement-module/SKILL.md` |
 | Cambiar el contrato | `_shared/contracts/`, migraciones, `seed.sql` | `.skills/change-contract/SKILL.md` |
 | Verificar la demo | raíz del repo | `.skills/verify-demo/SKILL.md` |
-| Cambiar la interfaz | `apps/web/` | `.skills/daisyui/SKILL.md` y `.skills/daisyui-vigila2/SKILL.md` |
+| Cambiar la interfaz | `apps/web/` | sección «Interfaz», `.skills/daisyui/SKILL.md` y `.skills/daisyui-vigila2/SKILL.md` |
 | Subir cambios | rama de la tarea | `.agents/prompts/submit-changes.md` |
 
 Roles de asistentes: `.agents/roles/{web,backend,reviewer}.md`.

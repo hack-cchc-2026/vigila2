@@ -67,16 +67,16 @@ function CamaraPropia({ id }: { id: CamaraId }) {
   if (aqui && local.fase === "transmitiendo") {
     return (
       <>
-        <p className="red-propia vivo">🔴 Este equipo transmite aquí. Sigue en vivo en el mapa aunque cierres esta ventana.</p>
-        <button className="sec3d" onClick={apagarLocal}>⏹ Apagar la cámara de este equipo</button>
+        <p className="text-xs text-base-content">🔴 Este equipo transmite aquí. Sigue en vivo en el mapa aunque cierres esta ventana.</p>
+        <button className="dui-btn dui-btn-sm" onClick={apagarLocal}>⏹ Apagar la cámara de este equipo</button>
       </>
     );
   }
-  if (aqui && (local.fase === "permiso" || local.fase === "cargando")) return <p className="red-propia">⏳ {local.mensaje}</p>;
+  if (aqui && (local.fase === "permiso" || local.fase === "cargando")) return <p className="text-xs text-base-content/70">⏳ {local.mensaje}</p>;
   return (
     <>
-      {aqui && local.fase === "error" && <p className="red-propia error">⚠️ {local.mensaje}</p>}
-      <button className="sec3d" onClick={() => void encenderLocal(id)}>
+      {aqui && local.fase === "error" && <p className="text-xs text-error">⚠️ {local.mensaje}</p>}
+      <button className="dui-btn dui-btn-sm h-auto py-1.5" onClick={() => void encenderLocal(id)}>
         🎥 {local.fase === "transmitiendo" ? `Traer aquí la cámara de este equipo (está en ${titulo(local.cam!)})` : "Usar la cámara de este equipo"}
       </button>
     </>
@@ -100,7 +100,7 @@ export function VistaCamara({ id, red, cerrar, probar }: { id: CamaraId; red: Re
             <div className="m3d-kicker">{vivo ? "● EN VIVO" : c ? `Sin señal · último cuadro ${hace(c.t)}` : "Sin cámara conectada"}</div>
             <b>📷 {punto.titulo}</b>
           </div>
-          <button className="cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="dui-btn dui-btn-ghost dui-btn-sm dui-btn-circle" onClick={cerrar} aria-label="Cerrar">✕</button>
         </header>
         <div className="red-vista">
           <div className="img">
@@ -142,7 +142,7 @@ export function VistaCamara({ id, red, cerrar, probar }: { id: CamaraId; red: Re
             </div>
             <CamaraPropia id={id} />
             {!vivo && <Conectar red={red} punto={id} />}
-            <button className="enlace3d" onClick={probar}>Probar con una foto o un video</button>
+            <button className="dui-btn dui-btn-link dui-btn-xs self-start px-0 text-base-content/70" onClick={probar}>Probar con una foto o un video</button>
             <p className="nota3d">YOLO corre en cada equipo: la imagen sale ya analizada y con las personas difuminadas. Un conteo a la vista no es stock oficial: Bodega lo confirma.</p>
           </aside>
         </div>
@@ -164,15 +164,15 @@ function EsteEquipo({ red }: { red: Red }) {
         <b>{encendida ? "🔴" : "💻"} Este equipo</b>
         <span>{local.fase === "transmitiendo" ? `transmitiendo en ${titulo(local.cam!)}` : local.fase === "apagada" ? "cámara apagada" : local.mensaje}</span>
       </div>
-      <select value={punto} onChange={(ev) => setEleccion(ev.target.value as CamaraId)} aria-label="Punto para la cámara de este equipo">
+      <select className="dui-select dui-select-sm w-auto" value={punto} onChange={(ev) => setEleccion(ev.target.value as CamaraId)} aria-label="Punto para la cámara de este equipo">
         {PUNTOS.map((p) => (
           <option key={p.id} value={p.id}>{p.titulo}</option>
         ))}
       </select>
       {encendida && local.cam === punto ? (
-        <button className="off" onClick={apagarLocal}>Apagar</button>
+        <button className="dui-btn dui-btn-sm" onClick={apagarLocal}>Apagar</button>
       ) : (
-        <button className="on" onClick={() => void encenderLocal(punto)}>{encendida ? "Mover" : "Encender"}</button>
+        <button className="dui-btn dui-btn-sm dui-btn-soft dui-btn-primary" onClick={() => void encenderLocal(punto)}>{encendida ? "Mover" : "Encender"}</button>
       )}
     </div>
   );
@@ -197,15 +197,15 @@ function Equipos({ red }: { red: Red }) {
               {!e.cam && !e.permiso && " · la primera vez pide permiso en ese equipo"}
             </span>
           </div>
-          <select value={punto(e)} onChange={(ev) => setEleccion((x) => ({ ...x, [e.id]: ev.target.value as CamaraId }))} aria-label={`Punto para ${e.nombre}`}>
+          <select className="dui-select dui-select-sm w-auto" value={punto(e)} onChange={(ev) => setEleccion((x) => ({ ...x, [e.id]: ev.target.value as CamaraId }))} aria-label={`Punto para ${e.nombre}`}>
             {PUNTOS.map((p) => (
               <option key={p.id} value={p.id}>{p.titulo}</option>
             ))}
           </select>
           {e.cam && e.cam === punto(e) ? (
-            <button className="off" onClick={() => apagar(e.id)}>Apagar</button>
+            <button className="dui-btn dui-btn-sm" onClick={() => apagar(e.id)}>Apagar</button>
           ) : (
-            <button className="on" onClick={() => encender(e.id, punto(e))}>{e.cam ? "Mover" : "Encender"}</button>
+            <button className="dui-btn dui-btn-sm dui-btn-soft dui-btn-primary" onClick={() => encender(e.id, punto(e))}>{e.cam ? "Mover" : "Encender"}</button>
           )}
         </div>
       ))}
@@ -220,9 +220,11 @@ function Notebooks({ red }: { red: Red }) {
   if (!red.disponible) return null;
   if (!red.abierta) {
     return (
-      <div className="notebooks aviso">
-        <h4>🔒 Esta red de cámaras es solo de este notebook</h4>
-        <p>El servidor corre con <code>npm run dev</code>: nadie más en la WiFi puede entrar ni ver tus cámaras, y tú no ves las de ellos. Ciérralo y corre <code>npm run camaras</code>. Cada notebook que haga lo mismo en esta WiFi se enlaza solo.</p>
+      <div className="notebooks aviso dui-alert dui-alert-warning">
+        <div>
+          <h4>🔒 Esta red de cámaras es solo de este notebook</h4>
+          <p>El servidor corre con <code>npm run dev</code>: nadie más en la WiFi puede entrar ni ver tus cámaras, y tú no ves las de ellos. Ciérralo y corre <code>npm run camaras</code>. Cada notebook que haga lo mismo en esta WiFi se enlaza solo.</p>
+        </div>
       </div>
     );
   }
@@ -239,8 +241,8 @@ function Notebooks({ red }: { red: Red }) {
       ))}
       {red.notebooks.length === 0 && <p className="vacio">Buscando otros notebooks… Aparecen solos cuando corren <code>npm run camaras</code> en esta WiFi. Si no aparecen, la WiFi no deja que los equipos se vean: enlázalos por IP.</p>}
       <form onSubmit={(e) => { e.preventDefault(); if (ip.trim()) enlazar(ip); }}>
-        <input value={ip} onChange={(e) => setIp(e.target.value)} placeholder="IP de otro notebook, ej. 192.168.1.20" aria-label="IP de otro notebook" />
-        <button>Enlazar</button>
+        <input className="dui-input dui-input-sm min-w-0 flex-1" value={ip} onChange={(e) => setIp(e.target.value)} placeholder="IP de otro notebook, ej. 192.168.1.20" aria-label="IP de otro notebook" />
+        <button className="dui-btn dui-btn-sm">Enlazar</button>
       </form>
       {red.errorEnlace && <p className="error">{red.errorEnlace}</p>}
     </div>
@@ -257,14 +259,14 @@ export function MuroCamaras({ red, cerrar, abrir }: { red: Red; cerrar: () => vo
             <div className="m3d-kicker">{conectadas} de {PUNTOS.length} en vivo</div>
             <b>🎥 Cámaras de la obra</b>
           </div>
-          <button className="cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="dui-btn dui-btn-ghost dui-btn-sm dui-btn-circle" onClick={cerrar} aria-label="Cerrar">✕</button>
         </header>
         <div className="muro">
           {PUNTOS.map((p) => {
             const c = red.cuadros[p.id];
             const vivo = red.vivo(p.id);
             return (
-              <button key={p.id} className="celda" onClick={() => abrir(p.id)}>
+              <button key={p.id} className="celda dui-btn h-auto flex-col items-stretch justify-start gap-0 p-0 text-left font-normal" onClick={() => abrir(p.id)}>
                 <div className="mini" style={c ? { backgroundImage: `url(${c.img})` } : undefined}>{!c && "sin señal"}</div>
                 <div className="pie">
                   <b>{vivo ? "🔴" : "⚪"} {p.titulo}</b>
@@ -273,7 +275,7 @@ export function MuroCamaras({ red, cerrar, abrir }: { red: Red; cerrar: () => vo
               </button>
             );
           })}
-          <div className="celda" style={{ cursor: "default" }}>
+          <div className="celda rounded-field border border-base-300">
             <Conectar red={red} />
           </div>
         </div>

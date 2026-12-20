@@ -139,7 +139,7 @@ export function dibujar(destino: HTMLCanvasElement, fuente: CanvasImageSource, w
   const g = destino.getContext("2d")!;
   g.drawImage(fuente, 0, 0, w, h);
   const grosor = Math.max(2, Math.round(w / 320));
-  g.font = `600 ${Math.max(12, Math.round(w / 55))}px Segoe UI, sans-serif`;
+  g.font = `600 ${Math.max(12, Math.round(w / 55))}px "Raleway Variable", Raleway, sans-serif`;
   for (const det of dets) {
     const [x, y, bw, bh] = det.caja;
     if (det.persona) {
@@ -160,15 +160,15 @@ export function dibujar(destino: HTMLCanvasElement, fuente: CanvasImageSource, w
       g.fillRect(px, py, pw, ph);
       continue;
     }
-    g.strokeStyle = "#F2A623";
+    g.strokeStyle = "#772BED";
     g.lineWidth = grosor;
     g.strokeRect(x, y, bw, bh);
     const texto = `${det.nombre} ${Math.round(det.score * 100)}%`;
     const tw = g.measureText(texto).width + 10;
     const th = Math.max(18, Math.round(w / 40));
-    g.fillStyle = "#F2A623";
+    g.fillStyle = "#772BED";
     g.fillRect(x, Math.max(0, y - th), tw, th);
-    g.fillStyle = "#0B1220";
+    g.fillStyle = "#FFFFFF";
     g.fillText(texto, x + 5, Math.max(th - 5, y - 5));
   }
 }

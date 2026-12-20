@@ -4,8 +4,9 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
 import { COLOR_SEMAFORO, PASOS, SITIO, ZONAS, centro, type Paso, type Zona3D, type ZonaId } from "../../../demo/scenarios/libera";
 
-const AMBAR = new THREE.Color("#F2A623");
-const NAVY = "#24364F";
+const MARCA_HEX = "#362AEE"; // brand primary: agent, highlights and its paths
+const AMBAR = new THREE.Color(MARCA_HEX);
+const NAVY = "#8F99BD";
 
 function etiqueta(html: string, clase: string): CSS2DObject {
   const el = document.createElement("div");
@@ -56,7 +57,7 @@ export function crearEscena(
   contenedor.appendChild(etiquetas.domElement);
 
   const escena = new THREE.Scene();
-  escena.fog = new THREE.Fog("#05070d", 120, 220);
+  escena.fog = new THREE.Fog("#EEEEF5", 120, 220);
   const camara = new THREE.PerspectiveCamera(42, 1, 0.5, 500);
   camara.position.set(38, 58, 78);
 
@@ -70,7 +71,7 @@ export function crearEscena(
   controles.autoRotateSpeed = 0.35;
   controles.addEventListener("start", () => (controles.autoRotate = false));
 
-  escena.add(new THREE.HemisphereLight("#cfe0ff", "#0b1220", 1.1));
+  escena.add(new THREE.HemisphereLight("#ffffff", "#C9C8DA", 1.1));
   const sol = new THREE.DirectionalLight("#ffffff", 1.6);
   sol.position.set(-30, 70, 40);
   escena.add(sol);
@@ -78,7 +79,7 @@ export function crearEscena(
   // --- terreno ---
   const terreno = new THREE.Mesh(
     new THREE.BoxGeometry(SITIO.w, 0.4, SITIO.d),
-    new THREE.MeshStandardMaterial({ color: "#0F1B2D", transparent: true, opacity: 0.92, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: "#E4E3EF", transparent: true, opacity: 0.92, roughness: 1 }),
   );
   terreno.position.y = -0.2;
   escena.add(terreno);
@@ -87,10 +88,10 @@ export function crearEscena(
   for (let z = 0; z <= SITIO.d; z += 5) reja.push(-SITIO.w / 2, 0.01, z - SITIO.d / 2, SITIO.w / 2, 0.01, z - SITIO.d / 2);
   const gReja = new THREE.BufferGeometry();
   gReja.setAttribute("position", new THREE.Float32BufferAttribute(reja, 3));
-  escena.add(new THREE.LineSegments(gReja, new THREE.LineBasicMaterial({ color: "#1F3352" })));
+  escena.add(new THREE.LineSegments(gReja, new THREE.LineBasicMaterial({ color: "#CFCDE0" })));
   const borde = new THREE.LineSegments(
     new THREE.EdgesGeometry(new THREE.BoxGeometry(SITIO.w, 0.4, SITIO.d)),
-    new THREE.LineBasicMaterial({ color: "#2E4A6B" }),
+    new THREE.LineBasicMaterial({ color: "#A9A6C6" }),
   );
   borde.position.y = -0.2;
   escena.add(borde);
@@ -103,7 +104,7 @@ export function crearEscena(
     const mat = new THREE.MeshStandardMaterial({ color, transparent: opacidad < 1, opacity: opacidad, roughness: 0.7, metalness: 0.1, emissive: AMBAR, emissiveIntensity: 0 });
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     mesh.position.y = h / 2;
-    const aristas = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: "#3E5F86" }));
+    const aristas = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: "#565B86" }));
     aristas.position.y = h / 2;
     return { mesh, aristas, mat };
   };
@@ -111,7 +112,7 @@ export function crearEscena(
   // piso 1 de la torre (no es zona, solo da altura)
   {
     const t = ZONAS.find((z) => z.id === "p2")!;
-    const { mesh, aristas } = caja(t.w, 3, t.d, "#16243A", 0.85);
+    const { mesh, aristas } = caja(t.w, 3, t.d, "#7D87A6", 0.85);
     const g = new THREE.Group();
     g.add(mesh, aristas);
     g.position.copy(pos(t)).setY(0);
@@ -124,33 +125,33 @@ export function crearEscena(
     const materiales: THREE.MeshStandardMaterial[] = [];
 
     if (z.tipo === "torre") {
-      const { mesh, aristas, mat } = caja(z.w, z.h, z.d, z.id === "p4" ? "#5B6B80" : NAVY, z.id === "p4" ? 1 : 0.55);
+      const { mesh, aristas, mat } = caja(z.w, z.h, z.d, z.id === "p4" ? "#8C96B0" : NAVY, z.id === "p4" ? 1 : 0.55);
       g.add(mesh, aristas);
       materiales.push(mat);
       if (z.id === "p4") {
         // moldaje perimetral de la losa
-        const borde = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(z.w, 1, z.d)), new THREE.LineBasicMaterial({ color: "#F2A623" }));
+        const borde = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(z.w, 1, z.d)), new THREE.LineBasicMaterial({ color: MARCA_HEX }));
         borde.position.y = 0.5;
         g.add(borde);
       }
     } else if (z.tipo === "andamio") {
-      const mat = new THREE.MeshStandardMaterial({ color: "#8FA3BC", wireframe: true, emissive: AMBAR, emissiveIntensity: 0 });
+      const mat = new THREE.MeshStandardMaterial({ color: "#6B7394", wireframe: true, emissive: AMBAR, emissiveIntensity: 0 });
       const m = new THREE.Mesh(new THREE.BoxGeometry(z.w, z.h, z.d, 20, 6, 1), mat);
       m.position.y = z.h / 2;
       g.add(m);
       materiales.push(mat);
     } else if (z.tipo === "contenedor") {
-      const { mesh, aristas, mat } = caja(z.w * 0.9, z.h, z.d * 0.8, "#2B3F5C");
+      const { mesh, aristas, mat } = caja(z.w * 0.9, z.h, z.d * 0.8, "#8A94B8");
       g.add(mesh, aristas);
       materiales.push(mat);
     } else if (z.tipo === "acopio") {
-      const { mesh, aristas, mat } = caja(z.w, 0.08, z.d, "#1B2C45");
+      const { mesh, aristas, mat } = caja(z.w, 0.08, z.d, "#C6C5DA");
       g.add(mesh, aristas);
       materiales.push(mat);
       g.userData.pila = new THREE.Group(); // sacos o barras, según el paso
       g.add(g.userData.pila);
     } else if (z.tipo === "camara") {
-      const mat = new THREE.MeshStandardMaterial({ color: "#C9D6E6", emissive: AMBAR, emissiveIntensity: 0 });
+      const mat = new THREE.MeshStandardMaterial({ color: "#6B7394", emissive: AMBAR, emissiveIntensity: 0 });
       const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, z.h), mat);
       poste.position.y = z.h / 2;
       const cabeza = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.5), mat);
@@ -158,24 +159,24 @@ export function crearEscena(
       // cono de visión hacia los acopios A y B (solo material, nunca personas)
       const cono = new THREE.Mesh(
         new THREE.ConeGeometry(6.5, z.h, 24, 1, true),
-        new THREE.MeshBasicMaterial({ color: "#F2A623", transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }),
+        new THREE.MeshBasicMaterial({ color: MARCA_HEX, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }),
       );
       cono.position.set(0, z.h / 2, 5);
       cono.rotation.x = -0.55;
       g.add(poste, cabeza, cono);
       materiales.push(mat);
     } else if (z.tipo === "patio") {
-      const { mesh, mat } = caja(z.w, 0.06, z.d, "#3A2F1E", 0.9);
+      const { mesh, mat } = caja(z.w, 0.06, z.d, "#E8D5AE", 0.9);
       g.add(mesh);
       materiales.push(mat);
     } else if (z.tipo === "acceso") {
-      const mat = new THREE.MeshStandardMaterial({ color: "#C9D6E6", emissive: AMBAR, emissiveIntensity: 0 });
+      const mat = new THREE.MeshStandardMaterial({ color: "#6B7394", emissive: AMBAR, emissiveIntensity: 0 });
       for (const s of [-1, 1]) {
         const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, z.h, 0.3), mat);
         p.position.set(0, z.h / 2, (s * z.d) / 2.4);
         g.add(p);
       }
-      const barra = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, z.d * 0.85), new THREE.MeshStandardMaterial({ color: "#F2A623" }));
+      const barra = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, z.d * 0.85), new THREE.MeshStandardMaterial({ color: MARCA_HEX }));
       barra.position.y = 1.1;
       g.add(barra);
       materiales.push(mat);
@@ -204,13 +205,13 @@ export function crearEscena(
 
   // --- el agente: una esfera que vuela a la zona donde actúa, con líneas a las zonas activas ---
   const agente = new THREE.Group();
-  const nucleo = new THREE.Mesh(new THREE.SphereGeometry(0.9, 32, 20), new THREE.MeshBasicMaterial({ color: "#FFE7B3" }));
-  const halo = new THREE.Mesh(new THREE.SphereGeometry(1.8, 32, 20), new THREE.MeshBasicMaterial({ color: "#F2A623", transparent: true, opacity: 0.22, depthWrite: false }));
-  const anillo = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.06, 8, 64), new THREE.MeshBasicMaterial({ color: "#F2A623" }));
+  const nucleo = new THREE.Mesh(new THREE.SphereGeometry(0.9, 32, 20), new THREE.MeshBasicMaterial({ color: MARCA_HEX }));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(1.8, 32, 20), new THREE.MeshBasicMaterial({ color: MARCA_HEX, transparent: true, opacity: 0.22, depthWrite: false }));
+  const anillo = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.06, 8, 64), new THREE.MeshBasicMaterial({ color: MARCA_HEX }));
   anillo.rotation.x = Math.PI / 2.3;
   const haz = new THREE.Mesh(
     new THREE.CylinderGeometry(0.05, 0.6, 1, 16, 1, true),
-    new THREE.MeshBasicMaterial({ color: "#F2A623", transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }),
+    new THREE.MeshBasicMaterial({ color: MARCA_HEX, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }),
   );
   const etAgent = etiqueta("", "etq-agente");
   etAgent.position.set(0, 2.9, 0);
@@ -261,7 +262,7 @@ export function crearEscena(
     for (const [id, v] of vivas) v.etiqueta.element.classList.toggle("activa", activas.has(id));
 
     // sacos de cemento en el acopio A: 1 bloque ≈ 2 sacos
-    sacos(Math.round(paso.stock / 2), ZONAS.find((z) => z.id === "acA")!, "#D9CBB0");
+    sacos(Math.round(paso.stock / 2), ZONAS.find((z) => z.id === "acA")!, "#B9A57F");
 
     // semáforo de cada frente (como en Libera): color del pin de esa zona, verde si no hay
     for (const id of ["p4", "p3", "p2", "fach"] as ZonaId[]) {
@@ -308,7 +309,7 @@ export function crearEscena(
         new THREE.TubeGeometry(curva, 60, 0.12, 8, false),
         new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 }),
       );
-      const punto = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), new THREE.MeshBasicMaterial({ color: "#ffffff" }));
+      const punto = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), new THREE.MeshBasicMaterial({ color: "#362AEE" }));
       const et = etiqueta(texto, "etq-flujo");
       et.element.style.borderColor = color;
       et.position.copy(curva.getPoint(0.5)).add(new THREE.Vector3(0, 1.2, 0));
@@ -340,7 +341,7 @@ export function crearEscena(
       const hasta = new THREE.Vector3(...centro(vivas.get(id)!.zona));
       const linea = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([destinoAgent.clone(), hasta]),
-        new THREE.LineDashedMaterial({ color: "#F2A623", dashSize: 0.8, gapSize: 0.5, transparent: true, opacity: 0.75 }),
+        new THREE.LineDashedMaterial({ color: MARCA_HEX, dashSize: 0.8, gapSize: 0.5, transparent: true, opacity: 0.75 }),
       );
       dinamica.add(linea);
       return { linea, hasta };

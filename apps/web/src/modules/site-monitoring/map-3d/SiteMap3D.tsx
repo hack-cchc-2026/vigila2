@@ -117,15 +117,15 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
   }, [falta, modal, setPaso, simulando]);
 
   return (
-    <div className="m3d" data-theme="vigila2-noche">
+    <div className="m3d">
       <div className="m3d-fondo">
-        <PredictiveArcCanvas mode="dark" brightness={0.55} speed={0.6} archHeight={0.55} hue={-25} />
+        <PredictiveArcCanvas mode="light" brightness={1} speed={0.6} archHeight={0.55} hue={-25} />
       </div>
       <div className="m3d-lienzo" ref={montaje} />
 
       {!simulando && <div className="m3d-pasos">
         {PASOS.map((q, i) => (
-          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === paso ? "dui-btn-primary on" : i < paso ? "visto" : ""}`} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoCamara && bodega.pendiente > 0)}>
+          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === paso ? "dui-btn-primary" : i < paso ? "dui-btn-outline" : ""}`} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoCamara && bodega.pendiente > 0)}>
             {i + 1} · {q.chip}
           </button>
         ))}
@@ -137,14 +137,14 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
       {simulando ? <SimulacionBodega control={control} salir={() => cambiarSimulacion(false)} /> : (
       <aside className="m3d-panel" ref={panel}>
         <div className="m3d-tabs dui-tabs dui-tabs-box" role="tablist">
-          <button className={`dui-tab ${!zona ? "dui-tab-active on" : ""}`} onClick={() => setZona(null)}>Paso {paso + 1}</button>
-          <button className={`dui-tab ${zona ? "dui-tab-active on" : ""}`} onClick={() => setZona(zona ?? p.burbuja[0])}>
-            Zona{zona ? ` · ${ZONAS.find((z) => z.id === zona)!.nombre.split(" · ")[0]}` : ""}
+          <button role="tab" aria-selected={!zona} className={`dui-tab flex-1 ${!zona ? "dui-tab-active" : ""}`} onClick={() => setZona(null)}>Paso {paso + 1}</button>
+          <button role="tab" aria-selected={!!zona} className={`dui-tab flex-1 min-w-0 ${zona ? "dui-tab-active" : ""}`} onClick={() => setZona(zona ?? p.burbuja[0])}>
+            <span className="truncate">Zona{zona ? ` · ${ZONAS.find((z) => z.id === zona)!.nombre.split(" · ")[0]}` : ""}</span>
           </button>
         </div>
 
         {admiteSimulacion && (enBodega || !zona) && (
-          <button className="dui-btn dui-btn-primary bod-sim-abrir" onClick={() => cambiarSimulacion(true)}>▶ Simulación de Bodega</button>
+          <button className="dui-btn dui-btn-primary dui-btn-outline dui-btn-sm" onClick={() => cambiarSimulacion(true)}>▶ Simulación de Bodega</button>
         )}
         {enBodega ? (
           <>
@@ -165,29 +165,29 @@ export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria)
 
             <PanelBodega b={bodega} consumido={p.consumido} confirmar={confirmar} abrir={abrirBodega} />
 
-            <div className="m3d-pines">
+            <div className="m3d-pines dui-card bg-base-200 p-3">
               <div className="m3d-kicker">Restricciones en el mapa</div>
               {p.pines.map(([id, , largo, s]) => (
-                <p key={largo} onClick={() => setZona(id)} className="clic"><i style={{ background: COLOR_SEMAFORO[s] }} />{largo}</p>
+                <p key={largo} onClick={() => setZona(id)} className="cursor-pointer hover:text-primary"><i style={{ background: COLOR_SEMAFORO[s] }} />{largo}</p>
               ))}
             </div>
 
             {p.aprobacion && (
-              <div className={`m3d-firma ${firmados[paso] ? "ok" : ""}`}>
+              <div className={`m3d-firma dui-card gap-2 border-2 p-3 ${firmados[paso] ? "border-success" : "border-warning"}`}>
                 <p>Jefe de obra: {p.aprobacion}</p>
-                {firmados[paso] ? <b>✔ Firmado</b> : <button className="dui-btn dui-btn-success" onClick={() => setFirmados({ ...firmados, [paso]: true })}>Aprobar</button>}
+                {firmados[paso] ? <b className="text-success">✔ Firmado</b> : <button className="dui-btn dui-btn-success" onClick={() => setFirmados({ ...firmados, [paso]: true })}>Aprobar</button>}
               </div>
             )}
           </>
         )}
 
-        <div className="m3d-herr">
-          <button className="dui-btn" onClick={() => setModal({ tipo: "muro" })}>🎥 Cámaras{enVivo ? ` · ${enVivo} en vivo` : ""}</button>
-          <button className="dui-btn" onClick={() => setModal({ tipo: "escaner", titulo: CAMARAS.acc!.titulo })}>🧾 Escanear guía</button>
+        <div className="flex gap-2">
+          <button className="dui-btn flex-1" onClick={() => setModal({ tipo: "muro" })}>🎥 Cámaras{enVivo ? ` · ${enVivo} en vivo` : ""}</button>
+          <button className="dui-btn flex-1" onClick={() => setModal({ tipo: "escaner", titulo: CAMARAS.acc!.titulo })}>🧾 Escanear guía</button>
         </div>
         <div className="m3d-nav">
-          <button className="dui-btn sec" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0}>←</button>
-          <button className="dui-btn dui-btn-primary" onClick={() => falta ? setZona(null) : setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || (falta && !zona)}>
+          <button className="dui-btn" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0}>←</button>
+          <button className="dui-btn dui-btn-primary flex-1" onClick={() => falta ? setZona(null) : setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || (falta && !zona)}>
             {revisar ? "Revisar salida" : falta ? (zona ? "Ver firma pendiente" : "Falta la firma") : "Siguiente →"}
           </button>
         </div>
@@ -226,27 +226,27 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
       <div className="m3d-kicker">Ficha de zona</div>
       <h2>{z.nombre}</h2>
       {z.sub && <p className="ficha-sub">{z.sub}</p>}
-      <p className={`ficha-estado ${peor}`}>{icono} {peor === "rojo" ? "Detenida o por detenerse" : peor === "amarillo" ? "En riesgo" : "Se puede trabajar"}</p>
+      <p className={`dui-alert dui-alert-soft font-bold ${peor === "rojo" ? "dui-alert-error" : peor === "amarillo" ? "dui-alert-warning" : "dui-alert-success"}`}>{icono} {peor === "rojo" ? "Detenida o por detenerse" : peor === "amarillo" ? "En riesgo" : "Se puede trabajar"}</p>
 
-      <section>
+      <section className="dui-card bg-base-200 px-3 py-2.5">
         <div className="m3d-kicker">⏸ Paros</div>
         {paros.length === 0 && <p className="gris3d">Sin paros registrados esta semana.</p>}
         {paros.map((x) => (
           <p key={x.causa} className="ficha-item">
             <b>{x.horas} h × {x.personas} pers. = {x.horas * x.personas} HH</b>
             <span>{x.causa}</span>
-            <em className={x.abierto ? "abierto" : "cerrado"}>{x.abierto ? "abierto" : `resuelto en paso ${x.resuelto! + 1}`}</em>
+            <em className={`dui-badge dui-badge-sm dui-badge-soft self-start not-italic ${x.abierto ? "dui-badge-error" : "dui-badge-success"}`}>{x.abierto ? "abierto" : `resuelto en paso ${x.resuelto! + 1}`}</em>
           </p>
         ))}
       </section>
 
-      <section>
+      <section className="dui-card bg-base-200 px-3 py-2.5">
         <div className="m3d-kicker">📍 Restricciones</div>
         {pines.length === 0 && <p className="gris3d">Ninguna abierta en este paso.</p>}
         {pines.map(([, , largo, s]) => <p key={largo} className="ficha-pin"><i style={{ background: COLOR_SEMAFORO[s] }} />{largo}</p>)}
       </section>
 
-      <section>
+      <section className="dui-card bg-base-200 px-3 py-2.5">
         <div className="m3d-kicker">🤖 Lo que hizo el agente aquí</div>
         {historial.length === 0 && <p className="gris3d">Todavía nada.</p>}
         <ol className="ficha-hist">
@@ -255,9 +255,9 @@ function FichaZona({ id, paso, abrir }: { id: ZonaId; paso: number; abrir: (m: M
       </section>
 
       {cam && (
-        <div className="m3d-herr">
-          <button className="dui-btn" onClick={() => abrir(puntoRed ? { tipo: "red", cam: puntoRed.id } : { tipo: "camara", titulo: cam.titulo })}>📷 Ver cámara (YOLO)</button>
-          {cam.escanea && <button className="dui-btn" onClick={() => abrir({ tipo: "escaner", titulo: cam.titulo })}>🧾 Escanear</button>}
+        <div className="flex gap-2">
+          <button className="dui-btn flex-1" onClick={() => abrir(puntoRed ? { tipo: "red", cam: puntoRed.id } : { tipo: "camara", titulo: cam.titulo })}>📷 Ver cámara (YOLO)</button>
+          {cam.escanea && <button className="dui-btn flex-1" onClick={() => abrir({ tipo: "escaner", titulo: cam.titulo })}>🧾 Escanear</button>}
         </div>
       )}
     </div>
@@ -278,16 +278,16 @@ function RedAgent({ activos, bodega, abrir, enBodega }: {
   };
   const orq = activos.orquestador !== undefined;
   return (
-    <div className="red-agente">
+    <div className="red-agente dui-card">
       <div className="m3d-kicker">Red del agente</div>
       <svg viewBox="0 0 190 178" role="group" aria-label="Agents activos en este paso">
         {otros.map((a, i) => {
           const [x, y] = pos(i);
           const on = activos[a.id] !== undefined || (a.id === "bodega" && enBodega);
-          return <line key={a.id} x1={95} y1={92} x2={x} y2={y} stroke={on ? a.color : "#22385A"} strokeWidth={on ? 2 : 1} strokeDasharray={on ? "4 3" : undefined} className={on ? "flujo" : ""} />;
+          return <line key={a.id} x1={95} y1={92} x2={x} y2={y} stroke={on ? a.color : undefined} strokeWidth={on ? 2 : 1} strokeDasharray={on ? "4 3" : undefined} className={on ? "flujo" : "stroke-base-300"} />;
         })}
-        <circle cx={95} cy={92} r={17} fill={orq ? "#F2A623" : "#16243A"} stroke="#F2A623" strokeWidth={1.5} />
-        <text x={95} y={96} textAnchor="middle" fontSize={10} fontWeight={700} fill={orq ? "#0B1220" : "#B9C7D8"}>ORQ</text>
+        <circle cx={95} cy={92} r={17} className={`stroke-primary ${orq ? "fill-primary" : "fill-base-200"}`} strokeWidth={1.5} />
+        <text x={95} y={96} textAnchor="middle" fontSize={10} fontWeight={700} className={orq ? "fill-primary-content" : "fill-base-content"}>ORQ</text>
         {otros.map((a, i) => {
           const [x, y] = pos(i);
           const esBodega = a.id === "bodega";
@@ -302,8 +302,8 @@ function RedAgent({ activos, bodega, abrir, enBodega }: {
               } : undefined}>
               {esBodega && <circle cx={x} cy={y} r={14} className="bod-onda" fill="none" stroke={a.color} />}
               {on && <circle cx={x} cy={y} r={17} fill={a.color} opacity={0.2} className="latido" />}
-              <circle cx={x} cy={y} r={12} fill={on ? a.color : "#16243A"} stroke={a.color} strokeWidth={1.5} />
-              <text x={x} y={y + (y < 92 ? -17 : 25)} textAnchor="middle" fontSize={10} fill={on ? "#fff" : "#6F86A3"} fontWeight={on ? 700 : 400}>{a.nombre}</text>
+              <circle cx={x} cy={y} r={12} fill={on ? a.color : undefined} className={on ? undefined : "fill-base-200"} stroke={a.color} strokeWidth={1.5} />
+              <text x={x} y={y + (y < 92 ? -17 : 25)} textAnchor="middle" fontSize={10} className={on ? "fill-base-content" : "fill-base-content/60"} fontWeight={on ? 700 : 400}>{a.nombre}</text>
             </g>
           );
         })}

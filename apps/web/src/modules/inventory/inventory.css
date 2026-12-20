@@ -1,104 +1,21 @@
-.bod-riesgo { --bod: #ff8582; }
-.bod-revisar { --bod: #ffc05a; }
-.bod-cubierto { --bod: #4adea6; }
-.bod-panel {
-  --linea: #293e5b;
-  flex: none;
-  padding: 12px 14px;
-  border: 1px solid var(--linea);
-  border-radius: 13px;
-  background: radial-gradient(ellipse at 0 0, #f2a62312, transparent 66%), #101c30;
-  color: #b9c7d8;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  display: grid;
-  gap: 10px;
-  transition: border-color .25s, box-shadow .25s;
-}
-.bod-panel:has(.bod-abrir:hover), .bod-panel:focus-within {
-  border-color: #b27c2b;
-  box-shadow: 0 0 18px #f2a62314;
-}
-.bod-panel b, .bod-panel dd { color: white; font-weight: 650; }
-.bod-panel button:focus-visible, .bod-nodo:focus-visible { outline: 2px solid #ffc05a; outline-offset: 3px; }
-.bod-abrir {
-  display: grid;
-  gap: 8px;
-  background: none;
-  color: inherit;
-  font-weight: 400;
-  padding: 0;
-  text-align: left;
-}
-.bod-fila, .bod-panel dl div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.bod-titulo, .bod-estado { display: flex; align-items: center; gap: 7px; font-weight: 700; }
-.bod-titulo { text-transform: uppercase; letter-spacing: 1.2px; color: #ffc05a; font-size: 11px; }
-.bod-titulo small {
-  background: #23334c;
-  border-radius: 5px;
-  color: #bfcee2;
-  padding: 2px 5px;
-  font-size: 10px;
-  letter-spacing: .6px;
-}
-.bod-enlace { font-size: 12px; color: #d3dfef; }
-.bod-enlace span { display: inline-block; transition: transform .2s; }
-.bod-abrir:hover .bod-enlace span { transform: translateX(3px); color: #ffc05a; }
-.bod-barra { position: relative; height: 8px; border-radius: 5px; background: #283c57; overflow: hidden; }
-.bod-barra span, .bod-barra i { display: block; height: 100%; position: absolute; }
-.bod-barra span {
-  overflow: hidden;
-  border-radius: inherit;
-  background: var(--bod);
-  transition: width .65s cubic-bezier(.2,.8,.3,1), background-color .35s;
-  animation: bod-cargar .65s ease-out;
-  transform-origin: left;
-}
-.bod-barra span::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 25%, #ffffff90, transparent 75%);
-  animation: bod-reflejo 3.6s ease-in-out infinite;
-}
-.bod-barra i { background: repeating-linear-gradient(-45deg, #ffc05a90 0 3px, transparent 3px 6px); }
-.bod-estado { font-size: 12px; color: var(--bod); animation: bod-entrar .35s ease-out; }
-.bod-estado::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
-.bod-confirmar { padding: 9px; color: #121a29; background: #f2a623; }
-.bod-confirmar:hover { background: #ffbf4a; }
-.bod-detalle { display: flex; align-items: center; gap: 14px; animation: bod-entrar .35s ease-out; }
-.bod-detalle strong { display: block; font-size: 18px; color: #fff; margin: 3px 0; }
-.bod-dial { position: relative; flex: 0 0 84px; }
-.bod-dial svg { display: block; width: 100%; transform: rotate(-90deg); fill: none; stroke-width: 6px; stroke: #283c57; }
-.bod-dial circle + circle {
-  stroke: var(--bod);
-  stroke-linecap: round;
-  transition: stroke-dashoffset .65s, stroke .35s;
-  animation: bod-giro .75s ease-out;
-}
-.bod-dial b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; }
-.bod-panel dl div { padding: 6px 0; border-top: 1px solid var(--linea); }
-.bod-fuentes { display: flex; gap: 4px; }
-.bod-fuentes button:not(.dui-btn), .bod-obra button:not(.dui-btn) { flex: 1; font-size: 12px; padding: 7px; background: #23344f; }
-.bod-fuentes button[aria-pressed="true"] { background: #f2a623; color: #0b1220; }
-.bod-obra, .bod-partida { display: grid; gap: 8px; overflow-wrap: anywhere; }
-.bod-partida { padding-top: 9px; border-top: 1px solid var(--linea); animation: bod-entrar .35s ease-out; }
-.bod-partida strong { color: var(--bod); }
+/* Status color of a Bodega block; consumed through text-(--bod). */
+.bod-riesgo { --bod: var(--color-error); }
+/* Warning is too pale for text on a light base, so it is darkened. */
+.bod-revisar { --bod: color-mix(in oklab, var(--color-warning) 55%, var(--color-base-content)); }
+.bod-cubierto { --bod: var(--color-success); }
+/* Striped segment drawn over the progress bar for the unconfirmed withdrawal. */
+.bod-pendiente { position: absolute; top: 0; height: 100%; background: repeating-linear-gradient(-45deg, var(--color-warning) 0 3px, transparent 3px 6px); }
+.bod-entra { animation: bod-entrar .35s ease-out; }
+.bod-nodo:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .bod-nodo { cursor: pointer; }
-.bod-nodo:hover circle { stroke: #fff; }
+.bod-nodo:hover circle { stroke: var(--color-base-content); }
 .bod-onda { transform-box: fill-box; transform-origin: center; animation: bod-onda 2.1s ease-out infinite; }
 .m3d-panel:has(.bod-panel) > * { flex-shrink: 0; }
-.m3d-panel .bod-panel + details summary { color: #b9c7d8; font-size: 13px; cursor: pointer; }
+.m3d-panel .bod-panel + details summary { color: var(--color-base-content); font-size: 13px; cursor: pointer; }
 .m3d-panel .bod-panel + details[open] summary { margin-bottom: 12px; }
 /* En paneles estrechos la segunda fila de pasos se superponía al nodo de Bodega. */
 @media (max-width: 1270px) {
-  .m3d .m3d-pasos, .vistas:has(+ .m3d) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #304664 transparent; }
+  .m3d .m3d-pasos, .vistas:has(+ .m3d) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-base-300) transparent; }
   .m3d .m3d-pasos button, .vistas:has(+ .m3d) button { flex: none; white-space: nowrap; }
   .m3d .m3d-pasos button { padding-inline: 8px; }
 }
@@ -111,19 +28,15 @@
   .m3d .asis-barra { max-width: 100%; gap: 4px; padding: 4px; }
   .m3d .asis-barra form { min-width: 0; }
   .m3d .asis-barra input { max-width: 100%; }
-  .m3d .asis-mic { flex: none; font-size: 12px; padding: 8px 10px; }
-  .m3d .asis-voz { padding: 7px 9px; }
+  .m3d .asis-mic { flex: none; }
 }
 @media (max-width: 900px) and (max-height: 680px) {
   .m3d .red-agente { width: 145px; }
   .m3d .red-agente .m3d-kicker { display: none; }
 }
-@keyframes bod-cargar { from { transform: scaleX(0); } }
 @keyframes bod-entrar { from { opacity: 0; transform: translateY(5px); } }
-@keyframes bod-giro { from { stroke-dashoffset: 100; } }
-@keyframes bod-reflejo { 0% { transform: translateX(-100%); } 50%, 100% { transform: translateX(100%); } }
 @keyframes bod-onda { from { transform: scale(.85); opacity: .85; } to { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .bod-panel *, .bod-barra span::after, .bod-nodo *, .red-agente .flujo { animation: none; transition: none; }
-  .bod-barra span::after, .bod-onda { display: none; }
+  .bod-panel *, .bod-entra, .bod-nodo *, .red-agente .flujo { animation: none; transition: none; }
+  .bod-onda { display: none; }
 }

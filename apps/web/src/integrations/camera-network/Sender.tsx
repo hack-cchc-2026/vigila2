@@ -29,29 +29,31 @@ export function Emisor() {
     return (
       <div className="emisor">
         <h1>Vigila2 · cámara</h1>
-        <p className="em-aviso">Este modo necesita el servidor de la red local. En el notebook que muestra el mapa corre <code>npm run camaras</code> y abre la dirección que aparece en el mapa.</p>
+        <div className="dui-alert dui-alert-warning">
+          <p>Este modo necesita el servidor de la red local. En el notebook que muestra el mapa corre <code>npm run camaras</code> y abre la dirección que aparece en el mapa.</p>
+        </div>
       </div>
     );
   }
   if (!local.cam) {
     return (
       <div className="emisor">
-        <div className="em-espera">
-          <span>● En espera</span>
+        <div className="em-espera dui-card dui-card-border bg-base-200">
+          <span className="dui-badge dui-badge-soft dui-badge-success dui-badge-sm">● En espera</span>
           <b>{NOMBRE}</b>
           <small>Deja esta página abierta: el notebook del mapa puede encender esta cámara.</small>
         </div>
         <h1>¿Dónde está esta cámara?</h1>
-        <p className="em-sub">O tócalo tú: el punto de la obra que vas a encuadrar.</p>
-        <div className="em-puntos">
+        <p className="text-sm leading-snug text-base-content/70">O tócalo tú: el punto de la obra que vas a encuadrar.</p>
+        <div className="flex flex-col gap-2.5">
           {PUNTOS.map((p) => (
-            <button key={p.id} onClick={() => void encenderLocal(p.id)}>
-              <b>{p.titulo}</b>
-              <span>{p.espera.slice(0, 3).join(" · ")}</span>
+            <button key={p.id} className="dui-btn h-auto flex-col items-start gap-1 rounded-box p-4 text-left" onClick={() => void encenderLocal(p.id)}>
+              <b className="text-lg">{p.titulo}</b>
+              <span className="text-xs font-normal text-base-content/70">{p.espera.slice(0, 3).join(" · ")}</span>
             </button>
           ))}
         </div>
-        <p className="em-nota">Encuadra el material, no a las personas. Si alguien aparece, se difumina aquí mismo antes de enviar.</p>
+        <p className="text-sm leading-snug text-base-content/70">Encuadra el material, no a las personas. Si alguien aparece, se difumina aquí mismo antes de enviar.</p>
       </div>
     );
   }
@@ -73,13 +75,13 @@ function Transmision({ local }: { local: CamaraLocal }) {
           <div className="em-kicker">{transmitiendo ? "● EN VIVO" : local.mensaje}</div>
           <b>{punto.titulo}</b>
         </div>
-        <button onClick={apagarLocal}>Cambiar punto</button>
+        <button className="dui-btn dui-btn-sm" onClick={apagarLocal}>Cambiar punto</button>
       </header>
       <div className="em-vista" ref={vista} />
       <div className="em-datos">
-        <span>{local.ms ? `${local.ms} ms` : "—"} por cuadro</span>
-        <span>{local.enviados} enviados</span>
-        {local.modelo && <span>{local.modelo === "obra" ? "Materiales de la obra" : "Genérico COCO"}</span>}
+        <span className="dui-badge dui-badge-outline border-base-300">{local.ms ? `${local.ms} ms` : "—"} por cuadro</span>
+        <span className="dui-badge dui-badge-outline border-base-300">{local.enviados} enviados</span>
+        {local.modelo && <span className="dui-badge dui-badge-outline border-base-300">{local.modelo === "obra" ? "Materiales de la obra" : "Genérico COCO"}</span>}
       </div>
       <div className="em-conteo">
         {local.conteo.length === 0 && <p>Todavía no reconoce materiales.</p>}
@@ -89,10 +91,10 @@ function Transmision({ local }: { local: CamaraLocal }) {
         {local.personas > 0 && <p className="em-priv">👤 Hay personas en el cuadro: van difuminadas y no se cuentan</p>}
       </div>
       {local.fase === "error" && (
-        <button className="em-encender" onClick={() => void encenderLocal(punto.id)}>Encender la cámara</button>
+        <button className="dui-btn dui-btn-primary dui-btn-lg" onClick={() => void encenderLocal(punto.id)}>Encender la cámara</button>
       )}
       {transmitiendo && (
-        <button className="em-modo" onClick={() => void encenderLocal(punto.id, !local.rapido)}>
+        <button className="dui-btn dui-btn-outline h-auto py-2" onClick={() => void encenderLocal(punto.id, !local.rapido)}>
           {local.rapido ? "Usar el modelo de materiales de la obra" : "Ir más rápido (modelo genérico)"}
         </button>
       )}

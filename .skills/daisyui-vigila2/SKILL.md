@@ -1,11 +1,11 @@
 ---
 name: daisyui-vigila2
-description: Usar junto con la skill oficial de daisyUI cuando se cambie la interfaz de apps/web. Aplica el prefijo dui-, los temas del proyecto y los límites de la obra.
+description: Usar junto con la skill oficial de daisyUI cuando se cambie la interfaz de apps/web. Aplica Raleway, el prefijo dui-, el tema claro con la paleta #362AEE/#772BED y los límites de la obra.
 ---
 
-# daisyUI en Vigila2
+# Interfaz de Vigila2: Raleway + daisyUI
 
-La sintaxis oficial está en `.skills/daisyui/SKILL.md`. Esta skill solo dice cómo usarla en este repo.
+La sintaxis oficial está en `.skills/daisyui/SKILL.md`. Esta skill dice cómo usarla en este repo. La regla corta está en `AGENTS.md` → «Interfaz».
 
 ## Orden
 
@@ -13,6 +13,19 @@ La sintaxis oficial está en `.skills/daisyui/SKILL.md`. Esta skill solo dice c�
 2. Lee la guía oficial del componente que vas a usar (`usage`, `colors`, `config` o `components/`).
 3. Aplica las clases con prefijo `dui-`.
 4. Respeta las reglas de abajo.
+
+## Tipografía: Raleway
+
+| Qué | Dónde |
+|---|---|
+| Paquete | `@fontsource-variable/raleway` (OFL-1.1, alojado; sin Google Fonts ni CDN) |
+| Carga | `apps/web/src/main.tsx` → `import "@fontsource-variable/raleway"` |
+| Token | `apps/web/src/app/daisyui.css` → `@theme static { --font-sans: "Raleway Variable", … }` |
+| Uso en CSS | `font-family: var(--font-sans)` o heredar. Utilidad Tailwind: `font-sans` |
+| Uso en canvas | `"Raleway Variable", Raleway, sans-serif` (un canvas no hereda CSS) |
+
+Pesos: 400 texto · 500 etiquetas y campos · 600 botones y pestañas · 700 títulos · 800 cifras clave.
+No agregues otra familia. Los planos (`public/drawings/*.svg`) se ven como imagen y no cargan fuentes de la página: quedan con la suya.
 
 ## Prefijo
 
@@ -27,36 +40,59 @@ La web configura `prefix: "dui-"`. Las clases oficiales se escriben con ese pref
 
 Sin prefijo, daisyUI choca con clases propias y el escáner queda invisible.
 
+## Componentes
+
+| Necesidad | Componente |
+|---|---|
+| Acción | `dui-btn` (+ `dui-btn-primary` solo para la acción principal de la vista; `dui-btn-ghost`, `dui-btn-outline`, `dui-btn-soft`, `dui-btn-circle`, tamaños `dui-btn-sm`/`-xs`) |
+| Navegación entre vistas | `dui-tabs dui-tabs-box` + `dui-tab` |
+| Barra superior | `dui-navbar` |
+| Bloque de contenido | `dui-card` + `dui-card-body` + `dui-card-title` |
+| Estado corto | `dui-badge` (`-success`, `-warning`, `-error`, `-info`, `-ghost`) |
+| Mensaje | `dui-alert` |
+| Cifras | `dui-stats` + `dui-stat` |
+| Tabla de datos | `dui-table` |
+| Avance | `dui-progress` / `dui-radial-progress` |
+| Campo | `dui-input`, `dui-select`, `dui-textarea`, `dui-file-input`, `dui-toggle`, `dui-range` |
+| Cargando | `dui-loading` |
+| Chat | `dui-chat` |
+| Botones juntos | `dui-join` |
+
+Todo `<button>` lleva `dui-btn` (o `dui-tab`). No crees variantes de botón en CSS. Para ajustes usa utilidades de Tailwind; CSS propio solo para posición o tamaño que daisyUI y Tailwind no cubren.
+
 ## Dónde está cada cosa
 
 | Qué | Dónde |
 |---|---|
 | Skill oficial | `.skills/daisyui/SKILL.md` |
-| Tema y prefijo | `apps/web/src/app/daisyui.css` |
-| Tema de la página | `apps/web/index.html` → `data-theme="vigila2"` |
-| Vistas oscuras (3D, dashboard, módulos, arquitectura) | `data-theme="vigila2-noche"` en el contenedor |
-| MCP Cursor | `.cursor/mcp.json` |
+| Tema, prefijo y fuente | `apps/web/src/app/daisyui.css` |
+| Tema de la página | `apps/web/index.html` → `data-theme="vigila2"` (claro, para todas las vistas) |
+| Tema oscuro opcional | `vigila2-noche`: no se aplica salvo que se pida una vista oscura |
 | MCP Claude Code | `.mcp.json` |
-| MCP Grok Build | `.grok/config.toml` |
 
 Servidor MCP: GitMCP `https://gitmcp.io/saadeghi/daisyui`. Sin claves. Blueprint oficial pide licencia y no va en el repo.
 
 ## Reglas de la obra
 
-- Temas: `vigila2` (claro, mapa 2D) y `vigila2-noche` (oscuro).
+- Tema claro `vigila2` por defecto en todas las vistas. Paleta: blanco suave `#FAFAFD` (base), `#362AEE` (`primary`), `#772BED` (`secondary`), texto `#1E1B3A`.
+- Bordes apenas redondeados: `--radius-selector` 4 px, `--radius-field` 6 px, `--radius-box` 8 px (`daisyui.css`). En CSS, `var(--radius-*)`; en clases, `rounded-box`/`-field`/`-selector`. Nada de `rounded-full` salvo puntos y avatares.
+- `primary` solo para la acción principal de cada vista; `secondary` para acciones de apoyo y acentos.
+- Colores semánticos del tema, nunca el hex de la marca escrito a mano. Hex fijo solo para datos de dominio (semáforo, agentes, flujos), series de gráficos y lo que va sobre video de cámara.
 - Textos de la interfaz en español. Roles de obra, nunca nombres de personas.
 - Regla de oro: un botón. Hablar, foto o firma.
-- Mapas SVG, canvas 3D, YOLO y planos: daisyUI es para barras, tarjetas, botones, tablas y formularios.
+- Mapas SVG, canvas 3D, YOLO y planos conservan su render: daisyUI es para barras, tarjetas, botones, tablas y formularios.
+- Botones de firma: conservar `disabled` y sus textos exactos.
 - No actives Preflight de Tailwind: rompe los mapas.
 - `dui-stats` usa `grid-auto-flow: column`. Si las cifras deben partir en varias filas, fija `grid-auto-flow: row` en tu CSS.
 - Las cuentas (stock, faltantes) siguen en código.
 - Cámara: encuadra material, nunca identifica personas.
-- No instales otra librería de UI.
+- No instales otra librería de UI ni otra fuente.
 
 ## Verificar
 
 ```bash
 npm --prefix apps/web run build
+node apps/web/tests/navigation.ts   # BROWSER_PATH=<chromium> fuera de Windows
 ```
 
-Abre `http://localhost:5173` y recorre `?view=2d`, `?view=3d`, `?view=dashboard` y `?view=3d&scanner=1`. Las vistas desconocidas vuelven al mapa 2D; el escáner tiene que verse.
+Abre `http://localhost:5173` y recorre `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=3d&scanner=1` y `?sender`. Las vistas desconocidas vuelven al mapa 2D; el escáner tiene que verse.
