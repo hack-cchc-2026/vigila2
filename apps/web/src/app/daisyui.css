@@ -1,5 +1,5 @@
-/* Tailwind + daisyUI. Sin Preflight: mapas y 3D conservan su CSS.
-   Prefijo dui- : evita choques con las clases propias de mapas y dashboard. */
+/* Tailwind + daisyUI. No Preflight: maps and 3D keep their own CSS.
+   "dui-" prefix: avoids clashes with the own classes of maps and dashboard. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);

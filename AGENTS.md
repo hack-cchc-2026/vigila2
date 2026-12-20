@@ -44,9 +44,9 @@ Trabaja solo en la carpeta del módulo que te pidieron. No toques la de otro due
 
 ## Modelo
 
-- Claude, SDK oficial, solo a través de `supabase/functions/_shared/infrastructure/model.ts`: `extraer`, `redactar`, `conHerramientas`.
+- Claude, SDK oficial, solo a través de `supabase/functions/_shared/infrastructure/model.ts`: `extract`, `draft`, `withTools`.
 - Esquemas del modelo: Zod 4 exportado por `model.ts`. El contrato sigue en Zod 3.
-- Modelo por defecto `claude-opus-5-5` (`AGENT_MODEL`). Clave en `ANTHROPIC_API_KEY`. Sin clave, `hayLLM()` es false y el agente devuelve su demo.
+- Modelo por defecto `claude-opus-5-5` (`AGENT_MODEL`). Clave en `ANTHROPIC_API_KEY`. Sin clave, `hasLLM()` es false y el agente devuelve su demo.
 - Las cuentas (stock neto, faltantes, holguras) las hace el código, no el modelo.
 - Grafo: `_shared/modules/case-management/orchestration/graph.ts`. La versión servida está en `serve.ts`.
 
@@ -103,6 +103,7 @@ npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/fun
 npm --prefix apps/web run build
 node --test apps/web/tests/site-environment.test.ts
 node apps/web/tests/navigation.ts
+node scripts/check-english.ts apps/web/src/app apps/web/src/shared supabase/functions/_shared/infrastructure
 ```
 
 Web: `cd apps/web && npm install && npm run dev`. Vistas: `?view=2d`, `?view=3d`, `?view=dashboard`. URLs de vistas retiradas y desconocidas vuelven al mapa 2D.
@@ -134,7 +135,8 @@ docs: update architecture overview
 
 ## Estilo
 
-- Inglés en archivos, carpetas, identificadores, comentarios, SQL, eventos y rutas.
+- Inglés en archivos, carpetas, identificadores, comentarios, clases CSS, SQL, eventos y rutas. El texto que ve la persona (vistas, mensajes, voz, WhatsApp) sigue en español.
+- Revisor: `node scripts/check-english.ts <ruta>` (usa el TypeScript de `apps/web`). Cada dueño deja su módulo sin hallazgos en su rama `feature/*`. Una excepción revisada (nombre propio, formato de intercambio, dato heredado) se marca con `lang-ok` en la línea o en la anterior.
 - Inglés en los mensajes de commit (Conventional Commits).
 - Español en textos para la persona y respuestas al equipo.
 - Respuestas cortas, directas y visuales (tablas, listas).

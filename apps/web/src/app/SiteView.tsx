@@ -1,30 +1,32 @@
 import { useEffect, useState } from "react";
 import { CircleCheck, CircleHelp, PenLine, Play, RotateCcw } from "lucide-react";
-import { Corte, Mapa, COLOR } from "./site-map";
+import { BuildingSection, SiteMap, COLOR } from "./site-map";
 import { askCaseManagement } from "../modules/case-management";
 import {
-  DEMO_INICIAL, PASOS_DEMO, decidirDemo, responderDemo, supabase, useObraEnVivo,
-  type Aprobacion, type EstadoObra, type Pregunta,
+  INITIAL_DEMO, DEMO_STEPS, decideDemo, answerDemo, supabase, useLiveSite,
+  type Approval, type SiteState, type Question,
 } from "../shared/site-data";
 
-const COLOR_AGENTE: Record<string, string> = {
-  bodega: "#B45309", restricciones: "#4338CA", aviso: "#B91C1C", whatsapp: "#15803D",
-  orquestador: "#1C1917", "jefe de obra": "#57534E",
+const AGENT_COLORS: Record<string, string> = {
+  warehouse: "#B45309", constraints: "#4338CA", report: "#B91C1C", whatsapp: "#15803D",
+  orchestrator: "#1C1917", "jefe de obra": "#57534E",
 };
+/** Agent ids shown with their Spanish name; the other ids are shown as they are. */
+const AGENT_LABELS: Record<string, string> = { orchestrator: "orquestador" };
 
 export default function App() {
-  const enVivo = useObraEnVivo();
-  // ?step=N salta a un momento de la demo: 1 faltante · 2 pregunta · 3 respondida · 4 firmada
-  const [inicio] = useState(() => demoHasta(Number(new URLSearchParams(location.search).get("step") ?? 0)));
-  const [demo, setDemo] = useState<EstadoObra>(inicio.obra);
-  const [paso, setPaso] = useState(inicio.paso);
-  const [piso, setPiso] = useState(3);
-  const obra = enVivo ?? demo;
-  const modo = supabase ? "en vivo" : "demo";
+  const live = useLiveSite();
+  // ?step=N jumps to a moment of the demo: 1 shortage · 2 question · 3 answered · 4 signed
+  const [initial] = useState(() => demoThrough(Number(new URLSearchParams(location.search).get("step") ?? 0)));
+  const [demo, setDemo] = useState<SiteState>(initial.site);
+  const [step, setStep] = useState(initial.step);
+  const [floor, setFloor] = useState(3);
+  const site = live ?? demo;
+  const mode = supabase ? "en vivo" : "demo";
 
-  const pregunta = obra.preguntas.find((p) => !p.respuesta);
-  const aprobacion = obra.aprobaciones.find((a) => !a.decision);
-  const yeso = obra.inventario.find((i) => i.material === "plancha-yeso-carton-15mm");
+  const question = site.questions.find((p) => !p.answer);
+  const approval = site.approvals.find((a) => !a.decision);
+  const drywall = site.inventory.find((i) => i.material === "plancha-yeso-carton-15mm");
 
   useEffect(() => {
     if (!supabase) return;
@@ -35,88 +37,88 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const avanzar = () => {
-    if (paso >= PASOS_DEMO.length) return;
-    setDemo(PASOS_DEMO[paso].aplicar(demo));
-    setPaso(paso + 1);
+  const advance = () => {
+    if (step >= DEMO_STEPS.length) return;
+    setDemo(DEMO_STEPS[step].apply(demo));
+    setStep(step + 1);
   };
 
   return (
     <div className="app">
       <header className="dui-navbar bg-base-100 border-b border-base-300">
         <div className="dui-navbar-start">
-          <b className="text-primary">Vigila2</b> <span className="gris">· Obra A, Edificio Mirador Los Aromos · 15-dic-2027</span>
+          <b className="text-primary">Vigila2</b> <span className="muted">· Obra A, Edificio Mirador Los Aromos · 15-dic-2027</span>
         </div>
-        <div className="dui-navbar-end controles">
-          <span className={`dui-badge ${modo === "demo" ? "dui-badge-warning" : "dui-badge-success"}`}>{modo}</span>
+        <div className="dui-navbar-end controls">
+          <span className={`dui-badge ${mode === "demo" ? "dui-badge-warning" : "dui-badge-success"}`}>{mode}</span>
           {!supabase && (
             <>
-              <button className="dui-btn dui-btn-primary" onClick={avanzar} disabled={paso >= PASOS_DEMO.length}>
-                <Play /> {paso < PASOS_DEMO.length ? PASOS_DEMO[paso].titulo : (pregunta || aprobacion ? "Sigue en la tarjeta →" : "Demo completa")}
+              <button className="dui-btn dui-btn-primary" onClick={advance} disabled={step >= DEMO_STEPS.length}>
+                <Play /> {step < DEMO_STEPS.length ? DEMO_STEPS[step].title : (question || approval ? "Sigue en la tarjeta →" : "Demo completa")}
               </button>
-              <button className="dui-btn dui-btn-ghost" onClick={() => { setDemo(DEMO_INICIAL); setPaso(0); }} aria-label="Reiniciar demo" title="Reiniciar demo"><RotateCcw /></button>
+              <button className="dui-btn dui-btn-ghost" onClick={() => { setDemo(INITIAL_DEMO); setStep(0); }} aria-label="Reiniciar demo" title="Reiniciar demo"><RotateCcw /></button>
             </>
           )}
         </div>
       </header>
 
       <main>
-        <section className="dui-card panel-mapa bg-base-100 shadow-sm">
+        <section className="dui-card map-panel bg-base-100 shadow-sm">
           <div className="dui-card-body">
-          <h3>Planta piso {piso} y faena</h3>
-          <Mapa zonas={obra.zonas} piso={piso} preguntas={obra.preguntas} />
-          <Leyenda />
+          <h3>Planta piso {floor} y faena</h3>
+          <SiteMap zones={site.zones} floor={floor} questions={site.questions} />
+          <Legend />
           </div>
         </section>
 
-        <section className="dui-card panel-corte bg-base-100 shadow-sm">
+        <section className="dui-card section-panel bg-base-100 shadow-sm">
           <div className="dui-card-body">
           <h3>Pisos</h3>
-          <Corte zonas={obra.zonas} piso={piso} elegir={setPiso} />
+          <BuildingSection zones={site.zones} floor={floor} select={setFloor} />
           </div>
         </section>
 
         <aside>
-          {pregunta ? (
-            <TarjetaPregunta
-              p={pregunta}
-              responder={(r) => {
+          {question ? (
+            <QuestionCard
+              p={question}
+              respond={(r) => {
                 if (!supabase) {
-                  setDemo(responderDemo(demo, pregunta.id, r));
+                  setDemo(answerDemo(demo, question.id, r));
                   return;
                 }
-                void askCaseManagement({ request: "answer_question", id: pregunta.id, answer: r }).catch(() => undefined);
+                void askCaseManagement({ request: "answer_question", id: question.id, answer: r }).catch(() => undefined);
               }}
-              enVivo={!!supabase}
+              live={!!supabase}
             />
-          ) : aprobacion ? (
-            <TarjetaFirma a={aprobacion} decidir={(d) => setDemo(decidirDemo(demo, aprobacion.id, d))} enVivo={!!supabase} />
+          ) : approval ? (
+            <SignatureCard a={approval} decide={(d) => setDemo(decideDemo(demo, approval.id, d))} live={!!supabase} />
           ) : (
-            <div className="dui-card tarjeta calma bg-base-100 shadow-sm"><div className="dui-card-body"><span><CircleCheck className="tono-ok" /> Nada que hacer. Los agentes avisan si algo cambia.</span></div></div>
+            <div className="dui-card site-card idle bg-base-100 shadow-sm"><div className="dui-card-body"><span><CircleCheck className="tone-ok" /> Nada que hacer. Los agentes avisan si algo cambia.</span></div></div>
           )}
 
-          {yeso && (
-            <div className="dui-card tarjeta bg-base-100 shadow-sm">
+          {drywall && (
+            <div className="dui-card site-card bg-base-100 shadow-sm">
               <div className="dui-card-body">
               <div className="kicker">Acopio A · planchas yeso-cartón</div>
               <div className="dui-stats dui-stats-vertical sm:dui-stats-horizontal shadow-none w-full">
-                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl">{yeso.stock}</div><div className="dui-stat-desc">stock</div></div>
-                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl">{yeso.reservado}</div><div className="dui-stat-desc">reservadas</div></div>
-                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl" style={{ color: yeso.stock - yeso.reservado < 120 ? COLOR.rojo : undefined }}>{yeso.stock - yeso.reservado}</div><div className="dui-stat-desc">disponible</div></div>
+                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl">{drywall.stock}</div><div className="dui-stat-desc">stock</div></div>
+                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl">{drywall.reserved}</div><div className="dui-stat-desc">reservadas</div></div>
+                <div className="dui-stat px-2"><div className="dui-stat-value text-2xl" style={{ color: drywall.stock - drywall.reserved < 120 ? COLOR.red : undefined }}>{drywall.stock - drywall.reserved}</div><div className="dui-stat-desc">disponible</div></div>
                 <div className="dui-stat px-2"><div className="dui-stat-value text-2xl">120</div><div className="dui-stat-desc">necesita piso 3</div></div>
               </div>
               </div>
             </div>
           )}
 
-          <div className="dui-card tarjeta bitacora bg-base-100 shadow-sm">
+          <div className="dui-card site-card timeline bg-base-100 shadow-sm">
             <div className="dui-card-body">
             <div className="kicker">Qué pasó</div>
-            {obra.bitacora.length === 0 && <p className="gris">Sin novedades.</p>}
-            {obra.bitacora.map((b, i) => (
+            {site.timeline.length === 0 && <p className="muted">Sin novedades.</p>}
+            {site.timeline.map((b, i) => (
               <p key={i}>
-                <span className="hora">{b.hora}</span>
-                <b style={{ color: COLOR_AGENTE[b.agente] }}>{b.agente}</b> {b.texto}
+                <span className="timestamp">{b.time}</span>
+                <b style={{ color: AGENT_COLORS[b.agent] }}>{AGENT_LABELS[b.agent] ?? b.agent}</b> {b.text}
               </p>
             ))}
             </div>
@@ -127,55 +129,55 @@ export default function App() {
   );
 }
 
-function demoHasta(n: number): { obra: EstadoObra; paso: number } {
-  let obra = DEMO_INICIAL, paso = 0;
-  for (; paso < Math.min(n, PASOS_DEMO.length); paso++) obra = PASOS_DEMO[paso].aplicar(obra);
-  if (n >= 3) obra = responderDemo(obra, "p-demo-1", "Piso 2");
-  if (n >= 4) obra = decidirDemo(obra, "a-demo-1", "aprobada");
-  return { obra, paso };
+function demoThrough(n: number): { site: SiteState; step: number } {
+  let site = INITIAL_DEMO, step = 0;
+  for (; step < Math.min(n, DEMO_STEPS.length); step++) site = DEMO_STEPS[step].apply(site);
+  if (n >= 3) site = answerDemo(site, "p-demo-1", "Piso 2");
+  if (n >= 4) site = decideDemo(site, "a-demo-1", "approved");
+  return { site, step };
 }
 
-function TarjetaPregunta({ p, responder, enVivo }: { p: Pregunta; responder: (r: string) => void; enVivo: boolean }) {
-  const bodega = p.agente === "inventory" || p.agente === "bodega";
+function QuestionCard({ p, respond, live }: { p: Question; respond: (r: string) => void; live: boolean }) {
+  const warehouse = p.agent === "inventory" || p.agent === "bodega";
   return (
-    <div className="dui-card tarjeta pregunta bg-base-100 shadow-sm">
+    <div className="dui-card site-card question bg-base-100 shadow-sm">
       <div className="dui-card-body">
-      <div className="kicker" style={{ color: bodega ? COLOR_AGENTE.bodega : "var(--color-primary)" }}>
-        {bodega ? "Bodega avisa" : <><CircleHelp /> La obra pregunta</>}
+      <div className="kicker" style={{ color: warehouse ? AGENT_COLORS.warehouse : "var(--color-primary)" }}>
+        {warehouse ? "Bodega avisa" : <><CircleHelp /> La obra pregunta</>}
       </div>
-      <p className="texto">{p.texto}</p>
-      <div className="opciones">
-        {p.opciones.map((o) => (
-          <button key={o} className="dui-btn dui-btn-primary" onClick={() => responder(o)}>{o}</button>
+      <p className="card-text">{p.text}</p>
+      <div className="options">
+        {p.options.map((o) => (
+          <button key={o} className="dui-btn dui-btn-primary" onClick={() => respond(o)}>{o}</button>
         ))}
       </div>
-      <p className="nota">{enVivo ? "Un toque. El aviso también puede salir por WhatsApp." : "Un toque. También llega por WhatsApp al capataz."}</p>
+      <p className="note">{live ? "Un toque. El aviso también puede salir por WhatsApp." : "Un toque. También llega por WhatsApp al capataz."}</p>
       </div>
     </div>
   );
 }
 
-function TarjetaFirma({ a, decidir, enVivo }: { a: Aprobacion; decidir: (d: Aprobacion["decision"]) => void; enVivo: boolean }) {
+function SignatureCard({ a, decide, live }: { a: Approval; decide: (d: Approval["decision"]) => void; live: boolean }) {
   return (
-    <div className="dui-card tarjeta firma bg-base-100 shadow-sm">
+    <div className="dui-card site-card signature bg-base-100 shadow-sm">
       <div className="dui-card-body">
       <div className="kicker"><PenLine /> Para firmar · jefe de obra</div>
-      <p className="texto">{a.summary}</p>
-      <div className="opciones">
-        <button className="dui-btn dui-btn-success" onClick={() => decidir("aprobada")} disabled={enVivo}>Firmar</button>
-        <button className="dui-btn" onClick={() => decidir("corregida")} disabled={enVivo}>Corregir</button>
-        <button className="dui-btn dui-btn-ghost" onClick={() => decidir("rechazada")} disabled={enVivo}>Rechazar</button>
+      <p className="card-text">{a.summary}</p>
+      <div className="options">
+        <button className="dui-btn dui-btn-success" onClick={() => decide("approved")} disabled={live}>Firmar</button>
+        <button className="dui-btn" onClick={() => decide("corrected")} disabled={live}>Corregir</button>
+        <button className="dui-btn dui-btn-ghost" onClick={() => decide("rejected")} disabled={live}>Rechazar</button>
       </div>
       </div>
     </div>
   );
 }
 
-function Leyenda() {
+function Legend() {
   return (
-    <div className="leyenda">
-      {(["verde", "amarillo", "rojo"] as const).map((e) => (
-        <span key={e}><i style={{ background: COLOR[e] }} />{{ verde: "sin problemas", amarillo: "en riesgo", rojo: "detenido o por detenerse" }[e]}</span>
+    <div className="legend">
+      {(["green", "yellow", "red"] as const).map((e) => (
+        <span key={e}><i style={{ background: COLOR[e] }} />{{ green: "sin problemas", yellow: "en riesgo", red: "detenido o por detenerse" }[e]}</span>
       ))}
       <span><CircleHelp /> pregunta abierta</span>
     </div>

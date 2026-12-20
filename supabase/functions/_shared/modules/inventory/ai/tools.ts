@@ -1,12 +1,12 @@
-import { conHerramientas, hayLLM, herramienta, z } from "../../../infrastructure/model.ts";
+import { withTools, hasLLM, tool, z } from "../../../infrastructure/model.ts";
 import { type DatosBodega, type Proyeccion, proyectar } from "../domain/shortages.ts";
 import { instrucciones } from "./instructions.ts";
 
 export async function consultar(pregunta: string, datos: DatosBodega) {
-  if (!hayLLM()) return;
+  if (!hasLLM()) return;
   const resultados: Proyeccion[] = [];
   const material = z.string().min(1).nullable();
-  const stock = herramienta({
+  const stock = tool({
     name: "query_stock",
     description: "Consulta existencias y reservas por material.",
     inputSchema: z.object({ material }),
@@ -18,7 +18,7 @@ export async function consultar(pregunta: string, datos: DatosBodega) {
       );
     },
   });
-  const faltantes = herramienta({
+  const faltantes = tool({
     name: "forecast_shortages",
     description: "Cruza materiales con necesidades de la obra.",
     inputSchema: z.object({ material, actividad: z.string().min(1).nullable() }),
@@ -32,10 +32,10 @@ export async function consultar(pregunta: string, datos: DatosBodega) {
     materiales: [...new Set(datos.inventario.map((i) => i.material))],
     actividades: datos.necesidades.map(({ actividad, descripcion }) => ({ actividad, descripcion })),
   };
-  await conHerramientas({
-    sistema: instrucciones,
+  await withTools({
+    system: instrucciones,
     request: JSON.stringify({ pregunta, catalogo }),
-    herramientas: [stock, faltantes],
+    tools: [stock, faltantes],
   });
   return resultados.length === 1 ? resultados[0] : undefined;
 }

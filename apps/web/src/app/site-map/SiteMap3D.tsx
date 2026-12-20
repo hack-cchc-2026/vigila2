@@ -1,253 +1,253 @@
-// Mapa 3D de la faena con la historia de Libera. Fondo: PredictiveArcCanvas (ThreeUI).
+// 3D site map with the Libera story. Background: PredictiveArcCanvas (ThreeUI).
 import "@designcodeio/threeui/style.css";
 import { PredictiveArcCanvas } from "@designcodeio/threeui";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Bot, CircleCheck, CirclePause, Cog, Eye, MapPin, OctagonX, Play, TriangleAlert,
 } from "lucide-react";
-import { Asistente } from "../../integrations/voice/Assistant";
+import { Assistant } from "../../integrations/voice/Assistant";
 import {
-  AGENTES, AGENTES_POR_PASO, COLOR_SEMAFORO, PASOS, ZONAS,
-  historialZona, parosHasta, type ZonaId,
+  AGENTS, AGENTS_BY_STEP, SIGNAL_COLORS, STEPS, ZONES,
+  zoneHistory, stoppagesThrough, type ZoneId,
 } from "../../demo/scenarios/libera";
-import { crearEscena, type Escena } from "./scene";
-import { responder } from "../../modules/case-management";
+import { createScene, type SiteScene } from "./scene";
+import { responder as respond } from "../../modules/case-management";
 import {
-  estadoBodega, pasoConteo, type EstadoBodega,
-  PanelBodega, SimulacionBodega,
-  admiteSimulacion, escenaBodega, indicador, resumenSimulado, useSimulacionBodega,
+  estadoBodega as warehouseState, pasoConteo as countStep, type EstadoBodega as WarehouseState,
+  PanelBodega as WarehousePanel, SimulacionBodega as WarehouseSimulation,
+  admiteSimulacion as supportsSimulation, escenaBodega as warehouseScene, indicador as indicator, resumenSimulado as simulationSummary, useSimulacionBodega as useWarehouseSimulation,
 } from "../../modules/inventory";
 import "./map-3d.css";
 
-export interface EstadoHistoria {
-  paso: number;
-  setPaso: (n: number | ((n: number) => number)) => void;
-  firmados: Record<number, boolean>;
-  setFirmados: (f: Record<number, boolean>) => void;
+export interface StoryState {
+  step: number;
+  setStep: (n: number | ((n: number) => number)) => void;
+  signed: Record<number, boolean>;
+  setSigned: (f: Record<number, boolean>) => void;
 }
 
-export function Mapa3D({ paso, setPaso, firmados, setFirmados }: EstadoHistoria) {
-  const [zona, setZona] = useState<ZonaId | null>(() => (new URLSearchParams(location.search).get("zone") as ZonaId) || null);
-  const [simulando, setSimulando] = useState(() => admiteSimulacion && new URLSearchParams(location.search).get("inventory") === "simulation");
-  const control = useSimulacionBodega(simulando);
+export function SiteMap3D({ step, setStep, signed, setSigned }: StoryState) {
+  const [zone, setZone] = useState<ZoneId | null>(() => (new URLSearchParams(location.search).get("zone") as ZoneId) || null);
+  const [simulating, setSimulating] = useState(() => supportsSimulation && new URLSearchParams(location.search).get("inventory") === "simulation");
+  const control = useWarehouseSimulation(simulating);
   const sim = control.estado;
-  const cambiarSimulacion = (activa: boolean) => {
+  const toggleSimulation = (active: boolean) => {
     const url = new URL(location.href);
-    if (activa) url.searchParams.set("inventory", "simulation");
+    if (active) url.searchParams.set("inventory", "simulation");
     else url.searchParams.delete("inventory");
     history.replaceState(null, "", url);
-    setSimulando(activa);
+    setSimulating(active);
   };
-  const montaje = useRef<HTMLDivElement>(null);
+  const mount = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
-  const escena = useRef<Escena | null>(null);
+  const scene = useRef<SiteScene | null>(null);
 
   useEffect(() => {
-    escena.current = crearEscena(montaje.current!, (id) => setZona(id));
-    return () => escena.current?.destruir();
+    scene.current = createScene(mount.current!, (id) => setZone(id));
+    return () => scene.current?.dispose();
   }, []);
 
-  const activos = AGENTES_POR_PASO[paso];
+  const activeAgents = AGENTS_BY_STEP[step];
   useEffect(() => {
-    if (simulando) {
-      if (sim) escena.current?.mostrar(escenaBodega(sim), ["Bodega"]);
+    if (simulating) {
+      if (sim) scene.current?.show(warehouseScene(sim), ["Bodega"]);
       return;
     }
-    escena.current?.mostrar(PASOS[paso], Object.keys(activos).map((a) => AGENTES.find((x) => x.id === a)!.nombre));
-  }, [paso, activos, simulando, sim]);
+    scene.current?.show(STEPS[step], Object.keys(activeAgents).map((a) => AGENTS.find((x) => x.id === a)!.name));
+  }, [step, activeAgents, simulating, sim]);
   useEffect(() => {
-    escena.current?.elegir(zona);
-  }, [zona]);
-  useEffect(() => { panel.current?.scrollTo(0, 0); }, [zona, paso]);
+    scene.current?.select(zone);
+  }, [zone]);
+  useEffect(() => { panel.current?.scrollTo(0, 0); }, [zone, step]);
 
-  const p = PASOS[paso];
-  const bodega = estadoBodega(paso, firmados);
-  const enBodega = zona === "bod" || zona === "acA";
-  const abrirBodega = () => setZona("bod");
-  const confirmar = () => setFirmados({ ...firmados, [pasoConteo]: true });
-  const revisar = paso === pasoConteo && bodega.pendiente > 0;
-  const falta = revisar || (!!p.aprobacion && !firmados[paso]);
+  const p = STEPS[step];
+  const warehouse = warehouseState(step, signed);
+  const inWarehouse = zone === "bod" || zone === "acA";
+  const openWarehouse = () => setZone("bod");
+  const confirmExit = () => setSigned({ ...signed, [countStep]: true });
+  const reviewRequired = step === countStep && warehouse.pendiente > 0;
+  const blocked = reviewRequired || (!!p.approval && !signed[step]);
 
   useEffect(() => {
-    if (simulando) return;
-    const tecla = (e: KeyboardEvent) => {
+    if (simulating) return;
+    const handleKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === "INPUT") return;
-      if (e.key === "ArrowRight" && !falta) setPaso((n) => Math.min(PASOS.length - 1, n + 1));
-      if (e.key === "ArrowLeft") setPaso((n) => Math.max(0, n - 1));
-      if (e.key === "Escape") setZona(null);
+      if (e.key === "ArrowRight" && !blocked) setStep((n) => Math.min(STEPS.length - 1, n + 1));
+      if (e.key === "ArrowLeft") setStep((n) => Math.max(0, n - 1));
+      if (e.key === "Escape") setZone(null);
     };
-    addEventListener("keydown", tecla);
-    return () => removeEventListener("keydown", tecla);
-  }, [falta, setPaso, simulando]);
+    addEventListener("keydown", handleKey);
+    return () => removeEventListener("keydown", handleKey);
+  }, [blocked, setStep, simulating]);
 
   return (
     <div className="m3d">
-      <div className="m3d-fondo">
+      <div className="m3d-background">
         <PredictiveArcCanvas mode="light" brightness={1} speed={0.6} archHeight={0.55} hue={-25} />
       </div>
-      <div className="m3d-lienzo" ref={montaje} />
+      <div className="m3d-canvas" ref={mount} />
 
-      {!simulando && <div className="m3d-pasos">
-        {PASOS.map((q, i) => (
-          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === paso ? "dui-btn-primary" : i < paso ? "dui-btn-outline" : ""}`} onClick={() => setPaso(i)} disabled={(i > paso && falta) || (i > pasoConteo && bodega.pendiente > 0)}>
+      {!simulating && <div className="m3d-steps">
+        {STEPS.map((q, i) => (
+          <button key={q.chip} className={`dui-btn dui-btn-sm ${i === step ? "dui-btn-primary" : i < step ? "dui-btn-outline" : ""}`} onClick={() => setStep(i)} disabled={(i > step && blocked) || (i > countStep && warehouse.pendiente > 0)}>
             {i + 1} · {q.chip}
           </button>
         ))}
       </div>}
 
-      <RedAgent activos={simulando ? {} : activos} bodega={simulando ? indicador(sim) : bodega} abrir={abrirBodega} enBodega={simulando || enBodega} />
-      <Asistente key={String(simulando)} responder={(q) => simulando ? resumenSimulado(sim) : responder(q, paso, firmados)} />
+      <AgentNetwork activeAgents={simulating ? {} : activeAgents} warehouse={simulating ? indicator(sim) : warehouse} openPanel={openWarehouse} inWarehouse={simulating || inWarehouse} />
+      <Assistant key={String(simulating)} respond={(q) => simulating ? simulationSummary(sim) : respond(q, step, signed)} />
 
-      {simulando ? <SimulacionBodega control={control} salir={() => cambiarSimulacion(false)} /> : (
+      {simulating ? <WarehouseSimulation control={control} salir={() => toggleSimulation(false)} /> : (
       <aside className="m3d-panel" ref={panel}>
         <div className="m3d-tabs dui-tabs dui-tabs-box" role="tablist">
-          <button role="tab" aria-selected={!zona} className={`dui-tab flex-1 ${!zona ? "dui-tab-active" : ""}`} onClick={() => setZona(null)}>Paso {paso + 1}</button>
-          <button role="tab" aria-selected={!!zona} className={`dui-tab flex-1 min-w-0 ${zona ? "dui-tab-active" : ""}`} onClick={() => setZona(zona ?? p.burbuja[0])}>
-            <span className="truncate">Zona{zona ? ` · ${ZONAS.find((z) => z.id === zona)!.nombre.split(" · ")[0]}` : ""}</span>
+          <button role="tab" aria-selected={!zone} className={`dui-tab flex-1 ${!zone ? "dui-tab-active" : ""}`} onClick={() => setZone(null)}>Paso {step + 1}</button>
+          <button role="tab" aria-selected={!!zone} className={`dui-tab flex-1 min-w-0 ${zone ? "dui-tab-active" : ""}`} onClick={() => setZone(zone ?? p.bubble[0])}>
+            <span className="truncate">Zona{zone ? ` · ${ZONES.find((z) => z.id === zone)!.name.split(" · ")[0]}` : ""}</span>
           </button>
         </div>
 
-        {admiteSimulacion && (enBodega || !zona) && (
-          <button className="dui-btn dui-btn-primary dui-btn-outline dui-btn-sm" onClick={() => cambiarSimulacion(true)}><Play /> Simulación de Bodega</button>
+        {supportsSimulation && (inWarehouse || !zone) && (
+          <button className="dui-btn dui-btn-primary dui-btn-outline dui-btn-sm" onClick={() => toggleSimulation(true)}><Play /> Simulación de Bodega</button>
         )}
-        {enBodega ? (
+        {inWarehouse ? (
           <>
-            <PanelBodega b={bodega} consumido={p.consumido} confirmar={confirmar} />
+            <WarehousePanel b={warehouse} consumido={p.consumed} confirmar={confirmExit} />
             <details>
-              <summary>Ficha de zona · {zona === "bod" ? "Bodega" : "Acopio A"}</summary>
-              <FichaZona id={zona} paso={paso} />
+              <summary>Ficha de zona · {zone === "bod" ? "Bodega" : "Acopio A"}</summary>
+              <ZoneDetails id={zone} step={step} />
             </details>
           </>
-        ) : zona ? (
-          <FichaZona id={zona} paso={paso} />
+        ) : zone ? (
+          <ZoneDetails id={zone} step={step} />
         ) : (
           <>
-            <div className="m3d-kicker">Libera · paso {paso + 1} de {PASOS.length}</div>
-            <h2>{p.titulo}</h2>
-            <div className="m3d-fila"><span><Eye /> El agente ve</span><p>{p.ve}</p></div>
-            <div className="m3d-fila"><span><Cog /> El agente hace</span><p>{p.hace}</p></div>
+            <div className="m3d-kicker">Libera · paso {step + 1} de {STEPS.length}</div>
+            <h2>{p.title}</h2>
+            <div className="m3d-row"><span><Eye /> El agente ve</span><p>{p.observation}</p></div>
+            <div className="m3d-row"><span><Cog /> El agente hace</span><p>{p.action}</p></div>
 
-            <PanelBodega b={bodega} consumido={p.consumido} confirmar={confirmar} abrir={abrirBodega} />
+            <WarehousePanel b={warehouse} consumido={p.consumed} confirmar={confirmExit} abrir={openWarehouse} />
 
-            <div className="m3d-pines dui-card bg-base-200 p-3">
+            <div className="m3d-pins dui-card bg-base-200 p-3">
               <div className="m3d-kicker">Restricciones en el mapa</div>
-              {p.pines.map(([id, , largo, s]) => (
-                <p key={largo} onClick={() => setZona(id)} className="cursor-pointer hover:text-primary"><i style={{ background: COLOR_SEMAFORO[s] }} />{largo}</p>
+              {p.pins.map(([id, , description, s]) => (
+                <p key={description} onClick={() => setZone(id)} className="cursor-pointer hover:text-primary"><i style={{ background: SIGNAL_COLORS[s] }} />{description}</p>
               ))}
             </div>
 
-            {p.aprobacion && (
-              <div className={`m3d-firma dui-card gap-2 border-2 p-3 ${firmados[paso] ? "border-success" : "border-warning"}`}>
-                <p>Jefe de obra: {p.aprobacion}</p>
-                {firmados[paso] ? <b className="text-success"><CircleCheck /> Firmado</b> : <button className="dui-btn dui-btn-success" onClick={() => setFirmados({ ...firmados, [paso]: true })}>Aprobar</button>}
+            {p.approval && (
+              <div className={`m3d-signature dui-card gap-2 border-2 p-3 ${signed[step] ? "border-success" : "border-warning"}`}>
+                <p>Jefe de obra: {p.approval}</p>
+                {signed[step] ? <b className="text-success"><CircleCheck /> Firmado</b> : <button className="dui-btn dui-btn-success" onClick={() => setSigned({ ...signed, [step]: true })}>Aprobar</button>}
               </div>
             )}
           </>
         )}
 
         <div className="m3d-nav">
-          <button className="dui-btn" onClick={() => setPaso(Math.max(0, paso - 1))} disabled={paso === 0} aria-label="Paso anterior" title="Paso anterior"><ArrowLeft /></button>
-          <button className="dui-btn dui-btn-primary flex-1" onClick={() => falta ? setZona(null) : setPaso(Math.min(PASOS.length - 1, paso + 1))} disabled={paso === PASOS.length - 1 || (falta && !zona)}>
-            {revisar ? "Revisar salida" : falta ? (zona ? "Ver firma pendiente" : "Falta la firma") : <>Siguiente <ArrowRight /></>}
+          <button className="dui-btn" onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} aria-label="Paso anterior" title="Paso anterior"><ArrowLeft /></button>
+          <button className="dui-btn dui-btn-primary flex-1" onClick={() => blocked ? setZone(null) : setStep(Math.min(STEPS.length - 1, step + 1))} disabled={step === STEPS.length - 1 || (blocked && !zone)}>
+            {reviewRequired ? "Revisar salida" : blocked ? (zone ? "Ver firma pendiente" : "Falta la firma") : <>Siguiente <ArrowRight /></>}
           </button>
         </div>
-        <p className="m3d-nota">Clic en una zona para ver su ficha · arrastra para girar · datos ficticios</p>
+        <p className="m3d-note">Clic en una zona para ver su ficha · arrastra para girar · datos ficticios</p>
       </aside>)}
     </div>
   );
 }
 
-function FichaZona({ id, paso }: { id: ZonaId; paso: number }) {
-  const z = ZONAS.find((q) => q.id === id)!;
-  const p = PASOS[paso];
-  const pines = p.pines.filter((x) => x[0] === id);
-  const paros = parosHasta(paso).filter((x) => x.zona === id);
-  const historial = historialZona(id, paso);
-  const peor = pines.some((x) => x[3] === "c" || x[3] === "r") ? "rojo" : pines.length || paros.some((x) => x.abierto) ? "amarillo" : "verde";
-  const Icono = { rojo: OctagonX, amarillo: TriangleAlert, verde: CircleCheck }[peor];
+function ZoneDetails({ id, step }: { id: ZoneId; step: number }) {
+  const z = ZONES.find((q) => q.id === id)!;
+  const p = STEPS[step];
+  const pins = p.pins.filter((x) => x[0] === id);
+  const stoppages = stoppagesThrough(step).filter((x) => x.zone === id);
+  const entries = zoneHistory(id, step);
+  const worst = pins.some((x) => x[3] === "c" || x[3] === "r") ? "red" : pins.length || stoppages.some((x) => x.open) ? "yellow" : "green";
+  const Icon = { red: OctagonX, yellow: TriangleAlert, green: CircleCheck }[worst];
   return (
-    <div className="ficha">
+    <div className="details-sheet">
       <div className="m3d-kicker">Ficha de zona</div>
-      <h2>{z.nombre}</h2>
-      {z.sub && <p className="ficha-sub">{z.sub}</p>}
-      <p className={`dui-alert dui-alert-soft font-bold ${peor === "rojo" ? "dui-alert-error" : peor === "amarillo" ? "dui-alert-warning" : "dui-alert-success"}`}><Icono /> {peor === "rojo" ? "Detenida o por detenerse" : peor === "amarillo" ? "En riesgo" : "Se puede trabajar"}</p>
+      <h2>{z.name}</h2>
+      {z.sub && <p className="details-subtitle">{z.sub}</p>}
+      <p className={`dui-alert dui-alert-soft font-bold ${worst === "red" ? "dui-alert-error" : worst === "yellow" ? "dui-alert-warning" : "dui-alert-success"}`}><Icon /> {worst === "red" ? "Detenida o por detenerse" : worst === "yellow" ? "En riesgo" : "Se puede trabajar"}</p>
 
       <section className="dui-card bg-base-200 px-3 py-2.5">
         <div className="m3d-kicker"><CirclePause /> Paros</div>
-        {paros.length === 0 && <p className="gris">Sin paros registrados esta semana.</p>}
-        {paros.map((x) => (
-          <p key={x.causa} className="ficha-item">
-            <b>{x.horas} h × {x.personas} pers. = {x.horas * x.personas} HH</b>
-            <span>{x.causa}</span>
-            <em className={`dui-badge dui-badge-sm dui-badge-soft self-start not-italic ${x.abierto ? "dui-badge-error" : "dui-badge-success"}`}>{x.abierto ? "abierto" : `resuelto en paso ${x.resuelto! + 1}`}</em>
+        {stoppages.length === 0 && <p className="muted">Sin paros registrados esta semana.</p>}
+        {stoppages.map((x) => (
+          <p key={x.cause} className="details-item">
+            <b>{x.hours} h × {x.people} pers. = {x.hours * x.people} HH</b>
+            <span>{x.cause}</span>
+            <em className={`dui-badge dui-badge-sm dui-badge-soft self-start not-italic ${x.open ? "dui-badge-error" : "dui-badge-success"}`}>{x.open ? "abierto" : `resuelto en paso ${x.resolvedAt! + 1}`}</em>
           </p>
         ))}
       </section>
 
       <section className="dui-card bg-base-200 px-3 py-2.5">
         <div className="m3d-kicker"><MapPin /> Restricciones</div>
-        {pines.length === 0 && <p className="gris">Ninguna abierta en este paso.</p>}
-        {pines.map(([, , largo, s]) => <p key={largo} className="ficha-pin"><i style={{ background: COLOR_SEMAFORO[s] }} />{largo}</p>)}
+        {pins.length === 0 && <p className="muted">Ninguna abierta en este paso.</p>}
+        {pins.map(([, , description, s]) => <p key={description} className="details-pin"><i style={{ background: SIGNAL_COLORS[s] }} />{description}</p>)}
       </section>
 
       <section className="dui-card bg-base-200 px-3 py-2.5">
         <div className="m3d-kicker"><Bot /> Lo que hizo el agente aquí</div>
-        {historial.length === 0 && <p className="gris">Todavía nada.</p>}
-        <ol className="ficha-hist">
-          {historial.map(({ i, p: q }) => <li key={i}><b>{i + 1} · {q.chip}</b> {q.hace}</li>)}
+        {entries.length === 0 && <p className="muted">Todavía nada.</p>}
+        <ol className="details-history">
+          {entries.map(({ i, p: q }) => <li key={i}><b>{i + 1} · {q.chip}</b> {q.action}</li>)}
         </ol>
       </section>
     </div>
   );
 }
 
-/** La red del agente: el orquestador al centro y los 5 agentes; se encienden los que actúan en el paso. */
-function RedAgent({ activos, bodega, abrir, enBodega }: {
-  activos: Partial<Record<string, string>>; bodega: Pick<EstadoBodega, "estado" | "mensaje">; abrir: () => void; enBodega: boolean;
+/** The agent network: orchestrator in the middle and the other agents around it; those acting in the step light up. */
+function AgentNetwork({ activeAgents, warehouse, openPanel, inWarehouse }: {
+  activeAgents: Partial<Record<string, string>>; warehouse: Pick<WarehouseState, "estado" | "mensaje">; openPanel: () => void; inWarehouse: boolean;
 }) {
-  const color = { riesgo: "#ff8582", revisar: "#ffc05a", cubierto: "#4adea6" }[bodega.estado];
-  const otros = AGENTES.filter((a) => a.id !== "orquestador").map((a) =>
-    a.id === "bodega" && (activos.bodega || enBodega) ? { ...a, color } : a
+  const color = { riesgo: "#ff8582", revisar: "#ffc05a", cubierto: "#4adea6" }[warehouse.estado];
+  const others = AGENTS.filter((a) => a.id !== "orchestrator").map((a) =>
+    a.id === "warehouse" && (activeAgents.warehouse || inWarehouse) ? { ...a, color } : a
   );
   const pos = (i: number) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / otros.length;
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / others.length;
     return [95 + 66 * Math.cos(a), 92 + 58 * Math.sin(a)] as const;
   };
-  const orq = activos.orquestador !== undefined;
+  const orchestratorActive = activeAgents.orchestrator !== undefined;
   return (
-    <div className="red-agente dui-card">
+    <div className="agent-network dui-card">
       <div className="m3d-kicker">Red del agente</div>
       <svg viewBox="0 0 190 178" role="group" aria-label="Agents activos en este paso">
-        {otros.map((a, i) => {
+        {others.map((a, i) => {
           const [x, y] = pos(i);
-          const on = activos[a.id] !== undefined || (a.id === "bodega" && enBodega);
-          return <line key={a.id} x1={95} y1={92} x2={x} y2={y} stroke={on ? a.color : undefined} strokeWidth={on ? 2 : 1} strokeDasharray={on ? "4 3" : undefined} className={on ? "flujo" : "stroke-base-300"} />;
+          const on = activeAgents[a.id] !== undefined || (a.id === "warehouse" && inWarehouse);
+          return <line key={a.id} x1={95} y1={92} x2={x} y2={y} stroke={on ? a.color : undefined} strokeWidth={on ? 2 : 1} strokeDasharray={on ? "4 3" : undefined} className={on ? "flow" : "stroke-base-300"} />;
         })}
-        <circle cx={95} cy={92} r={17} className={`stroke-primary ${orq ? "fill-primary" : "fill-base-200"}`} strokeWidth={1.5} />
-        <text x={95} y={96} textAnchor="middle" fontSize={10} fontWeight={700} className={orq ? "fill-primary-content" : "fill-base-content"}>ORQ</text>
-        {otros.map((a, i) => {
+        <circle cx={95} cy={92} r={17} className={`stroke-primary ${orchestratorActive ? "fill-primary" : "fill-base-200"}`} strokeWidth={1.5} />
+        <text x={95} y={96} textAnchor="middle" fontSize={10} fontWeight={700} className={orchestratorActive ? "fill-primary-content" : "fill-base-content"}>ORQ</text>
+        {others.map((a, i) => {
           const [x, y] = pos(i);
-          const esBodega = a.id === "bodega";
-          const on = activos[a.id] !== undefined || (esBodega && enBodega);
+          const isWarehouse = a.id === "warehouse";
+          const on = activeAgents[a.id] !== undefined || (isWarehouse && inWarehouse);
           return (
-            <g key={a.id} className={esBodega ? "bod-nodo" : undefined}
-              role={esBodega ? "button" : undefined} tabIndex={esBodega ? 0 : undefined}
-              aria-label={esBodega ? `Abrir Bodega. ${bodega.mensaje}` : undefined}
-              onClick={esBodega ? abrir : undefined}
-              onKeyDown={esBodega ? (e) => {
-                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); }
+            <g key={a.id} className={isWarehouse ? "bod-nodo" : undefined}
+              role={isWarehouse ? "button" : undefined} tabIndex={isWarehouse ? 0 : undefined}
+              aria-label={isWarehouse ? `Abrir Bodega. ${warehouse.mensaje}` : undefined}
+              onClick={isWarehouse ? openPanel : undefined}
+              onKeyDown={isWarehouse ? (e) => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPanel(); }
               } : undefined}>
-              {esBodega && <circle cx={x} cy={y} r={14} className="bod-onda" fill="none" stroke={a.color} />}
-              {on && <circle cx={x} cy={y} r={17} fill={a.color} opacity={0.2} className="latido" />}
+              {isWarehouse && <circle cx={x} cy={y} r={14} className="bod-onda" fill="none" stroke={a.color} />}
+              {on && <circle cx={x} cy={y} r={17} fill={a.color} opacity={0.2} className="heartbeat" />}
               <circle cx={x} cy={y} r={12} fill={on ? a.color : undefined} className={on ? undefined : "fill-base-200"} stroke={a.color} strokeWidth={1.5} />
-              <text x={x} y={y + (y < 92 ? -17 : 25)} textAnchor="middle" fontSize={10} className={on ? "fill-base-content" : "fill-base-content/60"} fontWeight={on ? 700 : 400}>{a.nombre}</text>
+              <text x={x} y={y + (y < 92 ? -17 : 25)} textAnchor="middle" fontSize={10} className={on ? "fill-base-content" : "fill-base-content/60"} fontWeight={on ? 700 : 400}>{a.name}</text>
             </g>
           );
         })}
       </svg>
       <ul>
-        {AGENTES.filter((a) => activos[a.id] || (a.id === "bodega" && enBodega)).map((a) => (
-          <li key={a.id}><i style={{ background: a.id === "bodega" ? color : a.color }} /><b>{a.nombre}</b> {a.id === "bodega" ? bodega.mensaje : activos[a.id]}</li>
+        {AGENTS.filter((a) => activeAgents[a.id] || (a.id === "warehouse" && inWarehouse)).map((a) => (
+          <li key={a.id}><i style={{ background: a.id === "warehouse" ? color : a.color }} /><b>{a.name}</b> {a.id === "warehouse" ? warehouse.mensaje : activeAgents[a.id]}</li>
         ))}
       </ul>
     </div>
