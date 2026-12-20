@@ -17,6 +17,10 @@
 .shell-link.dui-menu-active { color: var(--color-primary-content); }
 .shell-link[aria-current="page"] { font-weight: 600; }
 
+/* Dot on the menu button and on collapsed entries with something waiting. */
+.shell-link, .shell-top .dui-btn { position: relative; }
+.shell-dot { position: absolute; top: 6px; right: 6px; }
+
 .shell-logo {
   display: grid; place-items: center; flex: none; width: 32px; height: 32px;
   border-radius: var(--radius-field); background: var(--color-primary); color: var(--color-primary-content);

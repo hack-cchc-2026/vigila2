@@ -8,9 +8,15 @@ import "./shell.css";
 const COLLAPSED_KEY = "vigila2.sidebar.collapsed";
 const DRAWER_ID = "shell-drawer";
 
-type Props = { view: ViewId; onNavigate: (view: ViewId) => void; children: ReactNode };
+type Props = {
+  view: ViewId;
+  onNavigate: (view: ViewId) => void;
+  /** Items waiting for a person, per view. */
+  waiting: Partial<Record<ViewId, number>>;
+  children: ReactNode;
+};
 
-export function AppShell({ view, onNavigate, children }: Props) {
+export function AppShell({ view, onNavigate, waiting, children }: Props) {
   const [open, setOpen] = useState(false); // phone overlay
   const [collapsed, setCollapsed] = useState(() => readCollapsed());
   const current = NAV.find((item) => item.id === view) ?? NAV[0];
@@ -53,6 +59,7 @@ export function AppShell({ view, onNavigate, children }: Props) {
   };
 
   const narrow = collapsed ? "lg:hidden" : "";
+  const anyWaiting = Object.values(waiting).some(Boolean);
 
   return (
     <div className="shell dui-drawer lg:dui-drawer-open">
@@ -61,7 +68,10 @@ export function AppShell({ view, onNavigate, children }: Props) {
       <div className="dui-drawer-content shell-content" inert={open}>
         <header className="shell-top dui-navbar gap-2 border-b border-base-300 bg-base-100 px-3 lg:hidden">
           <button ref={menuButton} className="dui-btn dui-btn-square dui-btn-ghost" onClick={() => setOpen(true)}
-            aria-label="Abrir menú" aria-expanded={open} aria-controls="shell-nav"><Menu /></button>
+            aria-label="Abrir menú" aria-description={anyWaiting ? "Hay pendientes" : undefined} aria-expanded={open} aria-controls="shell-nav">
+            <Menu />
+            {anyWaiting && <span className="shell-dot dui-status dui-status-warning" aria-hidden="true" />}
+          </button>
           <b className="text-primary">Vigila2</b>
           <span className="truncate text-sm">· {current.label}</span>
         </header>
@@ -100,19 +110,23 @@ export function AppShell({ view, onNavigate, children }: Props) {
                 {NAV.filter((item) => item.section === section.id).map((item) => {
                   const Icon = item.icon;
                   const active = item.id === view;
+                  const count = waiting[item.id] ?? 0;
+                  const countText = count === 1 ? "1 pendiente" : `${count} pendientes`;
                   return (
                     <li key={item.id}>
                       <a
                         href={hrefFor(item.id, location.search)}
                         data-view={item.id}
                         aria-current={active ? "page" : undefined}
-                        aria-label={collapsed ? item.label : undefined}
+                        aria-label={collapsed ? `${item.label}${count ? `, ${countText}` : ""}` : undefined}
                         title={item.hint}
                         className={`shell-link ${active ? "dui-menu-active" : ""} ${collapsed ? "lg:justify-center" : ""}`}
                         onClick={(e) => go(e, item.id)}
                       >
                         <Icon />
                         <span className={`flex-1 ${narrow}`}>{item.label}</span>
+                        {count > 0 && <span className={`dui-badge dui-badge-xs dui-badge-warning ${narrow}`} title={countText}>{count}<span className="sr-only"> {count === 1 ? "pendiente" : "pendientes"}</span></span>}
+                        {count > 0 && collapsed && <span className="shell-dot dui-status dui-status-warning hidden lg:inline-block" aria-hidden="true" />}
                         {item.module && <span className={`dui-badge dui-badge-xs ${active ? "dui-badge-neutral" : "dui-badge-ghost"} ${narrow}`}>{item.module}</span>}
                       </a>
                     </li>

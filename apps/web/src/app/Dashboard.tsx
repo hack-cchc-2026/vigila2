@@ -14,7 +14,7 @@ const ESTADO = { liberadas: "#0aac23", enRiesgo: "#fbb315", vencidas: "#dc3c3d" 
 
 type Tip = { x: number; y: number; texto: string } | null;
 
-export function Dashboard({ paso, setPaso, firmados, limit }: EstadoHistoria) {
+export function Dashboard({ paso, setPaso, firmados, limit, onReview }: EstadoHistoria & { onReview: (step: number) => void }) {
   const [tip, setTip] = useState<Tip>(null);
   const [tablas, setTablas] = useState<Record<string, boolean>>({});
   const p = PASOS[paso];
@@ -23,7 +23,8 @@ export function Dashboard({ paso, setPaso, firmados, limit }: EstadoHistoria) {
   const paros = parosHasta(paso);
   const hhTotal = paros.reduce((s, x) => s + x.horas * x.personas, 0);
   const hhAbiertas = paros.filter((x) => x.abierto).reduce((s, x) => s + x.horas * x.personas, 0);
-  const pendientes = approvalsThrough(paso, firmados).filter((item) => !item.signed).length;
+  const porFirmar = approvalsThrough(paso, firmados).filter((item) => !item.signed);
+  const pendientes = porFirmar.length;
   const cerrada = paso === PASOS.length - 1;
   const ppc = cerrada ? [...SEMANA.ppc, SEMANA.ppcCierre] : SEMANA.ppc;
   const ver = (k: string) => setTablas({ ...tablas, [k]: !tablas[k] });
@@ -61,7 +62,8 @@ export function Dashboard({ paso, setPaso, firmados, limit }: EstadoHistoria) {
             <Kpi valor={String(r.vencidas)} etiqueta="vencidas" estado={r.vencidas ? <OctagonX className="tono-error" /> : OK} />
             <Kpi valor={`${hhAbiertas}`} etiqueta="HH detenidas abiertas" detalle={`${hhTotal} HH en la semana`} estado={hhAbiertas ? <CirclePause className="tono-riesgo" /> : OK} />
             <Kpi valor={`${bodega.pendiente ? "≈" : ""}${p.consumido ? PEDIDO_CEMENTO : p.stock}/${PEDIDO_CEMENTO}`} etiqueta="sacos cemento losa P4" estado={bodega.faltan ? <TriangleAlert className="tono-riesgo" /> : OK} detalle={bodega.mensaje} />
-            <Kpi valor={String(pendientes)} etiqueta="por firmar" estado={pendientes ? <PenLine className="tono-riesgo" /> : OK} />
+            <Kpi valor={String(pendientes)} etiqueta="por firmar" estado={pendientes ? <PenLine className="tono-riesgo" /> : OK}
+              detalle={pendientes > 0 && <button className="dui-btn dui-btn-outline dui-btn-sm" onClick={() => onReview(porFirmar[0].i)}>Revisar en el gemelo</button>} />
             <Kpi valor={cerrada ? `${SEMANA.ppcCierre.valor} %` : "en curso"} etiqueta="PPC de la semana" detalle={cerrada ? `+${SEMANA.ppcCierre.valor - SEMANA.ppc[SEMANA.ppc.length - 1].valor} pts vs S22` : "se calcula al cierre"} />
           </section>
 
@@ -152,7 +154,7 @@ export function Dashboard({ paso, setPaso, firmados, limit }: EstadoHistoria) {
 
 const OK = <CircleCheck className="tono-ok" />;
 
-function Kpi({ valor, etiqueta, detalle, estado }: { valor: string; etiqueta: string; detalle?: string; estado?: ReactNode }) {
+function Kpi({ valor, etiqueta, detalle, estado }: { valor: string; etiqueta: string; detalle?: ReactNode; estado?: ReactNode }) {
   return (
     <div className="dui-stat">
       <div className="dui-stat-value">{estado && <span>{estado}</span>}{valor}</div>

@@ -4,6 +4,7 @@ import { AppShell } from "./AppShell";
 import { useObraA } from "./useObraA";
 import { hrefFor, stepFromSearch, viewFromSearch, type ViewId } from "./navigation";
 import { PASOS, approvalsThrough } from "../demo/scenarios/libera";
+import { estadoBodega } from "../modules/inventory/availability";
 
 // Each view loads only when it is opened (the 3D brings three + ThreeUI).
 const Mapa3D = lazy(() => import("./site-map").then((m) => ({ default: m.Mapa3D })));
@@ -32,6 +33,14 @@ export default function Raiz() {
   };
   const historia = { paso, setPaso, firmados, setFirmados, limit };
   const obraA = useObraA(vista === "2d" || vista === "cases");
+
+  // What waits for a person, shown in the menu next to the view that resolves it.
+  const waiting = {
+    cases: approvalsThrough(paso, firmados).filter((item) => !item.signed).length
+      + (obraA.loading ? 0 : obraA.obra.preguntas.filter((q) => !q.respuesta).length
+        + obraA.obra.aprobaciones.filter((a) => !a.decision).length),
+    inventory: estadoBodega(paso, firmados).pendiente > 0 ? 1 : 0,
+  };
 
   useEffect(() => {
     const onPop = () => setSearch(location.search);
@@ -67,11 +76,11 @@ export default function Raiz() {
   };
 
   return (
-    <AppShell view={vista} onNavigate={navegar}>
+    <AppShell view={vista} onNavigate={navegar} waiting={waiting}>
       {vista === "2d" && <App obraA={obraA} />}
       <Suspense fallback={<div className="cargando">Cargando…</div>}>
         {vista === "3d" && <Mapa3D {...historia} />}
-        {vista === "dashboard" && <Dashboard {...historia} />}
+        {vista === "dashboard" && <Dashboard {...historia} onReview={review} />}
         {vista === "cases" && <CasesView paso={paso} firmados={firmados} onReview={review}
           obra={obraA.obra} live={obraA.live} loading={obraA.loading} onAnswer={obraA.responder} onDecide={obraA.decidir} onOpenMap={() => navegar("2d")} />}
         {vista === "inventory" && <InventoryView paso={paso} firmados={firmados} setFirmados={setFirmados} />}

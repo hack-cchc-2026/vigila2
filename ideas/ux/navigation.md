@@ -36,7 +36,7 @@ Retirados: `view=modules|architecture|building` vuelve al 2D; `sender`, `scanner
 
 ## Pendiente de la consola
 
-- Cada entrada debería mostrar cuántos pendientes tiene (preguntas, firmas, salidas por confirmar) y llevar a su tarjeta (B5).
+- El menú cuenta lo que espera a una persona: «Gestión de casos» (preguntas, firmas y confirmación de salida) e «Inventario» (salida por confirmar). Contraído, o en celular sobre «Abrir menú», es un punto (`app/Root.tsx`, `app/AppShell.tsx`).
 - Bajo 1024 px todo botón, selector y enlace del menú mide 48 px o más (`app/shell.css`, `tests/navigation.ts`); los pasos del 3D forman una fila deslizable que mantiene visible el paso actual. En escritorio se usan los tamaños de daisyUI.
 
 ### Criterios de aceptación
@@ -44,5 +44,5 @@ Retirados: `view=modules|architecture|building` vuelve al 2D; `sender`, `scanner
 - [x] Cada entrada abre su destino con la URL de la tabla, y «Atrás» vuelve a la vista anterior (`tests/navigation.ts`).
 - [ ] Recargar deja a la persona en el mismo punto: vista y `step3d` sí; zona cerrada y firmas no (B6).
 - [x] Una vista retirada abre 2D. Un modo retirado se ignora: `?view=3d&scanner=1` conserva 3D (`tests/navigation.ts`).
-- [ ] Un pendiente de firma visible en la consola lleva a la tarjeta de firma en un toque: sí desde «Gestión de casos», no desde el KPI del dashboard (B5).
+- [x] Un pendiente de firma visible en la consola lleva a la tarjeta de firma en un toque, desde «Gestión de casos» y desde el KPI del dashboard (`tests/navigation.ts`).
 - [x] Se recorre con teclado (Tab, Enter, Esc) y el destino activo lleva `aria-current="page"`.

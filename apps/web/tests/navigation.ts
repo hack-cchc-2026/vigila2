@@ -197,6 +197,22 @@ try {
   await click('nav.shell-nav a[data-view="2d"]');
   await until(`(document.querySelector('.app')?.innerText ?? '').includes('Pedido enviado a compras')`, 'the 2D map keeps the answer and the signature');
 
+  // the menu counts what waits for a person and the dashboard leads to the signature
+  const badge = (view: string) => `document.querySelector('nav.shell-nav a[data-view="${view}"] .dui-badge-warning')?.textContent ?? ''`;
+  await inspect('?view=dashboard&step3d=2');
+  assert.match(await evaluate<string>(badge('cases')), /^1 pendiente/);
+  await clickText('Revisar en el gemelo');
+  await until(`new URLSearchParams(location.search).get('view') === '3d' && !!document.querySelector('.m3d-firma button')`, 'the dashboard leads to the signature');
+  await clickText('Aprobar');
+  await until(`(${badge('cases')}) === ''`, 'signing clears the count');
+  await inspect('?view=dashboard&step3d=5');
+  assert.match(await evaluate<string>(badge('inventory')), /^1 pendiente/);
+  // the daily report follows the selected step
+  const report = `document.querySelector('.wa .dui-chat-bubble').textContent`;
+  const before = await evaluate<string>(report);
+  await evaluate(`(() => { const s = document.querySelector('.dash select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, '1'); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await until(`${report} !== ${JSON.stringify(before)}`, 'WhatsApp report follows the step');
+
   // no overlaps or horizontal overflow next to the sidebar
   const overflow = `[...document.querySelectorAll('.shell-content, .shell-page, .dash, .dash-kpis, .hb, .app main, .stock-summary')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className)`;
   for (const width of [1024, 1366, 1440]) {

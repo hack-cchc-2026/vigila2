@@ -71,7 +71,7 @@ Tras responder, el stock baja 20 (130 → 110, disponible 80) en las tres opcion
 - [x] Responder «Piso 3» no crea una aprobación; «Piso 2» u «Otro» crea una sola.
 - [x] «Firmar» deja el piso 3 en amarillo; «Corregir» y «Rechazar» lo dejan en rojo. En todos los casos la tarjeta vuelve a «Nada que hacer».
 - [x] `?step=4` llega con la aprobación firmada.
-- [ ] En vivo, un error al responder se muestra con `role="alert"` y «Reintentar», y la opción elegida se conserva (construido; falta probarlo con Supabase).
+- [ ] En vivo, un error al responder se muestra con `role="alert"` y «Reintentar», y la opción elegida se conserva (probado en Casos con un Supabase simulado; falta contra el real).
 - [ ] En vivo, firmar guarda la decisión en `approvals` y la tarjeta desaparece por Realtime (pendiente, B1).
 
 Comprobado el 20-dic-2026 en el navegador (preguntas, aprobaciones y cierre) y con `demoHasta`, `responderDemo` y `decidirDemo` ejecutados en Node: las tres respuestas y las tres decisiones dan lo descrito arriba.
