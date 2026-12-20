@@ -76,10 +76,10 @@ npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/fun
 npm --prefix apps/web run build
 node --test apps/web/tests/site-environment.test.mjs
 node apps/web/tests/camera-link.mjs
-node apps/web/tests/building-model.mjs
+node apps/web/tests/navigation.mjs
 ```
 
-Web: `cd apps/web && npm install && npm run dev`. Vistas: `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=modules`, `?view=architecture`, `?view=building`. Emisor: `?sender=<camera-id>`.
+Web: `cd apps/web && npm install && npm run dev`. Vistas: `?view=2d`, `?view=3d`, `?view=dashboard`. URLs de vistas retiradas y desconocidas vuelven al mapa 2D. Emisor: `?sender=<camera-id>`.
 
 ## Demo
 

@@ -15,12 +15,12 @@ Antes de decir «listo».
 npm --prefix apps/web run build
 node --test apps/web/tests/site-environment.test.mjs
 node apps/web/tests/camera-link.mjs
-node apps/web/tests/building-model.mjs
+node apps/web/tests/navigation.mjs
 npx -y deno@2 check supabase/functions/site-monitoring/index.ts supabase/functions/inventory/index.ts supabase/functions/planning/index.ts supabase/functions/document-processing/index.ts supabase/functions/case-management/index.ts supabase/functions/field-reports/index.ts supabase/functions/reporting/index.ts supabase/functions/whatsapp/index.ts
 npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/
 ```
 
-Abrir `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=modules`, `?view=architecture`, `?view=building` y `?sender`.
+Abrir `?view=2d`, `?view=3d`, `?view=dashboard` y `?sender`. URLs de vistas retiradas y desconocidas deben volver al mapa 2D.
 
 ## Resultado esperado
 

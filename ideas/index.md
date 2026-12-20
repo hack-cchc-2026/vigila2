@@ -8,7 +8,6 @@
 |---|---|---|
 | Cómo partir | [`getting-started/setup.md`](getting-started/setup.md) | vigente |
 | Web | [`getting-started/web.md`](getting-started/web.md) | vigente |
-| Modelo 3D | [`demo/building-model.md`](demo/building-model.md) | vigente |
 | Contrato | [`architecture/contracts.md`](architecture/contracts.md) | vigente |
 | Mapa de rutas | [`decisions/path-map.md`](decisions/path-map.md) | vigente |
 
