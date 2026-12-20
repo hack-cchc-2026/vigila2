@@ -10,7 +10,7 @@ async function detectar(reserva = 0) {
   return avanzar(descarga, reloj);
 }
 
-Deno.test("la cámara no descuenta; la firma no recibe; las guías parciales no duplican pedidos", async () => {
+Deno.test("el conteo no descuenta; la firma no recibe; las guías parciales no duplican pedidos", async () => {
   const salida = await detectar();
   equal(salida.estado.disponible, 60);
   equal(salida.estado.observada, 15);

@@ -7,10 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit -p . && tsc -p tsconfig.sw.json && tsc -p tsconfig.node.json && vite build",
     "preview": "vite preview",
-    "drawings": "node scripts/dxf-to-svg.ts ../../ideas/sources/site-a/drawings/arq-01-typical-floor.dxf public/drawings/site-a-typical-floor.svg && node scripts/dxf-to-svg.ts ../../ideas/sources/site-a/drawings/arq-03-section.dxf public/drawings/site-a-section.svg",
-    "predev": "node scripts/copy-ort.ts",
-    "prebuild": "node scripts/copy-ort.ts",
-    "cameras": "node scripts/copy-ort.ts && vite --mode camaras"
+    "drawings": "node scripts/dxf-to-svg.ts ../../ideas/sources/site-a/drawings/arq-01-typical-floor.dxf public/drawings/site-a-typical-floor.svg && node scripts/dxf-to-svg.ts ../../ideas/sources/site-a/drawings/arq-03-section.dxf public/drawings/site-a-section.svg"
   },
   "dependencies": {
     "@designcodeio/threeui": "^1.2.0",
@@ -19,8 +16,6 @@
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",
     "lucide-react": "^1.94.0",
-    "onnxruntime-web": "^1.31.1",
-    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",
@@ -28,11 +23,9 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
-    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^5.2.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"

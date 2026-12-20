@@ -1,13 +1,13 @@
 ---
 name: ux-workflows
-description: Diseñar, implementar o revisar un flujo de trabajo en la web de Vigila2 (apps/web). Usar cuando el pedido toca cómo una persona avanza de un paso a otro: capturar (voz, foto, escaneo), responder una pregunta, firmar una aprobación, confirmar stock, o cuando una pantalla tiene estados de carga, error o vacío. Usar también para auditar la UX de una vista.
+description: Diseñar, implementar o revisar un flujo de trabajo en la web de Vigila2 (apps/web). Usar cuando el pedido toca cómo una persona avanza de un paso a otro: capturar (voz, foto, toque), responder una pregunta, firmar una aprobación, confirmar stock, o cuando una pantalla tiene estados de carga, error o vacío. Usar también para auditar la UX de una vista.
 ---
 
 # Flujos de trabajo (UX/UI) en Vigila2
 
 ## Cuándo
 
-- Crear o cambiar un flujo de punta a punta en `apps/web/` (aviso, escaneo, pregunta, firma, bodega, cámara, WhatsApp).
+- Crear o cambiar un flujo de punta a punta en `apps/web/` (aviso, pregunta, firma, bodega, mapa, WhatsApp).
 - Una pantalla nueva o un cambio de pasos, botones, estados o textos.
 - Revisar la UX de una vista antes de la demo.
 
@@ -47,7 +47,7 @@ Entrada → Captura (1 gesto) → Agente trabaja → Propuesta con evidencia →
 - **Preguntar, no inventar:** si falta un dato, el flujo abre una pregunta concreta con opciones tocables, no un campo libre.
 - **Deshacer antes que confirmar:** para lo reversible, actúa y ofrece «Deshacer». Para lo irreversible, confirma con un resumen.
 - **Recuperar en el lugar:** un error no reinicia el flujo. Conserva la foto, el audio o la respuesta y ofrece «Reintentar».
-- **Cámara:** encuadra material y nunca identifica personas. Difumina a las personas en cualquier vista previa.
+- **Fotos:** encuadran material y nunca identifican personas.
 - **Textos en español** y en tono directo: verbo + objeto en los botones («Firmar compra», «Reintentar lectura»). Roles de obra, nunca nombres de personas. Identificadores en inglés.
 - **Cultura justa:** los avisos describen hechos, no culpables.
 
@@ -56,10 +56,10 @@ Entrada → Captura (1 gesto) → Agente trabaja → Propuesta con evidencia →
 | Necesidad | Patrón |
 |---|---|
 | Flujo de varios pasos | Máquina de estados explícita (`type Phase = "idle" \| "capturing" \| ...`), un `switch` por fase. Nada de booleanos sueltos (`loading`, `error`, `done` a la vez) |
-| Estado compartido entre vistas | Elevarlo a `app/Root.tsx` o a un store con `useSyncExternalStore` (ver `integrations/camera-network/sender-client.ts`) |
+| Estado compartido entre vistas | Elevarlo a `app/Root.tsx` o a un store con `useSyncExternalStore` |
 | Paso enlazable o recuperable | Reflejarlo en la URL con `history.replaceState`, sin perder los otros parámetros |
 | Llamada a una función | Un solo helper por módulo con la URL base y los headers. Errores tipados y mostrados, nunca `.catch(() => undefined)` |
-| Overlay o diálogo | `<dialog>` nativo o un solo componente compartido: cierre con Esc, foco atrapado y foco devuelto al cerrar. No usar `dui-modal`, que choca con `.modal` |
+| Overlay o diálogo | `<dialog>` nativo o un solo componente compartido: cierre con Esc, foco atrapado y foco devuelto al cerrar. No usar `dui-modal` |
 | Feedback breve | `dui-alert` en línea, con `role="status"` o `role="alert"`. `aria-live="polite"` para resultados del agente |
 | Progreso | `dui-steps` para pasos visibles, `dui-loading` o `dui-skeleton` mientras el agente trabaja, y texto de qué está haciendo |
 

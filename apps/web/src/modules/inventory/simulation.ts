@@ -64,7 +64,7 @@ export function escenaBodega(e: EstadoSimulado): Paso {
     zonas: ["bod", "acA", "p4"], burbuja: ["acA", mensaje],
     pines: [["p4", e.faltan ? `Faltan ${e.faltan}` : "Material cubierto", mensaje, e.faltan ? "r" : "g"]],
     flujos: recepcion ? [["acc", "acA", "Guía confirmada", "#4adea6"]]
-      : e.observada ? [["cam", "acA", "Por verificar", "#ffc05a"]]
+      : e.observada ? [["acA", "bod", "Por verificar", "#ffc05a"]]
       : e.borrador ? [["bod", "ofi", "Para firma", "#ffc05a"]] : [],
   };
 }

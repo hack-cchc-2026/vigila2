@@ -126,7 +126,7 @@ export function avanzar(sesion: Sesion, accion: Accion | RespuestaCapataz | { ti
       registrar(40);
       return pasar("descarga", "Guía de entrada · +40 sacos");
     }
-    if (e.fase === "descarga") return pasar("salida", `Cámara · posible salida de ${observada} sacos`);
+    if (e.fase === "descarga") return pasar("salida", `Conteo · posible salida de ${observada} sacos`);
     if (e.fase === "despacho" || e.fase === "parcial") {
       const llega = e.fase === "despacho" ? Math.min(12, e.porRecibir) : e.porRecibir;
       registrar(llega);

@@ -1,5 +1,7 @@
 # Vigila2
 
+> Desde el 20-dic-2026, `site-monitoring` y `document-processing` están retirados ([`PLANNING.md`](../PLANNING.md) §3). Los documentos que los nombran son historia.
+
 Índice del repo. Arquitectura vigente: [`REMATCH.md`](../REMATCH.md). Instrucciones: [`AGENTS.md`](../AGENTS.md).
 
 ## Empezar

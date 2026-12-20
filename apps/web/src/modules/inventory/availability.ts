@@ -1,12 +1,12 @@
 import { asignar } from "../../../../../supabase/functions/_shared/modules/inventory/domain/reservations";
 import { PASOS, PEDIDO_CEMENTO } from "../../demo/scenarios/libera";
 
-export const pasoCamara = PASOS.findIndex((p) => p.chip === "Cámara");
+export const pasoConteo = PASOS.findIndex((p) => p.chip === "Conteo");
 
 // La historia muestra el conteo observado en 3D. Solo una persona valida la salida.
 export function estadoBodega(paso: number, firmados: Record<number, boolean>) {
   const p = PASOS[paso];
-  const pendiente = firmados[pasoCamara] ? 0 : p.salidaObservada ?? 0;
+  const pendiente = firmados[pasoConteo] ? 0 : p.salidaObservada ?? 0;
   const confirmado = p.stock + pendiente;
   const cubierto = p.consumido ? PEDIDO_CEMENTO : p.stock;
   const { faltan } = asignar(cubierto, PEDIDO_CEMENTO);

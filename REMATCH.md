@@ -4,14 +4,17 @@ status: in-progress
 baseline: 5ca961b316f30892ae41f188ce70121698ec8ef2
 target: /REMATCH.md
 release: single-cutover
-modules: [site-monitoring, inventory, planning, document-processing, case-management]
+modules: [inventory, planning, case-management]
+retired_modules: [site-monitoring, document-processing]
 code_language: en
 product_language: es-CL
 ---
 
 # REMATCH · Reorganización de Vigila2
 
-**Objetivo:** cinco módulos de negocio, una sola definición para cada regla y una única entrega que cambie código, datos y consumidores a inglés. Conservar los textos en español y los flujos actuales, incluso los de demostración.
+**Objetivo:** tres módulos de negocio, una sola definición para cada regla y una única entrega que cambie código, datos y consumidores a inglés. Conservar los textos en español y los flujos vigentes, incluso los de demostración.
+
+> El plan partió con cinco módulos. `site-monitoring` (M1) y `document-processing` (M4) fueron retirados el 20-dic-2026 (`PLANNING.md` §3). Las tablas de origen → destino de §4–6 y §8 los nombran como historia.
 
 ## 1. Instrucciones para quien ejecute el plan
 
@@ -21,36 +24,38 @@ product_language: es-CL
 4. Ejecutar las tareas de §8 en orden de dependencias. Los pasos de preparación se pueden revisar por separado. **Publicar una sola versión coordinada**, sin contratos bilingües en servicio.
 5. Informar qué cambió, pruebas con resultado y pendientes. Marcar una tarea completada únicamente cuando haya evidencia. Este documento describe un destino; no certifica funcionalidad ya implementada.
 
-**Decisiones cerradas:** `AGENTS.md`, `REMATCH.md` y `PLANNING.md` serán los únicos Markdown en la raíz. La documentación se concentra en `ideas/`. `.agents/` y `.skills/` son para asistentes de desarrollo. WhatsApp conserva su integración. Aviso e Informe se incorporan a la gestión de casos. No se retira ninguna capacidad por dejar de ser un módulo independiente.
+**Decisiones cerradas:** `AGENTS.md`, `REMATCH.md` y `PLANNING.md` serán los únicos Markdown en la raíz. La documentación se concentra en `ideas/`. `.agents/` y `.skills/` son para asistentes de desarrollo. WhatsApp conserva su integración. Aviso e Informe se incorporan a la gestión de casos. Ninguna capacidad se retiró por dejar de ser un módulo independiente; el retiro de M1 y M4 es una decisión de alcance posterior.
 
-## 2. Cinco módulos y sus límites
+## 2. Tres módulos y sus límites
 
 | ID | Directorio | Responsabilidad exclusiva | Entrada → salida | Fuera de su alcance |
 |---|---|---|---|---|
-| M1 | `site-monitoring` | Zonas, frentes, mapas 2D/3D, modelo de edificio, observaciones de cámara | Imagen o señal de terreno → observación con zona y evidencia | Modificar existencias |
 | M2 | `inventory` | Existencias, reservas, movimientos, recepciones, conciliación, faltantes y pedidos en borrador | Necesidad + saldo + movimientos válidos → disponibilidad y propuesta de pedido | Comprar o inferir la cantidad de un pallet |
 | M3 | `planning` | Gantt, actividades, fechas, dependencias, holguras, restricciones y compromisos | Calendario + disponibilidad + evidencia → impacto y acciones posibles | Liberar la faena |
-| M4 | `document-processing` | Captura y extracción de guías, vales, facturas, QR, planos y fotos de avance | Documento → tipo, campos, ítems, confianza y evidencia | Aceptar entregas o contabilizarlas |
-| M5 | `case-management` | Orquestación, avisos, preguntas, confirmaciones, propuestas, firma, informes y auditoría | Eventos + resultados de M1–M4 → caso trazable y decisión humana | Recalcular reglas de inventario o planificación |
+| M5 | `case-management` | Orquestación, avisos, preguntas, confirmaciones, propuestas, firma, informes y auditoría | Eventos + resultados de M2–M3 → caso trazable y decisión humana | Recalcular reglas de inventario o planificación |
+
+M1 `site-monitoring` y M4 `document-processing` están retirados desde el 20-dic-2026 (`PLANNING.md` §3). Los IDs no se reutilizan. Los mapas 2D/3D son una pantalla común en `apps/web/src/app/site-map/`, sin agente.
 
 **Cobertura de las diez funciones originales** (`ideas/plan-maestro2.md` y `apps/web/src/nucleos/datos.ts`):
 
 | Función actual | Responsable | Participación |
 |---|---|---|
-| 01. Mapa y frentes | M1 | M2 y M3 aportan saldo y bloqueos. |
-| 02. Inventario y reservas | M2 | M1 presenta los saldos. |
-| 03. Movimientos y recepciones | M2 | M1 observa, M4 extrae y M5 pide confirmación. |
+| 01. Mapa y frentes | Web común (`app/site-map`) | M2 y M3 aportan saldo y bloqueos. |
+| 02. Inventario y reservas | M2 | El mapa presenta los saldos. |
+| 03. Movimientos y recepciones | M2 | M5 pide confirmación. |
 | 04. Necesidades y faltantes | M2 | M3 define actividad, cantidad requerida y fecha; M2 calcula la diferencia. |
-| 05. Gantt y restricciones | M3 | M2 y M4 aportan disponibilidad y evidencia. |
+| 05. Gantt y restricciones | M3 | M2 aporta disponibilidad y evidencia. |
 | 06. Avisos de terreno | M5 | `field-reports/` recibe y deriva errores, dudas o riesgos. |
-| 07. Preguntas y confirmaciones | M5 | M1 inicia la consulta. Web, voz o WhatsApp recogen la respuesta. |
+| 07. Preguntas y confirmaciones | M5 | Web, voz o WhatsApp recogen la respuesta. |
 | 08. Comunicaciones y reportes | M5 | `reporting/` compone la respuesta; los canales la entregan. |
 | 09. Propuestas y aprobaciones | M5 | M2 y M3 entregan alternativas; una persona decide. |
 | 10. Casos, evidencia y auditoría | M5 | Cada módulo adjunta sus fuentes y el identificador del caso. |
 
-**Flujo:** una acción de la persona en obra inicia el caso. M5 coordina a los módulos necesarios por sus interfaces públicas. La observación de M1 y la lectura de M4 son evidencia independiente. M2 concilia los movimientos. M3 evalúa plazos. M5 formula una sola propuesta, solicita la firma y registra el resultado.
+**Flujo:** una acción de la persona en obra inicia el caso. M5 coordina a los módulos necesarios por sus interfaces públicas. M2 concilia los movimientos. M3 evalúa plazos. M5 formula una sola propuesta, solicita la firma y registra el resultado.
 
 ### Estado comprobado en la base de referencia
+
+Histórico (`5ca961b`): describe la base previa a la migración y al retiro.
 
 - 189 archivos versionados. La web React/Vite presenta seis vistas y un modo emisor de cámara. Su catálogo agrupa siete núcleos. Supabase tiene ocho puntos de entrada y diez tablas de negocio.
 - `vigia`, `bodega`, `aviso` y `escaneo` devuelven resultados fijos en sus Edge Functions. La web tiene mapas, cámaras y un flujo de escaneo propios. Mantener claramente identificado el modo demo.
@@ -60,7 +65,7 @@ product_language: es-CL
 
 ## 3. Árbol de destino
 
-Mantener el proyecto web en `apps/web` y los puntos de entrada que Supabase despliega en `supabase/functions`. Cada entorno utiliza los mismos cinco nombres. La web aporta presentación y clientes; el servidor es responsable de las reglas y operaciones oficiales.
+Mantener el proyecto web en `apps/web` y los puntos de entrada que Supabase despliega en `supabase/functions`. Cada entorno utiliza los mismos tres nombres de módulo. La web aporta presentación y clientes; el servidor es responsable de las reglas y operaciones oficiales.
 
 ```text
 /
@@ -86,17 +91,15 @@ Mantener el proyecto web en `apps/web` y los puntos de entrada que Supabase desp
 │   ├── src/
 │   │   ├── main.tsx
 │   │   ├── app/                       # Routing, providers, cross-module screens
+│   │   │   └── site-map/              # 2D/3D maps, no agent
 │   │   ├── modules/
-│   │   │   ├── site-monitoring/       # index.ts, types.ts, api/, hooks/, components/
-│   │   │   ├── inventory/
+│   │   │   ├── inventory/             # index.ts, types.ts, api/, hooks/, components/
 │   │   │   ├── planning/
-│   │   │   ├── document-processing/
 │   │   │   └── case-management/
-│   │   ├── integrations/              # Voice, camera transport, WhatsApp UI
+│   │   ├── integrations/              # Voice, WhatsApp UI
 │   │   ├── shared/                    # UI primitives and infrastructure
 │   │   └── demo/                      # fixtures/ and scenarios/
-│   ├── plugins/
-│   ├── public/{icons,models,drawings}/
+│   ├── public/{icons,drawings}/
 │   ├── scripts/
 │   └── tests/
 ├── supabase/
@@ -104,17 +107,13 @@ Mantener el proyecto web en `apps/web` y los puntos de entrada que Supabase desp
 │   │   ├── _shared/
 │   │   │   ├── contracts/
 │   │   │   ├── modules/
-│   │   │   │   ├── site-monitoring/   # domain/, application/, infrastructure/
-│   │   │   │   ├── inventory/
+│   │   │   │   ├── inventory/         # domain/, application/, infrastructure/
 │   │   │   │   ├── planning/
-│   │   │   │   ├── document-processing/
 │   │   │   │   └── case-management/
 │   │   │   ├── integrations/whatsapp/
 │   │   │   └── infrastructure/
-│   │   ├── site-monitoring/index.ts
 │   │   ├── inventory/index.ts
 │   │   ├── planning/index.ts
-│   │   ├── document-processing/index.ts
 │   │   ├── case-management/index.ts
 │   │   ├── field-reports/index.ts
 │   │   ├── reporting/index.ts
@@ -141,12 +140,14 @@ El árbol omite archivos de configuración y manifiestos que permanecen junto a 
 ### Reglas de importación
 
 - **Web:** `app/` compone pantallas. Cada módulo publica su interfaz en `index.ts`. Añadir `components/`, `hooks/`, `api/`, `types.ts` y pruebas junto al código según se necesiten. Evitar importaciones de archivos internos entre módulos.
-- **Servidor:** cada `index.ts` desplegable valida el transporte y delega. En `_shared/modules/<name>/`, separar reglas puras, casos de uso y repositorios donde existan. M5 utiliza interfaces de M1–M4; estos devuelven resultados sin importar M5. Las dependencias entre dominios viajan como datos explícitos.
+- **Servidor:** cada `index.ts` desplegable valida el transporte y delega. En `_shared/modules/<name>/`, separar reglas puras, casos de uso y repositorios donde existan. M5 utiliza interfaces de M2–M3; estos devuelven resultados sin importar M5. Las dependencias entre dominios viajan como datos explícitos.
 - **Contratos:** una definición de referencia en `_shared/contracts/`. Generar tipos para el cliente o compartir solo tipos portables. Prohibido incluir SDK de servidor, claves o código Deno en el paquete web.
-- **Integraciones:** Kapso, voz y transporte de cámara adaptan protocolos. Las reglas sobre qué hacer con un evento pertenecen al módulo. `shared/` se reserva para utilidades sin conocimiento del negocio.
+- **Integraciones:** Kapso y voz adaptan protocolos. Las reglas sobre qué hacer con un evento pertenecen al módulo. `shared/` se reserva para utilidades sin conocimiento del negocio.
 - **Demo:** separar escenarios, respuestas simuladas y conectores reales. Los mapas y el dashboard leen el mismo estado del escenario. M2 define la disponibilidad y M3 la holgura. Verificar los ejemplos locales con los mismos casos de prueba que el servidor.
 
 ## 4. Mapa de migración de código
+
+Histórico: registra dónde quedó cada ruta en la migración. Los destinos de `site-monitoring`, `document-processing`, cámaras, escáner y modelos están retirados desde el 20-dic-2026 (`PLANNING.md` §3); los mapas 2D/3D pasaron a `apps/web/src/app/site-map/`.
 
 ### Web
 
@@ -170,14 +171,14 @@ Rutas relativas a `apps/web/src/`, salvo que se indique otra base.
 
 ### Supabase
 
-Las ocho rutas se conservan como interfaces de transporte en la nueva versión. El número de rutas es independiente de los cinco módulos. La columna central indica el nuevo segmento bajo `/functions/v1/`.
+Se conservan seis rutas como interfaces de transporte (`site-monitoring` y `document-processing`, retiradas). El número de rutas es independiente del número de módulos. La columna central indica el nuevo segmento bajo `/functions/v1/`.
 
 | Función anterior | Ruta de destino | Implementación |
 |---|---|---|
-| `vigia` | `site-monitoring` | M1: observaciones |
+| `vigia` | `site-monitoring` (retirada) | M1: retirado el 20-dic-2026, ver `PLANNING.md` §3 |
 | `bodega` | `inventory` | M2: saldos, movimientos y faltantes |
 | `restricciones` | `planning` | M3: restricciones, Gantt, reglas, repositorios y pruebas |
-| `escaneo` | `document-processing` | M4: lectura de documentos |
+| `escaneo` | `document-processing` (retirada) | M4: retirado el 20-dic-2026, ver `PLANNING.md` §3 |
 | `orquestador` | `case-management` | M5: `orchestration/{router,graph}.ts`, propuestas y firma |
 | `aviso` | `field-reports` | M5: `field-reports/` |
 | `informe` | `reporting` | M5: `reporting/`, con cálculo de disponibilidad delegado a M2 |
@@ -267,10 +268,12 @@ Separar el identificador de módulo de los identificadores de agente y ruta. `re
 - Comprar, cambiar stock oficial, liberar faenas, reprogramar o reasignar cuadrillas exige aprobación humana. Confirmar una observación y autorizar una operación son decisiones distintas.
 - Adjuntar evidencia a cada resultado. Preguntar por datos faltantes. No inferir cantidad a partir de una imagen ni registrar dos veces el mismo movimiento.
 - El código calcula saldos, faltantes y holguras. El modelo extrae, consulta y redacta. Mantener el modo de demostración sin credenciales.
-- Mantener el origen de coordenadas de la obra A, unidades en metros y orientación de ejes. Las cámaras observan materiales. No identificar personas ni usar avisos para perfilar trabajadores.
+- Mantener el origen de coordenadas de la obra A, unidades en metros y orientación de ejes. No identificar personas ni usar avisos para perfilar trabajadores.
 - Claves de servicio solo en servidor. Mantener secretos y datos personales fuera de Git, la documentación y los ejemplos.
 
 ## 8. Ejecución y publicación
+
+Histórico: plan de la migración, anterior al retiro. Hoy son seis entradas y no hay emisor de cámara.
 
 | ID | Depende de | Trabajo | Evidencia para cerrar |
 |---|---|---|---|
@@ -290,33 +293,33 @@ Separar el identificador de módulo de los identificadores de agente y ruta. `re
 
 ### Verificación técnica
 
-Ejecutar desde la raíz después de la migración. Usar dependencias instaladas y un entorno de prueba sin credenciales reales.
+Ejecutar desde la raíz. Usar dependencias instaladas y un entorno de prueba sin credenciales reales.
 
 ```bash
 npm --prefix apps/web run build
-node --test apps/web/tests/site-environment.test.mjs
-node apps/web/tests/camera-link.mjs
-node apps/web/tests/building-model.mjs
-npx -y deno@2 check supabase/functions/*/index.ts
+node --test apps/web/tests/site-environment.test.ts
+node apps/web/tests/navigation.ts
+npx -y deno@2 check supabase/functions/inventory/index.ts supabase/functions/planning/index.ts supabase/functions/case-management/index.ts supabase/functions/field-reports/index.ts supabase/functions/reporting/index.ts supabase/functions/whatsapp/index.ts
 npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/
 ```
 
-En T05 trasladar las pruebas de entorno, enlace y modelo a las rutas indicadas. Usar Node 24 o compatible con lectura directa de TypeScript. En `tests/building-viewer.mjs`, sustituir la ruta fija de Edge en Windows por `BROWSER_PATH` y `MIRADOR_URL` por `VIEWER_URL`. Con ambas variables definidas y el servidor web disponible, ejecutar `node apps/web/tests/building-viewer.mjs`.
+Usar Node 24 o compatible con lectura directa de TypeScript. `navigation.ts` toma el navegador de `BROWSER_PATH`.
 
-- [ ] Probar generación de planos, modelo 3D, carga de ONNX, conexión de cámaras y apertura del escáner. Verificar escenarios de red local, PWA y recarga tras el cambio. Hecho: `building-model.mjs`, `camera-link.mjs`, `site-environment.test.mjs`, `site-a/acceptance.cjs`, emisor `?sender=acA` con YOLO. Falta: `npm run drawings`, abrir el escáner en el mapa, PWA en celular.
-- [x] Abrir `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=modules`, `?view=architecture`, `?view=building` y `?sender=<camera-id>`. Cambiar de 3D al dashboard mantiene paso y firmas. Evidencia: navegador local, 19-dic-2026. Paso 3 de Libera se conservó al pasar a dashboard.
+- [ ] Probar generación de planos, mapa 3D, PWA y recarga tras el cambio. Hecho: `site-environment.test.ts`. Falta: `npm run drawings`, PWA en celular.
+- [x] Abrir `?view=2d`, `?view=3d` y `?view=dashboard`; las vistas retiradas y desconocidas vuelven al mapa 2D. Cambiar de 3D al dashboard mantiene paso y firmas. Evidencia: navegador local, 19-dic-2026. Paso 3 de Libera se conservó al pasar a dashboard.
 - [x] Probar misiones, consulta de informe y webhook con datos ficticios. Simular Kapso y comprobar recepción, envío y reporte diario sin duplicados. Validar mensajes en español y respuestas de demo sin clave. Evidencia: `deno test` 48/48, incluye `whatsapp_test` con Kapso simulado.
-- [ ] Comprobar en el grafo y el orquestador servido que una pregunta de Vigía no crea una aprobación. Migrar una firma pendiente de M3 y verificar que solo la decisión almacenada permite resolver las restricciones originales. Hecho: `graph_test` y `constraints_test`. Falta aplicar `20261219180000_translate_contract.sql` sobre una base real (este equipo no tiene Docker).
+- [ ] Comprobar en el grafo y el orquestador servido que una pregunta no crea una aprobación. Migrar una firma pendiente de M3 y verificar que solo la decisión almacenada permite resolver las restricciones originales. Hecho: `graph_test` y `constraints_test`. Falta aplicar `20261219180000_translate_contract.sql` sobre una base real (este equipo no tiene Docker).
 - [x] Comprobar nombres ingleses en rutas, identificadores y contratos activos. Revisar coincidencias antiguas en SQL histórico, documentación, datos originales y textos legítimos de forma separada. Evidencia: contrato, rutas y vistas. Internos de inventory/planning aún mapean algunos campos en el repositorio.
-- [x] Verificar que `AGENTS.md`, `REMATCH.md` y `PLANNING.md` sean los únicos Markdown raíz, que las guías estén en `ideas/` y que ningún enlace o import quede roto. Comprobar que ambos entornos exponen exactamente los cinco módulos. Evidencia: raíz con esos tres Markdown; build web y `deno check` de las ocho entradas.
+- [x] Verificar que `AGENTS.md`, `REMATCH.md` y `PLANNING.md` sean los únicos Markdown raíz, que las guías estén en `ideas/` y que ningún enlace o import quede roto. Evidencia previa al retiro: raíz con esos tres Markdown.
+- [ ] Tras el retiro: ambos entornos exponen exactamente tres módulos y seis rutas; build web y `deno check` de las seis entradas.
 
 ### Casos de negocio
 
 | Caso | Result esperado |
 |---|---|
 | Obra A, tabiquería piso 3, actividad `4.3.1` | Se necesitan 120 planchas. Con 130 disponibles en almacén antes de reservas y 30 reservadas, quedan 100 utilizables y faltan 20. Mapa, caso e informe coinciden para el mismo escenario. **demo** · `shortages_test` y mapa 2D. |
-| La cámara observa una posible salida | Se pregunta por destino y cantidad. El stock oficial permanece intacto hasta la autorización correspondiente. |
-| Llegan 12 planchas sin otras salidas | Tras validar y autorizar la recepción, faltan 8. Reprocesar la guía no vuelve a sumar 12. |
+| Se detecta una posible salida sin destino | Se pregunta por destino y cantidad. El stock oficial permanece intacto hasta la autorización correspondiente. |
+| Llegan 12 planchas sin otras salidas | Tras validar y autorizar la recepción en `inventory`, faltan 8. Reprocesar la recepción no vuelve a sumar 12. |
 | Se informa un diámetro de fierro equivocado | El aviso queda asociado al caso, con evidencia. No se registra una recepción conforme. |
 | El jefe aprueba, corrige o rechaza | La decisión queda trazada. Cerrar una restricción no libera por sí solo una faena. |
 

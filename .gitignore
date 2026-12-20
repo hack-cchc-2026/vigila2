@@ -18,6 +18,7 @@ __pycache__/
 venv/
 dist/
 build/
+.vite/
 
 # Sistema y editores
 .DS_Store
@@ -40,5 +41,5 @@ CLAUDE.local.md
 # Estado local de Supabase CLI (supabase link)
 supabase/.temp/
 
-# runtime de onnxruntime-web, se copia en dev/build
+# runtime de onnxruntime-web (retirado con las cámaras). Copias viejas: borrar apps/web/public/ort/
 /apps/web/public/ort/
