@@ -18,6 +18,7 @@
     "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.5",
     "daisyui": "^5.8.3",
+    "lucide-react": "^1.94.0",
     "onnxruntime-web": "^1.31.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

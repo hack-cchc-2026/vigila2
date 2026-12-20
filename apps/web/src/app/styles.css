@@ -42,7 +42,6 @@ section, aside { min-width: 0; }
 .mapa .zona { font-size: 1.05px; font-weight: 700; fill: var(--ink); }
 .mapa .zona-sub { font-size: .8px; fill: var(--muted); }
 .mapa .depto { font-size: 1.3px; font-weight: 800; fill: #1C1917; opacity: .55; }
-.mapa .icono { font-size: 1.3px; }
 .mapa .rotulo-suave { text-anchor: start; font-size: .7px; letter-spacing: .1px; fill: #A8A29E; font-weight: 700; }
 .latido { animation: latido 1.2s ease-in-out infinite; }
 @keyframes latido { 50% { opacity: .45; } }
@@ -79,3 +78,13 @@ aside { display: flex; flex-direction: column; gap: 14px; }
 .vistas { background: var(--color-base-100); border-bottom: 1px solid var(--color-base-300); padding: 8px 12px; overflow-x: auto; }
 .vistas .dui-tabs { flex-wrap: nowrap; width: max-content; }
 .cargando { padding: 40px; color: var(--muted); }
+
+/* Lucide icons: inherit the text color and scale with the font size. */
+.lucide { width: 1.2em; height: 1.2em; stroke-width: 1.75; vertical-align: -0.22em; flex-shrink: 0; }
+.lucide.punto { width: .7em; height: .7em; fill: currentColor; stroke: none; vertical-align: 0; }
+.tono-ok { color: var(--color-success); }
+.tono-riesgo { color: var(--color-warning); }
+.tono-error { color: var(--color-error); }
+.tono-apagado { color: color-mix(in oklab, var(--color-base-content) 40%, transparent); }
+.mapa .icono { width: 1.4px; height: 1.4px; stroke-width: 2; color: var(--ink); }
+.mapa .icono.pregunta { color: var(--color-error); }

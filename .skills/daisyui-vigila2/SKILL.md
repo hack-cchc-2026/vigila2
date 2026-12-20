@@ -87,6 +87,7 @@ Servidor MCP: GitMCP `https://gitmcp.io/saadeghi/daisyui`. Sin claves. Blueprint
 - Las cuentas (stock, faltantes) siguen en código.
 - Cámara: encuadra material, nunca identifica personas.
 - No instales otra librería de UI ni otra fuente.
+- Iconos: solo `lucide-react` (`import { Camera } from "lucide-react"`). Heredan color y tamaño del texto (`.lucide` en `apps/web/src/app/styles.css`). Puntos de estado: `<Circle className="punto tono-ok" />` (`tono-ok`, `tono-riesgo`, `tono-error`, `tono-apagado`, mapeados a `success`, `warning`, `error` y `base-content/40` del tema). Botón de solo icono: lleva `aria-label`. Los emojis quedan solo en textos que salen por WhatsApp o voz.
 
 ## Verificar
 

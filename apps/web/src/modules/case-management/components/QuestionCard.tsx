@@ -1,3 +1,4 @@
+import { Camera } from "lucide-react";
 import type { Pregunta } from "../types";
 
 export function QuestionCard({
@@ -12,7 +13,7 @@ export function QuestionCard({
   return (
     <div className="dui-card tarjeta pregunta bg-base-100 shadow-sm">
       <div className="dui-card-body">
-      <div className="kicker" style={{ color: "#0F766E" }}>📷 El Vigía pregunta</div>
+      <div className="kicker" style={{ color: "#0F766E" }}><Camera /> El Vigía pregunta</div>
       <p className="texto">{question.texto}</p>
       <div className="opciones">
         {question.opciones.map((option) => (

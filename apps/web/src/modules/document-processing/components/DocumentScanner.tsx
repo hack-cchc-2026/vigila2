@@ -1,6 +1,7 @@
 // Escáner de guías de despacho, facturas y vales: foto → lectura → cruce con el pedido → confirmar.
 // En vivo llama a document-processing (Mauricio) con request "scan_document". Sin Supabase, usa una lectura de demo.
 import { useState } from "react";
+import { Camera, CircleCheck, FileText, Pencil, ScanLine, X } from "lucide-react";
 import "../../site-monitoring/cameras/camera.css";
 
 export interface ItemDoc { material: string; cantidad: number; unidad: string }
@@ -104,21 +105,21 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
       <div className="modal esc" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={titulo}>
         <header>
           <div>
-            <div className="m3d-kicker">🧾 {titulo}</div>
+            <div className="m3d-kicker"><ScanLine /> {titulo}</div>
             <b>Escanear guía, factura o vale</b>
           </div>
-          <button className="dui-btn dui-btn-ghost dui-btn-sm dui-btn-square" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="dui-btn dui-btn-ghost dui-btn-sm dui-btn-square" onClick={cerrar} aria-label="Cerrar"><X /></button>
         </header>
 
         <div className="esc-cuerpo">
           <div className="esc-foto">
-            {foto ? <img src={foto} alt="Documento escaneado" /> : <div className="esc-vacio">📄<span>Saca una foto al documento sobre el mesón</span></div>}
+            {foto ? <img src={foto} alt="Documento escaneado" /> : <div className="esc-vacio"><FileText /><span>Saca una foto al documento sobre el mesón</span></div>}
             {leyendo && <div className="esc-leyendo"><span className="dui-loading dui-loading-spinner" aria-hidden="true" />Leyendo el documento…</div>}
           </div>
 
           <aside className="cam-lado">
             <div className="flex flex-col gap-2">
-              <label className="dui-btn dui-btn-primary">📷 Sacar foto<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => tomar(e.target.files?.[0])} /></label>
+              <label className="dui-btn dui-btn-primary"><Camera /> Sacar foto<input type="file" accept="image/*" capture="environment" hidden onChange={(e) => tomar(e.target.files?.[0])} /></label>
               <button className="dui-btn" onClick={probarDemo}>Probar con la guía de la demo</button>
             </div>
 
@@ -144,7 +145,7 @@ export function Escaner({ titulo, cerrar, pedido = { material: "Cemento 25 kg", 
                 </div>
 
                 {decision ? (
-                  <p role="status" className={`dui-alert dui-alert-soft ${decision === "confirmada" ? "dui-alert-success" : "dui-alert-warning"}`}>{decision === "confirmada" ? "✔ Recepción confirmada por bodega. Queda la foto de la guía como evidencia." : "✎ Marcada para corregir: bodega revisa el conteo."}</p>
+                  <p role="status" className={`dui-alert dui-alert-soft ${decision === "confirmada" ? "dui-alert-success" : "dui-alert-warning"}`}>{decision === "confirmada" ? <><CircleCheck /> Recepción confirmada por bodega. Queda la foto de la guía como evidencia.</> : <><Pencil /> Marcada para corregir: bodega revisa el conteo.</>}</p>
                 ) : (
                   <div className="flex gap-2">
                     <button className="dui-btn dui-btn-success flex-1" onClick={() => setDecision("confirmada")}>Confirmar recepción</button>
