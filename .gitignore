@@ -33,5 +33,8 @@ CLAUDE.local.md
 .pi
 .atl
 
+# Estado local de Supabase CLI (supabase link)
+supabase/.temp/
+
 # runtime de onnxruntime-web, se copia en dev/build
 /apps/web/public/ort/
