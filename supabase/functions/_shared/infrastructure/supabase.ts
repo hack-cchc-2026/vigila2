@@ -1,5 +1,5 @@
-// Cliente Supabase con service role, solo para Edge Functions.
-// Las claves vienen de `supabase secrets` o del .env local: nunca en el repo.
+// Supabase client with the service role, for Edge Functions only.
+// Keys come from `supabase secrets` or the local .env: never from the repo.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 export function db() {

@@ -1,8 +1,8 @@
-.asistente { position: absolute; left: 16px; bottom: 16px; right: 400px; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; font-family: var(--font-sans); }
-.asistente > * { pointer-events: auto; }
-.asis-globo { position: relative; background: var(--color-base-100); color: var(--color-base-content); max-width: 560px; border: 1px solid var(--color-primary); border-radius: var(--radius-box); padding: 12px 40px 12px 14px; box-shadow: 0 10px 30px rgba(30,27,58,.2); }
-.asis-q { font-size: 13px; color: color-mix(in oklab, var(--color-base-content) 75%, transparent); margin-bottom: 6px; }
-.asis-r { font-size: 14.5px; line-height: 1.45; white-space: pre-line; }
-.asis-err { font-size: 13px; color: var(--color-error); }
-.asis-barra { background: var(--color-base-100); color: var(--color-base-content); display: flex; gap: 8px; align-items: center; border: 1px solid var(--color-base-300); border-radius: var(--radius-selector); padding: 6px; }
-@container m3d (max-width: 900px) { .asistente { right: 16px; bottom: calc(46% + 24px); } }
+.assistant { position: absolute; left: 16px; bottom: 16px; right: 400px; z-index: 3; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; font-family: var(--font-sans); }
+.assistant > * { pointer-events: auto; }
+.assistant-bubble { position: relative; background: var(--color-base-100); color: var(--color-base-content); max-width: 560px; border: 1px solid var(--color-primary); border-radius: var(--radius-box); padding: 12px 40px 12px 14px; box-shadow: 0 10px 30px rgba(30,27,58,.2); }
+.assistant-question { font-size: 13px; color: color-mix(in oklab, var(--color-base-content) 75%, transparent); margin-bottom: 6px; }
+.assistant-reply { font-size: 14.5px; line-height: 1.45; white-space: pre-line; }
+.assistant-error { font-size: 13px; color: var(--color-error); }
+.assistant-bar { background: var(--color-base-100); color: var(--color-base-content); display: flex; gap: 8px; align-items: center; border: 1px solid var(--color-base-300); border-radius: var(--radius-selector); padding: 6px; }
+@container m3d (max-width: 900px) { .assistant { right: 16px; bottom: calc(46% + 24px); } }

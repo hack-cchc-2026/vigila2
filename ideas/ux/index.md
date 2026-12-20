@@ -34,7 +34,7 @@ Los recorridos que cruzan módulos (faltante → pregunta → firma) están en [
 |---|---|---|---|---|
 | [2D · Faltante de planchas](views/map-2d.md) | jefe de obra, capataz | pregunta y posible aprobación | «Corregir» solo registra la decisión | «Enterado» para faltantes; firma **deshabilitada** |
 | [3D · Semana de Libera](views/map-3d.md) | jefe de obra, bodeguero | 3 firmas y 1 confirmación | la URL deja saltar pasos (B10) | no existe |
-| [Dashboard · ¿Cómo vamos?](views/dashboard.md) | jefe de obra, oficina técnica | ninguna | completo, sin enlace a la firma (B5) | indicadores simulados |
+| [Dashboard · ¿Cómo vamos?](views/dashboard.md) | jefe de obra, oficina técnica | ninguna | completo; el KPI lleva a la firma | indicadores simulados |
 | [Bodega · Confirmar salida](modules/inventory.md#flujo-1--confirmar-una-salida-observada-historia-3d) | bodeguero | confirmación | completo | no existe |
 | [Bodega · Consultar obra](modules/inventory.md#flujo-2--consultar-la-obra-en-vivo) | bodeguero, jefe de obra | ninguna | — | sí (`forecast_shortages`) |
 | [Bodega · Simulación](modules/inventory.md#flujo-3--simulación-local-de-bodega) | bodeguero | confirmación + firma simulada | servidor local | — |
@@ -54,14 +54,13 @@ Los recorridos que cruzan módulos (faltante → pregunta → firma) están en [
 | B2 | **Parcial.** Un error al responder ya se ve, con «Reintentar», y Casos dice «Cargando…». Siguen en silencio el aviso de faltantes (`.catch(() => undefined)`) y los errores de `useObraEnVivo` (listas vacías); el 2D muestra la demo con la insignia «en vivo» mientras carga | 2D, Casos, Bodega | `app/useObraA.ts` · `shared/site-data.ts` · `InventoryPanel.tsx:37` |
 | B3 | WhatsApp cae a la respuesta demo sin decirlo | WhatsApp | `integrations/whatsapp/WhatsAppPanel.tsx:29` |
 | B4 | **Parcial.** Planificación tiene pantalla de solo lectura con datos de demo (usa `RestrictionsPanel` y `slackOf`). No llama a `askPlanning` ni permite proponer o firmar una liberación | Planificación | `modules/planning/PlanningView.tsx` |
-| B5 | El dashboard cuenta «por firmar» sin enlace a la firma. Desde «Gestión de casos» sí se llega con «Revisar en el gemelo» | Dashboard | `app/Dashboard.tsx:64` |
 | B6 | **Parcial.** `step3d` se escribe en la URL y la demo de planchas se conserva al cambiar de vista. `zone` y `step` se leen y no se actualizan (cerrar una zona y volver al 3D la reabre). Recargar borra las firmas simuladas | 2D, 3D | `app/Root.tsx` · `app/useObraA.ts` · `site-map/SiteMap3D.tsx` |
 | B7 | «Corregir» registra la decisión pero no abre ninguna edición | 2D | `SiteView.tsx:166` · `site-data.ts:163-174` |
 | B8 | No hay aviso de terreno en la web (voz o foto → caso) | Aviso | falta |
 | B9 | **Parcial.** `QuestionCard` y `SignatureCard` ya se usan en Casos y en el 2D; `useCase` sigue sin uso | Casos | `modules/case-management/hooks/useCase.ts` |
 | B10 | **Parcial.** Chips, teclado, selector del dashboard y Modo Dios ya se detienen en la decisión pendiente. Abrir `?step3d=9` todavía muestra el paso sin firmas y habilita los chips anteriores | 3D, Dashboard | `app/Root.tsx:22-24` |
 
-Cerradas: **B11** (el KPI, el informe y «¿Qué tengo por firmar?» usan `approvalsThrough`, `demo/scenarios/libera.ts`; comprobado el 20-dic-2026).
+Cerradas: **B5** (el KPI «por firmar» abre la firma en el gemelo y el menú cuenta los pendientes, `tests/navigation.ts`) y **B11** (el KPI, el informe y «¿Qué tengo por firmar?» usan `approvalsThrough`, `demo/scenarios/libera.ts`; comprobado el 20-dic-2026).
 
 La auditoría de UX con prioridades está en [`.skills/ux-workflows/references/audit.md`](../../.skills/ux-workflows/references/audit.md). Al cerrar una brecha, actualiza esta tabla y la ficha del flujo.
 

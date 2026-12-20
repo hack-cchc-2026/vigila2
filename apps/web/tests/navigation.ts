@@ -71,8 +71,8 @@ try {
     const destination = new URL(url); destination.search = query;
     await cdp('Page.navigate', { url: destination.href });
     await waitFor(async () => evaluate(`location.search === ${JSON.stringify(query)} && document.readyState !== 'loading' && document.querySelectorAll(${JSON.stringify(NAV)}).length === ${VIEWS.length}`), `render route ${query}`);
-    await waitFor(async () => evaluate('!document.querySelector(".cargando")'), `content route ${query}`);
-    const result = await evaluate<RouteState>(`(() => { const links = [...document.querySelectorAll(${JSON.stringify(NAV)})]; return { query: location.search, active: document.querySelector('nav.shell-nav a[aria-current="page"]')?.innerText.trim() || '', links: links.map(el => el.innerText.trim()), views: links.map(el => el.dataset.view), app: document.querySelector('.app')?.innerText || '', dashboard: document.querySelector('.dash')?.innerText || '', page: document.querySelector('.shell-page')?.innerText || '', mapSvg: !!document.querySelector('.app svg.mapa'), unstyledButtons: document.querySelectorAll('button:not(.dui-btn):not(.dui-tab)').length, controlFont: getComputedStyle(links[0]).fontFamily, map3dCanvas: !!document.querySelector('.m3d canvas.lienzo-3d') }; })()`);
+    await waitFor(async () => evaluate('!document.querySelector(".view-loading")'), `content route ${query}`);
+    const result = await evaluate<RouteState>(`(() => { const links = [...document.querySelectorAll(${JSON.stringify(NAV)})]; return { query: location.search, active: document.querySelector('nav.shell-nav a[aria-current="page"]')?.innerText.trim() || '', links: links.map(el => el.innerText.trim()), views: links.map(el => el.dataset.view), app: document.querySelector('.app')?.innerText || '', dashboard: document.querySelector('.dash')?.innerText || '', page: document.querySelector('.shell-page')?.innerText || '', mapSvg: !!document.querySelector('.app svg.site-map'), unstyledButtons: document.querySelectorAll('button:not(.dui-btn):not(.dui-tab)').length, controlFont: getComputedStyle(links[0]).fontFamily, map3dCanvas: !!document.querySelector('.m3d canvas.canvas-3d') }; })()`);
     result.app = result.app.replaceAll(/\s+/g, ' ').trim();
     assert.equal(result.unstyledButtons, 0, `every button uses dui-btn or dui-tab on ${query || '/'}`);
     assert.match(result.controlFont, /Raleway/, `controls inherit Raleway on ${query || '/'}: ${result.controlFont}`);
@@ -138,7 +138,7 @@ try {
   await inspect('?view=cases&step3d=9');
   assert.ok(await evaluate<boolean>(`!${pageHas('Nada pendiente de firma')} && ${pageHas('Pendiente de tu firma')}`), 'daily report lists the same pending signatures as the list');
   await clickText('Revisar en el gemelo');
-  await until(`location.search === '?view=3d&step3d=2' && !!document.querySelector('.m3d-firma button')`, 'review opens the approval step in the twin');
+  await until(`location.search === '?view=3d&step3d=2' && !!document.querySelector('.m3d-signature button')`, 'review opens the approval step in the twin');
   await evaluate('history.back()');
   await until(`location.search === '?view=cases&step3d=9' && ${pageHas('9/9')}`, 'back restores the step of the cases page');
 
@@ -161,8 +161,8 @@ try {
   await until(`location.search === '?view=simulation&step3d=2' && ${pageHas('Antes de avanzar')}`, 'clock stops at the first approval');
   assert.equal(await evaluate<boolean>(`[...document.querySelectorAll('.shell-page button')].some(b => b.textContent.includes('Avanzar el tiempo'))`), false, 'cannot skip a pending signature');
   await clickText('Revisar en el gemelo');
-  await until(`!!document.querySelector('.m3d-firma button')`, 'approval panel');
-  await click('.m3d-firma button');
+  await until(`!!document.querySelector('.m3d-signature button')`, 'approval panel');
+  await click('.m3d-signature button');
   await click('nav.shell-nav a[data-view="cases"]');
   await until(pageHas('firmada'), 'signature shows in cases');
   await click('nav.shell-nav a[data-view="simulation"]');
@@ -197,6 +197,22 @@ try {
   await click('nav.shell-nav a[data-view="2d"]');
   await until(`(document.querySelector('.app')?.innerText ?? '').includes('Pedido enviado a compras')`, 'the 2D map keeps the answer and the signature');
 
+  // the menu counts what waits for a person and the dashboard leads to the signature
+  const badge = (view: string) => `document.querySelector('nav.shell-nav a[data-view="${view}"] .dui-badge-warning')?.textContent ?? ''`;
+  await inspect('?view=dashboard&step3d=2');
+  assert.match(await evaluate<string>(badge('cases')), /^1 pendiente/);
+  await clickText('Revisar en el gemelo');
+  await until(`new URLSearchParams(location.search).get('view') === '3d' && !!document.querySelector('.m3d-signature button')`, 'the dashboard leads to the signature');
+  await clickText('Aprobar');
+  await until(`(${badge('cases')}) === ''`, 'signing clears the count');
+  await inspect('?view=dashboard&step3d=5');
+  assert.match(await evaluate<string>(badge('inventory')), /^1 pendiente/);
+  // the daily report follows the selected step
+  const report = `document.querySelector('.wa .dui-chat-bubble').textContent`;
+  const before = await evaluate<string>(report);
+  await evaluate(`(() => { const s = document.querySelector('.dash select'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, '1'); s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  await until(`${report} !== ${JSON.stringify(before)}`, 'WhatsApp report follows the step');
+
   // no overlaps or horizontal overflow next to the sidebar
   const overflow = `[...document.querySelectorAll('.shell-content, .shell-page, .dash, .dash-kpis, .hb, .app main, .stock-summary')].filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className)`;
   for (const width of [1024, 1366, 1440]) {
@@ -206,7 +222,7 @@ try {
       assert.deepEqual(await evaluate<string[]>(overflow), [], `${view} fits at ${width}px`);
     }
     await inspect('?view=3d');
-    const covered = await evaluate<string[]>(`[...document.querySelectorAll('.m3d-pasos button')].filter(b => { const r = b.getBoundingClientRect(), bar = b.parentElement.getBoundingClientRect(); const x = r.left + r.width / 2; if (x > bar.right) return false; return !b.parentElement.contains(document.elementFromPoint(x, r.top + r.height / 2)); }).map(b => b.textContent)`);
+    const covered = await evaluate<string[]>(`[...document.querySelectorAll('.m3d-steps button')].filter(b => { const r = b.getBoundingClientRect(), bar = b.parentElement.getBoundingClientRect(); const x = r.left + r.width / 2; if (x > bar.right) return false; return !b.parentElement.contains(document.elementFromPoint(x, r.top + r.height / 2)); }).map(b => b.textContent)`);
     assert.deepEqual(covered, [], `no 3D step button is covered at ${width}px`);
   }
 
@@ -239,10 +255,10 @@ try {
   for (const width of [360, 1000]) {
     await viewport(width, 740, width < 500);
     await inspect('?view=3d');
-    const hidden = await evaluate<string[]>(`[...document.querySelectorAll('.m3d-pasos button')].filter(b => { const r = b.getBoundingClientRect(); const x = r.left + r.width / 2; if (x > b.parentElement.getBoundingClientRect().right || x > innerWidth) return false; return !b.parentElement.contains(document.elementFromPoint(x, r.bottom - 4)); }).map(b => b.textContent)`);
+    const hidden = await evaluate<string[]>(`[...document.querySelectorAll('.m3d-steps button')].filter(b => { const r = b.getBoundingClientRect(); const x = r.left + r.width / 2; if (x > b.parentElement.getBoundingClientRect().right || x > innerWidth) return false; return !b.parentElement.contains(document.elementFromPoint(x, r.bottom - 4)); }).map(b => b.textContent)`);
     assert.deepEqual(hidden, [], `no 3D step button is covered at ${width}px`);
     await inspect('?view=3d&step3d=8');
-    assert.equal(await evaluate<boolean>(`(() => { const row = document.querySelector('.m3d-pasos').getBoundingClientRect(); const b = document.querySelectorAll('.m3d-pasos button')[7].getBoundingClientRect(); return b.left >= row.left - 1 && b.right <= row.right + 1; })()`), true, `the current 3D step is in view at ${width}px`);
+    assert.equal(await evaluate<boolean>(`(() => { const row = document.querySelector('.m3d-steps').getBoundingClientRect(); const b = document.querySelectorAll('.m3d-steps button')[7].getBoundingClientRect(); return b.left >= row.left - 1 && b.right <= row.right + 1; })()`), true, `the current 3D step is in view at ${width}px`);
   }
   console.log('Navegación browser OK: service worker activo, Raleway y daisyUI en controles, sidebar con 8 vistas (M2/M3/M5), rutas retiradas en mapa 2D, sin emisor ni escáner, mapas, dashboard, módulos, operaciones y Modo Dios renderizados, clic y atrás en el historial, firmas y reinicio, sin desbordes a 360/1024/1366/1440 px foco del menú móvil, preguntas en Casos y controles de 48 px en celular.');
 } finally {

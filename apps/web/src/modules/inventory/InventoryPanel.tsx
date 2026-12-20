@@ -3,7 +3,7 @@ import { Warehouse } from "lucide-react";
 import { supabase } from "../../shared/site-data";
 import { BodegaObra } from "./SiteInventory";
 import type { EstadoBodega } from "./availability";
-import { PEDIDO_CEMENTO } from "../../demo/scenarios/libera";
+import { CEMENT_ORDER } from "../../demo/scenarios/libera";
 import "./inventory.css";
 
 type Props = { b: EstadoBodega; consumido?: boolean; confirmar: () => void; abrir?: () => void; demoOnly?: boolean };
@@ -51,11 +51,11 @@ export function PanelBodega({ b, consumido, confirmar, abrir, demoOnly }: Props)
     <>
       <span className="flex flex-wrap items-center justify-between gap-1.5">
         <span>{consumido ? "Losa P4 · consumo" : "Cemento · Acopio A"}</span>
-        <b>{b.pendiente ? "≈ " : ""}{consumido ? PEDIDO_CEMENTO : b.proyectado} / {PEDIDO_CEMENTO} sacos</b>
+        <b>{b.pendiente ? "≈ " : ""}{consumido ? CEMENT_ORDER : b.proyectado} / {CEMENT_ORDER} sacos</b>
       </span>
       <span className="relative block" aria-hidden="true">
         <progress className="dui-progress block w-full text-(--bod)" value={b.porcentaje} max={100} />
-        {b.pendiente > 0 && <i className="bod-pendiente" style={{ left: `${b.porcentaje}%`, width: `${100 * b.pendiente / PEDIDO_CEMENTO}%` }} />}
+        {b.pendiente > 0 && <i className="bod-pendiente" style={{ left: `${b.porcentaje}%`, width: `${100 * b.pendiente / CEMENT_ORDER}%` }} />}
       </span>
       <span key={b.mensaje} className="bod-entra flex items-center gap-1.5 text-xs font-bold text-(--bod)" role="status">
         <span className="dui-status bg-current!" aria-hidden="true" />

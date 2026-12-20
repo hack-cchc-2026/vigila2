@@ -1,4 +1,4 @@
-// Centro de operaciones de agentes (odd/tasks/agent-mvp.md §5, pantalla 3).
+// Agent operations center (odd/tasks/agent-mvp.md §5, screen 3).
 // Base layout only: it shows no agent activity until the event backend is connected,
 // and opening it never starts a model call.
 import { ArrowDown, CalendarRange, FolderKanban, Warehouse, type LucideIcon } from "lucide-react";

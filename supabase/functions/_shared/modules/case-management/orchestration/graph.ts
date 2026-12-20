@@ -1,6 +1,6 @@
 import { Annotation, END, interrupt, MemorySaver, Send, START, StateGraph } from "npm:@langchain/langgraph@^1";
 import type { Mission, Result, EventType } from "../../../contracts/mission.ts";
-import { hayLLM, redactar } from "../../../infrastructure/model.ts";
+import { hasLLM, draft } from "../../../infrastructure/model.ts";
 import { callAgent as callHttp, ROUTE } from "./router.ts";
 
 const State = Annotation.Root({
@@ -21,11 +21,11 @@ export function crearGrafo(call: (m: Mission) => Promise<Result> = callHttp) {
       if (!s.results.length) return { voice: "Ningún agente tiene algo que decir sobre este evento." };
       const lines = s.results.map((r) => `${r.agent}${r.humanAction === "approval" ? " (requiere firma)" : ""}: ${r.summary}`).join("\n");
       const signature = s.results.some((r) => r.humanAction === "approval") ? "Hace falta su firma: dilo." : "No hace falta su firma: no la pidas.";
-      const voice = hayLLM()
-        ? await redactar({
-          sistema: "Eres el orquestador. Juntas lo que dicen los agentes en un solo mensaje para el jefe de obra.",
+      const voice = hasLLM()
+        ? await draft({
+          system: "Eres el orquestador. Juntas lo que dicen los agentes en un solo mensaje para el jefe de obra.",
           request: `Evento: ${s.type}\nLo que dicen los agentes:\n${lines}\n\nEscribe 2 o 3 líneas: qué pasa y qué propones. ${signature}`,
-          esfuerzo: "low",
+          effort: "low",
         })
         : s.results.map((r) => r.summary).join(" · ");
       return { voice };

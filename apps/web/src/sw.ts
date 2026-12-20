@@ -1,12 +1,12 @@
-// Service worker de Vigila2 (PWA). Fuente en TypeScript; plugins/service-worker.ts lo sirve y lo emite como /sw.js.
-// Producción: la app y los planos quedan guardados en el equipo (sirve con mala señal en obra).
-// Desarrollo (?mode=dev): solo deja pasar a la red, para no romper la recarga de Vite.
+// Vigila2 service worker (PWA). TypeScript source; plugins/service-worker.ts serves it and emits it as /sw.js.
+// Production: the app and the drawings are stored on the device (works with poor signal on site).
+// Development (?mode=dev): network only, so Vite reloading is not broken.
 export {};
 declare const self: ServiceWorkerGlobalScope;
 
 const DEV = new URL(self.location.href).searchParams.get("mode") === "dev";
 const CACHE = "vigila2-v2";
-const GUARDAR = /^\/(assets|icons|drawings)\//;
+const CACHEABLE = /^\/(assets|icons|drawings)\//;
 
 self.addEventListener("install", (e) => {
   void self.skipWaiting();
@@ -26,15 +26,15 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(fetch(req));
     return;
   }
-  // páginas: red primero, si no hay señal la última guardada
+  // pages: network first; without signal, the last stored one
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)
         .then((r) => {
-          // solo se guarda la app: una página de error no debe reemplazarla
+          // only the app is stored: an error page must not replace it
           if (r.ok && (r.headers.get("content-type") ?? "").includes("text/html")) {
-            const copia = r.clone();
-            void caches.open(CACHE).then((c) => c.put("/", copia));
+            const copy = r.clone();
+            void caches.open(CACHE).then((c) => c.put("/", copy));
           }
           return r;
         })
@@ -42,18 +42,18 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  // archivos estáticos: lo guardado primero, y se actualiza por detrás
-  if (GUARDAR.test(url.pathname)) {
+  // static files: stored copy first, refreshed in the background
+  if (CACHEABLE.test(url.pathname)) {
     e.respondWith(
       caches.open(CACHE).then(async (c) => {
-        const guardado = await c.match(req);
-        const red = fetch(req)
+        const cached = await c.match(req);
+        const network = fetch(req)
           .then((r) => {
             if (r.ok) void c.put(req, r.clone());
             return r;
           })
-          .catch(() => guardado ?? Response.error());
-        return guardado ?? red;
+          .catch(() => cached ?? Response.error());
+        return cached ?? network;
       }),
     );
   }

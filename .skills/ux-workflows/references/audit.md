@@ -7,7 +7,7 @@ Es una lectura del código, no una prueba de uso. Antes de corregir algo, confir
 | # | Brecha | Dónde | Corrección sugerida |
 |---|---|---|---|
 | 1 | La firma está deshabilitada en modo en vivo (`disabled={enVivo}`) | `app/SiteView.tsx` (`TarjetaFirma`) | Firmar contra `approvals` vía `case-management` |
-| 2 | En vivo cae a la demo en silencio. `useObraEnVivo` no tiene `.catch` y hay varios `.catch(() => undefined)` | `shared/site-data.ts`, `SiteView.tsx` | Estado `offline` visible: «Mostrando demo» |
+| 2 | En vivo cae a la demo en silencio. `useLiveSite` no tiene `.catch` y hay varios `.catch(() => undefined)` | `shared/site-data.ts`, `SiteView.tsx` | Estado `offline` visible: «Mostrando demo» |
 | 3 | WhatsApp responde con la demo cuando falla `reporting` | `integrations/whatsapp/WhatsAppPanel.tsx` | Indicar que la respuesta es local |
 
 ## Prioridad media (fricción o inconsistencia)
