@@ -12,7 +12,7 @@ El pedido cambia reglas, pruebas o pantallas de un módulo.
 ## Pasos
 
 1. Leer `AGENTS.md` y la ficha `ideas/modules/<module>.md`.
-2. Trabajar solo en `_shared/modules/<module>/`, la ruta `supabase/functions/<ruta>/` y `apps/web/src/modules/<module>/`. Si el pedido cambia la pantalla, leer `.skills/daisyui/SKILL.md` y `.skills/daisyui-vigila2/SKILL.md`.
+2. Trabajar solo en `_shared/modules/<module>/`, la ruta `supabase/functions/<ruta>/` y `apps/web/src/modules/<module>/`. Si el pedido cambia la pantalla, leer `.agents/roles/web.md`, `.skills/daisyui-vigila2/SKILL.md` y `.skills/ux-workflows/SKILL.md`.
 3. El `index.ts` desplegable delega. Las cuentas las hace el código.
 4. Todo resultado lleva `evidence`. Si falta un dato, `humanAction: "question"`. Firma: `humanAction: "approval"`.
 5. Verificar con los comandos de `AGENTS.md`.

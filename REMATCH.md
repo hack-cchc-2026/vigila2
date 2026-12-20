@@ -79,7 +79,9 @@ Mantener el proyecto web en `apps/web` y los puntos de entrada que Supabase desp
 ├── .skills/
 │   ├── implement-module/SKILL.md
 │   ├── change-contract/SKILL.md
-│   └── verify-demo/SKILL.md
+│   ├── verify-demo/SKILL.md
+│   ├── daisyui-vigila2/SKILL.md
+│   └── ux-workflows/SKILL.md
 ├── apps/web/
 │   ├── src/
 │   │   ├── main.tsx
