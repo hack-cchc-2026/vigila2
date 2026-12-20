@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { CSS2DObject, CSS2DRenderer } from "three/examples/jsm/renderers/CSS2DRenderer.js";
-import { COLOR_SEMAFORO, PASOS, SITIO, ZONAS, centro, type Paso, type Zona3D, type ZonaId } from "../../../demo/scenarios/libera";
+import { COLOR_SEMAFORO, PASOS, SITIO, ZONAS, centro, type Paso, type Zona3D, type ZonaId } from "../../demo/scenarios/libera";
 
 const MARCA_HEX = "#362AEE"; // brand primary: agent, highlights and its paths
 const AMBAR = new THREE.Color(MARCA_HEX);
@@ -26,24 +26,12 @@ export interface Escena {
   mostrar: (paso: Paso, agentes?: string[]) => void;
   /** Marca una zona como elegida (o ninguna) y la enfoca. */
   elegir: (id: ZonaId | null) => void;
-  /** Miniaturas en vivo de las cámaras de la red, sobre su punto del mapa. */
-  camaras: (lista: MiniCamara[]) => void;
   destruir: () => void;
-}
-
-export interface MiniCamara {
-  id: string;
-  zona: ZonaId;
-  titulo: string;
-  img?: string;
-  vivo: boolean;
-  texto: string;
 }
 
 export function crearEscena(
   contenedor: HTMLElement,
   alElegirZona: (id: ZonaId) => void = () => {},
-  alElegirCamara: (id: string) => void = () => {},
 ): Escena {
   // --- render: WebGL transparente (se ve el fondo PredictiveArc) + capa de etiquetas HTML ---
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -150,21 +138,6 @@ export function crearEscena(
       materiales.push(mat);
       g.userData.pila = new THREE.Group(); // sacos o barras, según el paso
       g.add(g.userData.pila);
-    } else if (z.tipo === "camara") {
-      const mat = new THREE.MeshStandardMaterial({ color: "#6B7394", emissive: AMBAR, emissiveIntensity: 0 });
-      const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, z.h), mat);
-      poste.position.y = z.h / 2;
-      const cabeza = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.5), mat);
-      cabeza.position.set(0, z.h, 0);
-      // cono de visión hacia los acopios A y B (solo material, nunca personas)
-      const cono = new THREE.Mesh(
-        new THREE.ConeGeometry(6.5, z.h, 24, 1, true),
-        new THREE.MeshBasicMaterial({ color: MARCA_HEX, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false }),
-      );
-      cono.position.set(0, z.h / 2, 5);
-      cono.rotation.x = -0.55;
-      g.add(poste, cabeza, cono);
-      materiales.push(mat);
     } else if (z.tipo === "patio") {
       const { mesh, mat } = caja(z.w, 0.06, z.d, "#E8D5AE", 0.9);
       g.add(mesh);
@@ -389,39 +362,6 @@ export function crearEscena(
     }
   }
 
-  // --- miniaturas de cámaras (CSS2D): imagen en vivo sobre su punto del mapa ---
-  const minis = new Map<string, { obj: CSS2DObject; img: HTMLElement; pie: HTMLElement }>();
-  function camaras(lista: MiniCamara[]) {
-    for (const c of lista) {
-      let m = minis.get(c.id);
-      if (!m) {
-        const el = document.createElement("div");
-        el.className = "etq-cam";
-        el.innerHTML = `<div class="mini"></div><div class="pie"><span class="punto"></span><b></b></div>`;
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          alElegirCamara(c.id);
-        });
-        const obj = new CSS2DObject(el);
-        const z = vivas.get(c.zona)?.zona;
-        if (z) {
-          const [x, y, zz] = centro(z);
-          // a un costado de la zona, arriba, para no tapar su etiqueta
-          if (z.tipo === "torre") obj.position.set(x - z.w / 2 - 9, y + 1, zz + 4);
-          else obj.position.set(x, y + 9, zz - 2);
-        }
-        escena.add(obj);
-        m = { obj, img: el.querySelector(".mini")!, pie: el.querySelector(".pie b")! };
-        minis.set(c.id, m);
-      }
-      m.obj.element.classList.toggle("vivo", c.vivo);
-      m.obj.element.title = c.texto;
-      m.img.style.backgroundImage = c.img ? `url(${c.img})` : "";
-      m.img.textContent = c.img ? "" : "sin señal";
-      m.pie.textContent = c.titulo;
-    }
-  }
-
   const reloj = new THREE.Clock();
   let raf = 0;
   const animar = () => {
@@ -454,7 +394,6 @@ export function crearEscena(
   return {
     mostrar,
     elegir,
-    camaras,
     destruir: () => {
       renderer.domElement.removeEventListener("pointerdown", alBajar);
       renderer.domElement.removeEventListener("pointerup", alSoltar);

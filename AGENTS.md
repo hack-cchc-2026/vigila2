@@ -11,18 +11,18 @@ Si dudas entre dos diseños, gana el que deja menos trabajo a la persona.
 
 ## Sistema
 
-Cinco módulos de negocio. Ocho rutas de transporte. WhatsApp, voz y cámara son canales.
+Tres módulos de negocio. Seis rutas de transporte. WhatsApp y voz son canales. `site-monitoring` (M1) y `document-processing` (M4) se retiraron el 20-dic-2026 (`PLANNING.md` §3): no agregues código para ellos.
 
-| ID | Módulo | Ruta | Dueño |
-|---|---|---|---|
-| M1 | `site-monitoring` | `supabase/functions/site-monitoring` | Exequiel |
-| M2 | `inventory` | `supabase/functions/inventory` | Cristofer |
-| M3 | `planning` | `supabase/functions/planning` | Mauricio |
-| M4 | `document-processing` | `supabase/functions/document-processing` | Mauricio (agente) · Exequiel (web) |
-| M5 | `case-management` | `supabase/functions/case-management` | Todos |
-| — | avisos | `supabase/functions/field-reports` | Matías |
-| — | informes | `supabase/functions/reporting` | Exequiel |
-| — | WhatsApp | `supabase/functions/whatsapp` | Matías |
+| ID | Módulo | Ruta | Rama | Dueño · apoyo |
+|---|---|---|---|---|
+| M2 | `inventory` | `supabase/functions/inventory` | `feature/inventory` | Cristofer · Diego |
+| M3 | `planning` | `supabase/functions/planning` | `feature/planning` | Mauricio · Cristofer |
+| M5 | `case-management` | `supabase/functions/case-management` | `feature/case-management` | Matías · Exequiel |
+| M5 · avisos | `field-reports` | `supabase/functions/field-reports` | `feature/case-management` | Matías |
+| M5 · informes | `reporting` | `supabase/functions/reporting` | `feature/case-management` | Exequiel |
+| M5 · canal | `whatsapp` | `supabase/functions/whatsapp` | `feature/case-management` | Matías |
+
+Web común (sin agente): `apps/web/src/app/` con los mapas 2D/3D en `app/site-map/` y el dashboard. Coordina Exequiel.
 
 Las reglas viven en `supabase/functions/_shared/modules/<module>/`. Cada `index.ts` valida el transporte y delega.
 Trabaja solo en la carpeta del módulo que te pidieron. No toques la de otro dueño sin que lo pidan.
@@ -31,7 +31,7 @@ Trabaja solo en la carpeta del módulo que te pidieron. No toques la de otro due
 
 - Tablas: `zones`, `inventory`, `requirements`, `stock_movements`, `constraints`, `field_reports`, `questions`, `approvals`, `events`, `audit_log`. Migración histórica `20261219000000_contrato.sql`; traducción `20261219180000_translate_contract.sql`.
 - Tipos Zod 3: `supabase/functions/_shared/contracts/mission.ts` → `Mission` (`caseId`, `agent`, `request`, `context`) y `Result` (`summary`, `data`, `evidence`, `humanAction`).
-- `humanAction`: `"none" | "question" | "approval"`. Solo `approval` abre una aprobación. Una pregunta de `site-monitoring` crea una pregunta.
+- `humanAction`: `"none" | "question" | "approval"`. Solo `approval` abre una aprobación. Una pregunta (de `inventory`, `planning` o `case-management`) crea una pregunta, no una aprobación.
 - Cada agente se sirve con `serveAgent(name, resolve)` de `_shared/infrastructure/serve-agent.ts`.
 - Cliente de base: `db()` de `_shared/infrastructure/supabase.ts` (service role, solo en el servidor).
 - `zones.polygon`: metros, origen en el cruce eje 1 / eje A de la Obra A; x hacia el eje 9, y hacia el eje D.
@@ -39,7 +39,7 @@ Trabaja solo en la carpeta del módulo que te pidieron. No toques la de otro due
 
 ### Contratos que ya usa la web
 
-- `document-processing` · `request: "scan_document"`, `context.image` (dataURL JPEG) → `Result.data` = `{type, number, supplier, date, items:[{material, quantity, unit}], confidence}`.
+- `inventory` · POST a `functions/v1/inventory` (proxy de Vite en dev/preview) para el estado de Bodega y las respuestas del capataz.
 - `whatsapp` · pregunta → POST a `functions/v1/reporting` con `{question}` → `{text}`; `whatsapp` reenvía `text` por Kapso.
 
 ## Modelo
@@ -67,20 +67,20 @@ Toda la interfaz de `apps/web` se construye así. Detalle y ejemplos: `.skills/d
   | `base-100` / `base-200` / `base-300` | `#FAFAFD` / `#F2F2F8` / `#E4E3EF` | fondos, tarjetas, bordes |
   | `base-content` | `#1E1B3A` | texto |
   | `primary` | `#362AEE` | acción principal (una por vista), marca, agente |
-  | `secondary` | `#772BED` | acciones de apoyo, acentos, detecciones de cámara |
+  | `secondary` | `#772BED` | acciones de apoyo, acentos |
   | `success` · `warning` · `error` · `info` | del tema | estados |
 
-- En código usa los tokens (`bg-base-100`, `text-primary`, `dui-btn-secondary`, `var(--color-primary)`…), nunca el hex. Hex fijo solo para datos de dominio (semáforo, agentes, flujos), series de gráficos y lo que está sobre video de cámara.
+- En código usa los tokens (`bg-base-100`, `text-primary`, `dui-btn-secondary`, `var(--color-primary)`…), nunca el hex. Hex fijo solo para datos de dominio (semáforo, agentes, flujos), y series de gráficos.
 - **Bordes apenas redondeados**: radios del tema `--radius-selector` 4 px · `--radius-field` 6 px · `--radius-box` 8 px. Usa `rounded-box`/`rounded-field`/`rounded-selector` o `var(--radius-*)`; sin `rounded-full` ni radios grandes fijos (salvo puntos y avatares circulares).
-- Excepciones: mapa SVG, planos (`public/drawings`), canvas 3D (Three.js) y video/canvas de cámara y YOLO mantienen su render; sus controles y paneles sí usan daisyUI.
+- Excepciones: mapa SVG, planos (`public/drawings`) y canvas 3D (Three.js) mantienen su render; sus controles y paneles sí usan daisyUI.
 - No actives Preflight de Tailwind. No instales otra librería de UI ni otra fuente.
-- Antes de entregar: `npm --prefix apps/web run build` y `node apps/web/tests/navigation.ts`; recorre `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=3d&scanner=1` y `?sender`.
+- Antes de entregar: `npm --prefix apps/web run build` y `node apps/web/tests/navigation.ts`; recorre `?view=2d`, `?view=3d` y `?view=dashboard`.
 
 ## Límites (no negociables)
 
 - Proponer sí; **comprar, liberar faenas, cambiar stock oficial o reasignar cuadrillas lo firma una persona**.
 - Todo resultado lleva `evidence`. Si falta un dato, se pregunta: no se inventa.
-- La cámara encuadra material, **nunca identifica personas**. Avisos con cultura justa.
+- Ninguna vista ni agente identifica personas. Avisos con cultura justa.
 
 ## Tarea → ruta → skill
 
@@ -98,15 +98,14 @@ Roles de asistentes: `.agents/roles/{web,backend,reviewer}.md`.
 ## Comandos
 
 ```bash
-npx -y deno@2 check supabase/functions/site-monitoring/index.ts supabase/functions/inventory/index.ts supabase/functions/planning/index.ts supabase/functions/document-processing/index.ts supabase/functions/case-management/index.ts supabase/functions/field-reports/index.ts supabase/functions/reporting/index.ts supabase/functions/whatsapp/index.ts
+npx -y deno@2 check supabase/functions/inventory/index.ts supabase/functions/planning/index.ts supabase/functions/case-management/index.ts supabase/functions/field-reports/index.ts supabase/functions/reporting/index.ts supabase/functions/whatsapp/index.ts
 npx -y deno@2 test --allow-env --allow-read --allow-net --allow-sys supabase/functions/
 npm --prefix apps/web run build
 node --test apps/web/tests/site-environment.test.ts
-node apps/web/tests/camera-link.ts
 node apps/web/tests/navigation.ts
 ```
 
-Web: `cd apps/web && npm install && npm run dev`. Vistas: `?view=2d`, `?view=3d`, `?view=dashboard`. URLs de vistas retiradas y desconocidas vuelven al mapa 2D. Emisor: `?sender=<camera-id>`.
+Web: `cd apps/web && npm install && npm run dev`. Vistas: `?view=2d`, `?view=3d`, `?view=dashboard`. URLs de vistas retiradas y desconocidas vuelven al mapa 2D.
 
 ## Demo
 

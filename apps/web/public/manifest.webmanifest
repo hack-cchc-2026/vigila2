@@ -16,7 +16,6 @@
     { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "shortcuts": [
-    { "name": "Cámara de la obra", "short_name": "Cámara", "description": "Este celular manda imagen a un punto del mapa", "url": "/?sender", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Mapa 3D", "url": "/?view=3d" },
     { "name": "Dashboard y WhatsApp", "url": "/?view=dashboard" }
   ]
