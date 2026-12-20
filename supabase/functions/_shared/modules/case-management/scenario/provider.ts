@@ -56,7 +56,8 @@ export async function meteredStep(
   options: MeteredStepOptions,
 ): Promise<ModelResult> {
   if (
-    options.enabled !== true || !options.apiKey || options.request.model !== MODEL ||
+    options.enabled !== true || !options.apiKey ||
+    options.request.model !== MODEL ||
     options.budget.rate.inputPerMillion !== OFFICIAL_RATE.inputPerMillion ||
     options.budget.rate.cachedInputPerMillion !==
       OFFICIAL_RATE.cachedInputPerMillion ||

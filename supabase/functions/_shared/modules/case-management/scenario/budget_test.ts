@@ -128,6 +128,84 @@ Deno.test("enforces call, iteration, repeated-action and token limits across cas
   });
 });
 
+Deno.test("reports exact worst-case reservation and settled estimated spend", () => {
+  const budget = new ScenarioBudget({
+    budgetUsd: 0.000061,
+    callsPerCase: 4,
+    iterationsPerAgent: 4,
+    maxInputTokens: 100,
+    maxOutputTokens: 100,
+    timeoutMs: 1000,
+  });
+  const first = budget.reserve("case-a", "inventory", 80, undefined, 100);
+  assertEquals(first.reservationUsd, 0.000060);
+  assertEquals(budget.snapshot().reservedUsd, 0.000060);
+  first.settle({ inputTokens: 1, cachedInputTokens: 0, outputTokens: 1 });
+  assertEquals(budget.snapshot().reservedUsd, 0);
+  assertEquals(budget.snapshot().spentUsd, 0.0000006);
+  assertEquals(budget.snapshot().upperBoundUsd.toFixed(12), "0.000000625000");
+  const held = budget.reserve("case-b", "inventory", 1, undefined, 1);
+  assertEquals(budget.snapshot().reservedUsd > 0, true);
+  assertThrows(() => budget.reserve("case-c", "inventory", 80, undefined, 100));
+  held.settle({ inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 });
+
+  const mixed = new ScenarioBudget({
+    budgetUsd: 0.000121,
+    callsPerCase: 4,
+    iterationsPerAgent: 4,
+    maxInputTokens: 100,
+    maxOutputTokens: 100,
+    timeoutMs: 1000,
+  });
+  const success = mixed.reserve("success", "inventory", 80, undefined, 100);
+  success.settle({ inputTokens: 1, cachedInputTokens: 0, outputTokens: 1 });
+  mixed.reserve("uncertain", "inventory", 80, undefined, 100);
+  assertEquals(mixed.snapshot().reservedUsd, 0.000060);
+  assertEquals(mixed.snapshot().upperBoundUsd.toFixed(12), "0.000060625000");
+  assertEquals(mixed.snapshot().spentUsd, 0.0000006);
+});
+
+Deno.test("retains conservative upper bound after success while reporting actual spend", () => {
+  const budget = new ScenarioBudget({
+    budgetUsd: 0.000061,
+    callsPerCase: 2,
+    iterationsPerAgent: 2,
+    maxInputTokens: 80,
+    maxOutputTokens: 100,
+    timeoutMs: 1000,
+  });
+  const reservation = budget.reserve("case", "inventory", 80, undefined, 100);
+  reservation.settle({ inputTokens: 1, cachedInputTokens: 0, outputTokens: 1 });
+  assertEquals(budget.snapshot().reservedUsd, 0);
+  assertEquals(budget.snapshot().spentUsd, 0.0000006);
+  assertEquals(budget.snapshot().upperBoundUsd.toFixed(12), "0.000000625000");
+  const small = budget.reserve("other", "inventory", 1, undefined, 1);
+  assertEquals(budget.snapshot().reservedUsd > 0, true);
+  small.settle({ inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 });
+});
+
+Deno.test("cached and standard input usage settles at their reported rates", () => {
+  const budget = new ScenarioBudget({
+    budgetUsd: 1,
+    callsPerCase: 2,
+    iterationsPerAgent: 2,
+    maxInputTokens: 100,
+    maxOutputTokens: 10,
+    timeoutMs: 1000,
+  });
+  const reservation = budget.reserve("case", "inventory", 100, undefined, 10);
+  reservation.settle({
+    inputTokens: 100,
+    cachedInputTokens: 40,
+    outputTokens: 2,
+  });
+  assertEquals(
+    budget.snapshot().spentUsd,
+    (60 * 0.1 + 40 * 0.01 + 2 * 0.5) / 1_000_000,
+  );
+  assertEquals(budget.snapshot().reservedUsd, 0);
+});
+
 Deno.test("rejects invalid configuration and usage without releasing uncertain reservation", () => {
   assertThrows(() =>
     new ScenarioBudget({

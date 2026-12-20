@@ -28,6 +28,11 @@ function positive(value: number): boolean {
 function validCount(value: number): boolean {
   return Number.isSafeInteger(value) && value > 0;
 }
+function upperBoundCost(usage: Usage, rate: Rate): number {
+  return ((usage.inputTokens - usage.cachedInputTokens) * 0.125 +
+    usage.cachedInputTokens * rate.cachedInputPerMillion +
+    usage.outputTokens * rate.outputPerMillion) / 1_000_000;
+}
 function cost(usage: Usage, rate: Rate): number {
   return ((usage.inputTokens - usage.cachedInputTokens) * rate.inputPerMillion +
     usage.cachedInputTokens * rate.cachedInputPerMillion +
@@ -37,6 +42,8 @@ function cost(usage: Usage, rate: Rate): number {
 export class ScenarioBudget {
   #spent = 0;
   #reserved = 0;
+  #upperBound = 0;
+  #uncertainHold = 0;
   #calls = new Map<string, number>();
   #iterations = new Map<string, number>();
   #actions = new Set<string>();
@@ -80,12 +87,12 @@ export class ScenarioBudget {
     if (action && this.#actions.has(action)) {
       throw new Error("Repeated model action detected.");
     }
-    const reservationUsd = cost({
-      inputTokens,
-      cachedInputTokens: 0,
-      outputTokens,
-    }, { ...this.rate, inputPerMillion: Math.max(this.rate.inputPerMillion, 0.125), cachedInputPerMillion: Math.max(this.rate.cachedInputPerMillion, 0.125) });
-    if (this.#spent + this.#reserved + reservationUsd > this.limits.budgetUsd) {
+    const reservationUsd = (inputTokens * 0.125 +
+      outputTokens * this.rate.outputPerMillion) / 1_000_000;
+    if (
+      this.#upperBound + this.#uncertainHold + reservationUsd >
+        this.limits.budgetUsd
+    ) {
       throw new Error("Scenario model budget exceeded.");
     }
     this.#calls.set(callKey, (this.#calls.get(callKey) ?? 0) + 1);
@@ -95,6 +102,7 @@ export class ScenarioBudget {
     );
     if (action) this.#actions.add(action);
     this.#reserved += reservationUsd;
+    this.#upperBound += reservationUsd;
     let settled = false;
     return {
       reservationUsd,
@@ -111,6 +119,11 @@ export class ScenarioBudget {
         const actual = cost(usage, this.rate);
         this.#reserved -= reservationUsd;
         this.#spent += actual;
+        this.#upperBound -= reservationUsd - actual;
+        this.#uncertainHold += Math.max(
+          0,
+          upperBoundCost(usage, this.rate) - actual,
+        );
         settled = true;
       },
     };
@@ -119,6 +132,7 @@ export class ScenarioBudget {
     return {
       spentUsd: this.#spent,
       reservedUsd: this.#reserved,
+      upperBoundUsd: this.#upperBound + this.#uncertainHold,
       calls: [...this.#calls.values()].reduce((a, b) => a + b, 0),
     };
   }

@@ -149,13 +149,21 @@ Deno.test("uncertain requests retain reservations and prevent a second low-budge
     reasoning: { effort: "none" },
     max_output_tokens: request.maxOutputTokens,
   };
-  const inputReserve = new TextEncoder().encode(JSON.stringify(body)).length + 256;
-  const oneReservationUsd = (inputReserve * 0.125 + request.maxOutputTokens * 0.5) / 1_000_000;
+  const inputReserve = new TextEncoder().encode(JSON.stringify(body)).length +
+    256;
+  const oneReservationUsd =
+    (inputReserve * 0.125 + request.maxOutputTokens * 0.5) / 1_000_000;
   const shared = budget(oneReservationUsd * 1.5);
   let fetches = 0;
   const fetcher = () => {
     fetches++;
-    return Promise.resolve(response({ status: "incomplete", output: [], usage: { input_tokens: 0, output_tokens: 0 } }));
+    return Promise.resolve(
+      response({
+        status: "incomplete",
+        output: [],
+        usage: { input_tokens: 0, output_tokens: 0 },
+      }),
+    );
   };
   await assertRejects(() => step({ budget: shared, fetcher }));
   assertEquals(fetches, 1);
@@ -165,10 +173,29 @@ Deno.test("uncertain requests retain reservations and prevent a second low-budge
 });
 
 Deno.test("uses UTF-8 byte upper bound and rejects incomplete responses", async () => {
-  const heavy = { ...request, input: [{ role: "user", content: "界🚧✨".repeat(120) }] };
-  const tight = new ScenarioBudget({ budgetUsd: 1, callsPerCase: 2, iterationsPerAgent: 2, maxInputTokens: 200, maxOutputTokens: 16, timeoutMs: 1000 });
+  const heavy = {
+    ...request,
+    input: [{ role: "user", content: "界🚧✨".repeat(120) }],
+  };
+  const tight = new ScenarioBudget({
+    budgetUsd: 1,
+    callsPerCase: 2,
+    iterationsPerAgent: 2,
+    maxInputTokens: 200,
+    maxOutputTokens: 16,
+    timeoutMs: 1000,
+  });
   let fetches = 0;
-  await assertRejects(() => step({ request: heavy, budget: tight, fetcher: () => { fetches++; return Promise.resolve(action()); } }));
+  await assertRejects(() =>
+    step({
+      request: heavy,
+      budget: tight,
+      fetcher: () => {
+        fetches++;
+        return Promise.resolve(action());
+      },
+    })
+  );
   assertEquals(fetches, 0);
 });
 
