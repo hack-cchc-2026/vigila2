@@ -4,6 +4,7 @@ import { AppShell } from "./AppShell";
 import { useSiteA } from "./useSiteA";
 import { hrefFor, stepFromSearch, viewFromSearch, type ViewId } from "./navigation";
 import { STEPS, approvalsThrough } from "../demo/scenarios/libera";
+import { estadoBodega as warehouseState } from "../modules/inventory/availability";
 
 // Each view loads only when it is opened (the 3D brings three + ThreeUI).
 const SiteMap3D = lazy(() => import("./site-map").then((m) => ({ default: m.SiteMap3D })));
@@ -32,6 +33,14 @@ export default function Root() {
   };
   const story = { step, setStep, signed, setSigned, limit };
   const siteA = useSiteA(view === "2d" || view === "cases");
+
+  // What waits for a person, shown in the menu next to the view that resolves it.
+  const waiting = {
+    cases: approvalsThrough(step, signed).filter((item) => !item.signed).length
+      + (siteA.loading ? 0 : siteA.site.questions.filter((q) => !q.answer).length
+        + siteA.site.approvals.filter((a) => !a.decision).length),
+    inventory: warehouseState(step, signed).pendiente > 0 ? 1 : 0, // lang-ok: module field
+  };
 
   useEffect(() => {
     const onPop = () => setSearch(location.search);
@@ -67,11 +76,11 @@ export default function Root() {
   };
 
   return (
-    <AppShell view={view} onNavigate={navigate}>
+    <AppShell view={view} onNavigate={navigate} waiting={waiting}>
       {view === "2d" && <App siteA={siteA} />}
       <Suspense fallback={<div className="view-loading">Cargando…</div>}>
         {view === "3d" && <SiteMap3D {...story} />}
-        {view === "dashboard" && <Dashboard {...story} />}
+        {view === "dashboard" && <Dashboard {...story} onReview={review} />}
         {/* lang-ok: paso and firmados are module props (owners translate them) */}
         {view === "cases" && <CasesView paso={step} firmados={signed} onReview={review}
           site={siteA.site} live={siteA.live} loading={siteA.loading} onAnswer={siteA.answer} onDecide={siteA.decide} onOpenMap={() => navigate("2d")} />}

@@ -4,12 +4,12 @@ Bodega cuenta, cruza y avisa. **No cambia stock oficial, no compra y no firma**:
 
 | Entrada en la consola | Destino hoy |
 |---|---|
-| Inventario (M2) | `?view=inventory`: saldo, salida por confirmar, faltante, movimientos del Acopio A y panel de Bodega (solo demo) |
+| Inventario (M2) | `?view=inventory`: saldo, salida por confirmar, faltante, movimientos del Acopio A, panel de Bodega (demo) y consulta en vivo |
 | Bodega en el gemelo | `?view=3d&zone=bod` |
 | Bodega · Simulación | `?view=3d&inventory=simulation`, también desde «Modo Dios» (solo `localhost` o `127.0.0.1`) |
 | Stock del Acopio A | tarjeta «Acopio A · planchas yeso-cartón» en `?view=2d` (solo lectura) |
 
-La pantalla de Inventario no ofrece «Consultar obra» (`PanelBodega demoOnly`): la consulta en vivo sigue solo en el 3D.
+Con Supabase configurado, la pantalla de Inventario tiene además «Consultar obra · en vivo» en una tarjeta aparte: consulta solo al pulsarlo y no mezcla sus cifras con la demo de Libera.
 
 ## Flujo 1 · Confirmar una salida observada (historia 3D)
 
@@ -33,7 +33,7 @@ Brecha: no se puede corregir la cantidad ni descartar la observación; eso solo 
 
 **Tarea:** ver qué partidas de la obra real tienen faltante.
 **Rol:** bodeguero, jefe de obra.
-**Entrada:** panel de Bodega en el 3D, conmutador «Historia 3D | Consultar obra» (solo con Supabase).
+**Entrada:** «Consultar obra · en vivo» en `?view=inventory`, o el conmutador «Historia 3D | Consultar obra» del panel de Bodega en el 3D (solo con Supabase).
 **Salida:** lista de partidas con «Faltan N» o «Cubierto».
 **Decisión humana:** ninguna.
 **Gestos:** 1.
@@ -97,4 +97,4 @@ Estados de red (`simulation.ts:20-46`): sin servidor, «Sin conexión al simulad
 - [ ] Con reserva 0 y salida 15: 45 de 80, faltan 35 (`ideas/modules/inventory.md`).
 - [x] Ninguna pantalla de Bodega compra ni cambia stock oficial.
 
-Comprobado el 20-dic-2026 en el navegador: los marcados. «Consultar obra» (requiere Supabase) y la simulación (requiere el servidor local) no se volvieron a probar.
+Comprobado el 20-dic-2026 en el navegador: los marcados. «Consultar obra» desde Inventario se probó con un Supabase simulado (resultado; no vacío ni error). La simulación (requiere el servidor local) no se volvió a probar.

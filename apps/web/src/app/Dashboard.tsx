@@ -14,7 +14,7 @@ const STATUS_COLORS = { released: "#0aac23", atRisk: "#fbb315", overdue: "#dc3c3
 
 type Tip = { x: number; y: number; text: string } | null;
 
-export function Dashboard({ step, setStep, signed, limit }: StoryState) {
+export function Dashboard({ step, setStep, signed, limit, onReview }: StoryState & { onReview: (step: number) => void }) {
   const [tip, setTip] = useState<Tip>(null);
   const [tables, setTables] = useState<Record<string, boolean>>({});
   const p = STEPS[step];
@@ -23,7 +23,8 @@ export function Dashboard({ step, setStep, signed, limit }: StoryState) {
   const stoppages = stoppagesThrough(step);
   const totalHours = stoppages.reduce((s, x) => s + x.hours * x.people, 0);
   const openHours = stoppages.filter((x) => x.open).reduce((s, x) => s + x.hours * x.people, 0);
-  const pending = approvalsThrough(step, signed).filter((item) => !item.signed).length;
+  const toSign = approvalsThrough(step, signed).filter((item) => !item.signed);
+  const pending = toSign.length;
   const closed = step === STEPS.length - 1;
   const ppc = closed ? [...WEEK.ppc, WEEK.closingPpc] : WEEK.ppc;
   const toggleTable = (k: string) => setTables({ ...tables, [k]: !tables[k] });
@@ -61,7 +62,8 @@ export function Dashboard({ step, setStep, signed, limit }: StoryState) {
           <Kpi value={String(r.overdue)} label="vencidas" status={r.overdue ? <OctagonX className="tone-error" /> : OK} />
           <Kpi value={`${openHours}`} label="HH detenidas abiertas" detail={`${totalHours} HH en la semana`} status={openHours ? <CirclePause className="tone-risk" /> : OK} />
           <Kpi value={`${warehouse.pendiente ? "≈" : ""}${p.consumed ? CEMENT_ORDER : p.stock}/${CEMENT_ORDER}`} label="sacos cemento losa P4" status={warehouse.faltan ? <TriangleAlert className="tone-risk" /> : OK} detail={warehouse.mensaje} />
-          <Kpi value={String(pending)} label="por firmar" status={pending ? <PenLine className="tone-risk" /> : OK} />
+          <Kpi value={String(pending)} label="por firmar" status={pending ? <PenLine className="tone-risk" /> : OK}
+            detail={pending > 0 && <button className="dui-btn dui-btn-outline dui-btn-sm" onClick={() => onReview(toSign[0].i)}>Revisar en el gemelo</button>} />
           <Kpi value={closed ? `${WEEK.closingPpc.value} %` : "en curso"} label="PPC de la semana" detail={closed ? `+${WEEK.closingPpc.value - WEEK.ppc[WEEK.ppc.length - 1].value} pts vs S22` : "se calcula al cierre"} />
         </section>
 
@@ -152,7 +154,7 @@ export function Dashboard({ step, setStep, signed, limit }: StoryState) {
 
 const OK = <CircleCheck className="tone-ok" />;
 
-function Kpi({ value, label, detail, status }: { value: string; label: string; detail?: string; status?: ReactNode }) {
+function Kpi({ value, label, detail, status }: { value: string; label: string; detail?: ReactNode; status?: ReactNode }) {
   return (
     <div className="dui-stat">
       <div className="dui-stat-value">{status && <span>{status}</span>}{value}</div>

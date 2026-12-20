@@ -62,7 +62,7 @@ Ver [`cross-module-flows.md`](../cross-module-flows.md#flujo-c--aviso-de-terreno
 
 - [x] `?view=cases` muestra las preguntas abiertas además de las firmas, y lo respondido se ve en el 2D (`tests/navigation.ts`).
 - [x] Una pregunta muestra sus opciones y ningún botón de firma.
-- [ ] Responder en vivo muestra «Enviando…», y un error se ve con `role="alert"` y «Reintentar» (construido; falta probarlo con Supabase).
+- [ ] Responder en vivo muestra «Enviando…», y un error se ve con `role="alert"` y «Reintentar» (probado con un Supabase simulado; falta contra el real).
 - [ ] Firmar en vivo guarda la decisión en `approvals` y la tarjeta desaparece por Realtime.
 - [ ] «Corregir» deja editar la propuesta antes de enviarla.
 - [x] Ninguna tarjeta muestra nombres de personas: solo roles.

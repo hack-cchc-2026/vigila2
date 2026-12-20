@@ -11,7 +11,9 @@ const time = () => new Date().toLocaleTimeString("es-CL", { hour: "2-digit", min
 const QUICK_REPLIES = ["¿Cómo vamos?", "Informe del día", "¿Qué falta para el jueves?", "¿Qué tengo por firmar?", "¿Hay paros?"];
 
 export function WhatsApp({ step, signed }: { step: number; signed: Record<number, boolean> }) {
-  const [msgs, setMsgs] = useState<Msg[]>(() => [{ from: "site", text: `🕕 Reporte de las 18:00\n${dailyReport(step, signed)}`, time: "18:00" }]);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  // Derived, not stored: the daily report follows the selected step.
+  const report: Msg = { from: "site", text: `🕕 Reporte de las 18:00\n${dailyReport(step, signed)}`, time: "18:00" };
   const [listening, setListening] = useState(false);
   const [partial, setPartial] = useState("");
   const stop = useRef<() => void>(() => {});
@@ -39,7 +41,7 @@ export function WhatsApp({ step, signed }: { step: number; signed: Record<number
         <div><b>Vigila2 · Obra</b><small>número de la obra · {isLive ? "en vivo (base de datos)" : "demo"}</small></div>
       </div>
       <div className="wa-chat">
-        {msgs.map((m, i) => (
+        {[report, ...msgs].map((m, i) => (
           <div key={i} className={`dui-chat ${m.from === "me" ? "dui-chat-end" : "dui-chat-start"}`}>
             {m.voice && <span className="wa-voice"><Mic /> nota de voz · transcrita</span>}
             <p className={`dui-chat-bubble ${m.from === "me" ? "dui-chat-bubble-primary" : ""}`}>{m.text}</p>

@@ -1,15 +1,25 @@
 // M2 · Inventario: stock, movements and shortages of the shared week (Libera demo story).
 // Figures come from estadoBodega (code), never from the model.
+import { useRef, useState } from "react";
 import { PackageMinus, Truck } from "lucide-react";
 import { STEPS, CEMENT_ORDER } from "../../demo/scenarios/libera";
+import { supabase } from "../../shared/site-data";
 import { PageHeader } from "../../shared/ui/PageHeader";
 import { PendingNotice } from "../../shared/ui/PendingNotice";
 import { estadoBodega, pasoConteo } from "./availability";
 import { PanelBodega } from "./InventoryPanel";
+import { BodegaObra } from "./SiteInventory";
 
 type Props = { paso: number; firmados: Record<number, boolean>; setFirmados: (f: Record<number, boolean>) => void };
 
 export function InventoryView({ paso, firmados, setFirmados }: Props) {
+  const [askSite, setAskSite] = useState(false);
+  const site = useRef<HTMLElement>(null);
+  // The button unmounts on click: keep keyboard focus on its card.
+  const showSite = () => {
+    setAskSite(true);
+    site.current?.focus();
+  };
   const p = STEPS[paso];
   const b = estadoBodega(paso, firmados);
   const confirmar = () => setFirmados({ ...firmados, [pasoConteo]: true });
@@ -76,6 +86,14 @@ export function InventoryView({ paso, firmados, setFirmados }: Props) {
 
         <aside className="flex min-w-0 flex-col gap-4">
           <PanelBodega demoOnly b={b} consumido={p.consumed} confirmar={confirmar} />
+          {/* Supabase holds another stock than the Libera story: never mix both in one card. */}
+          {supabase && (
+            <section ref={site} tabIndex={-1} className="dui-card border border-base-300 bg-base-100 shadow-sm" aria-label="Obra en vivo">
+              <div className="dui-card-body gap-3 text-sm">
+                {askSite ? <BodegaObra /> : <button className="dui-btn dui-btn-outline" onClick={showSite}>Consultar obra · en vivo</button>}
+              </div>
+            </section>
+          )}
         </aside>
       </div>
     </div>
