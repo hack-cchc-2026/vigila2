@@ -1,6 +1,6 @@
 import { proyectar, type DatosBodega, type Necesidad } from "../../inventory/domain/shortages.ts";
 import type { Existencia } from "../../inventory/domain/inventory.ts";
-import type { Movimiento } from "../../inventory/domain/movements.ts";
+import { movimientosPosteriores, type Movimiento } from "../../inventory/domain/movements.ts";
 
 export type Receipt = {
   eventId: string;
@@ -59,8 +59,9 @@ export function receive(state: ScenarioState, receipt: Receipt): ScenarioState {
   if (!Number.isFinite(Date.parse(receipt.at))) throw new Error("La recepción requiere una fecha válida.");
   if (state.receipts.some((item) => item.receiptId === receipt.receiptId)) return state;
 
-  const currentStock = state.inventory.filter((item) => item.material === MATERIAL).reduce((sum, item) => sum + item.stock, 0);
-  if (!Number.isSafeInteger(currentStock) || !Number.isSafeInteger(currentStock + receipt.quantity)) {
+  const activity = state.needs.find((need) => need.material === MATERIAL)?.actividad ?? "";
+  const currentStock = project(state, activity).stock;
+  if (currentStock === null || !Number.isSafeInteger(currentStock) || !Number.isSafeInteger(currentStock + receipt.quantity)) {
     throw new Error("La recepción excede el rango seguro de stock.");
   }
 
@@ -93,10 +94,25 @@ export function project(state: ScenarioState, activity: string): Projection {
   };
   const result = proyectar(data, { actividad: activity, material: MATERIAL, fecha: "9999-12-31" });
   const saldo = result.existencias[0];
-  const receiptQuantity = state.movements
-    .filter((movement) => movement.material === MATERIAL && movement.zone_id === "acopio-a")
-    .reduce((sum, movement) => sum + movement.cantidad, 0);
-  const stock = saldo ? saldo.stock + receiptQuantity : null;
+  const appliedMovementQuantity = state.inventory
+    .filter((item) => item.material === MATERIAL)
+    .reduce((total, item) => {
+      const applied = movimientosPosteriores(
+        state.movements.filter((movement) => movement.zone_id === item.zone_id),
+        item.actualizado,
+      );
+      return total + (applied.ok
+        ? applied.movimientos
+          .filter((movement) => movement.material === MATERIAL)
+          .reduce((sum, movement) => sum + movement.cantidad, 0)
+        : 0);
+    }, 0);
+  const baseStock = state.inventory
+    .filter((item) => item.material === MATERIAL)
+    .reduce((sum, item) => sum + item.stock, 0);
+  const stock = state.inventory.some((item) => item.material === MATERIAL)
+    ? baseStock + appliedMovementQuantity
+    : null;
   if (result.preguntas.length || result.existencias.length !== 1 || required === null) {
     return { scenarioId: state.scenarioId, activity, required, stock, reserved: saldo?.reservado ?? null, available: saldo?.disponible ?? null, shortage: null, evidence: result.evidence };
   }
