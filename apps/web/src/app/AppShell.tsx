@@ -1,7 +1,7 @@
 // Global layout: daisyUI drawer with the sidebar (always visible on large screens,
 // overlay on phones) and the active view on the right.
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { Menu, PanelLeftClose, PanelLeftOpen, Presentation, X } from "lucide-react";
 import { NAV, SECTIONS, hrefFor, type ViewId } from "./navigation";
 import "./shell.css";
 
@@ -135,6 +135,11 @@ export function AppShell({ view, onNavigate, waiting, children }: Props) {
               </SectionItems>
             ))}
           </ul>
+
+          <a className="dui-btn dui-btn-secondary dui-btn-sm mx-3 mb-3" href="/pitch/index.html" target="_blank" rel="noreferrer" title="Presentación de Vigila2">
+            <Presentation size={16} aria-hidden="true" />
+            <span className={narrow}>Presentación</span>
+          </a>
 
           <p className={`px-4 pb-4 text-xs text-base-content/60 ${narrow}`}>
             Ctrl + clic abre una vista en otra ventana.
