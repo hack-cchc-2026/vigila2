@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../../shared/site-data";
 import { BodegaObra } from "./SiteInventory";
 import type { EstadoBodega } from "./availability";
@@ -17,6 +17,33 @@ type Props = { b: EstadoBodega; consumido?: boolean; confirmar: () => void; abri
 
 export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
   const [obra, setObra] = useState(false);
+  const [alerta, setAlerta] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+    const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+    if (!anon) return;
+    const control = new AbortController();
+    void fetch("/functions/v1/inventory", {
+      method: "POST",
+      signal: control.signal,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${anon}`, apikey: anon },
+      body: JSON.stringify({
+        agent: "inventory",
+        caseId: crypto.randomUUID(),
+        request: "forecast_shortages",
+        context: {},
+      }),
+    }).then(async (respuesta) => {
+      if (!respuesta.ok) return;
+      const body = await respuesta.json() as { data?: { proyecciones?: Array<{ descripcion?: string; faltan?: number; unidad?: string }> } };
+      const faltante = body.data?.proyecciones?.find((p) => (p.faltan ?? 0) > 0);
+      if (faltante?.descripcion && faltante.faltan) {
+        setAlerta(`Bodega: faltan ${faltante.faltan} ${faltante.unidad ?? ""} para ${faltante.descripcion}.`);
+      }
+    }).catch(() => undefined);
+    return () => control.abort();
+  }, []);
   const verObra = !abrir && obra;
   const estado = b.pendiente ? `Faltarían ${b.faltan} sacos` : b.faltan ? `Faltan ${b.faltan} sacos` : "Meta cubierta";
   const titulo = (
@@ -46,10 +73,12 @@ export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
       {abrir ? (
         <button className="bod-abrir" onClick={abrir} aria-label={`Ver detalle de Bodega. ${b.resumen}`}>
           {titulo}{saldo}
+          {alerta && <span className="dui-alert dui-alert-warning" role="alert">{alerta}</span>}
         </button>
       ) : (
         <>
           {titulo}
+          {alerta && <p className="dui-alert dui-alert-warning" role="alert">{alerta}</p>}
           {supabase && (
             <div className="bod-fuentes">
               <button aria-pressed={!obra} onClick={() => setObra(false)}>Historia 3D</button>

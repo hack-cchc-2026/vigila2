@@ -1,1 +1,2 @@
 export { informeDelDia, responder, preguntarEnVivo, hayVivo } from "./reporting/report";
+export { askCaseManagement } from "./api/client";

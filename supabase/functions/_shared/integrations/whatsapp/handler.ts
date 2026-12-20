@@ -6,7 +6,7 @@
 //  - POST con una Misión (orquestador): enviar un mensaje, pedir una firma, reporte diario
 // Nunca guardar números de teléfono en el repo.
 import { Mission, Result } from "../../contracts/mission.ts";
-import { preguntarSalida, respuestaBodega } from "./inventory-link.ts";
+import { capataces, preguntarSalida, respuestaBodega } from "./inventory-link.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -220,6 +220,32 @@ async function atenderMission(req: Request, crudo: string): Promise<Response> {
   const ctx = parsed.data.context;
   if (pedido === "verify_simulated_exit") {
     return await preguntarSalida(parsed.data, req, enviarWhatsApp);
+  }
+  if (pedido === "notify_shortage") {
+    const token = env("INVENTORY_LINK_TOKEN");
+    if (!token || token.length < 32 || req.headers.get("x-inventory-token") !== token) {
+      return new Response(null, { status: 403, headers: cors });
+    }
+    const texto = String(ctx.texto ?? "").trim();
+    if (texto.length < 8) return Response.json({ error: "Falta el texto de la alerta" }, { status: 400, headers: cors });
+    const destinos = capataces();
+    let enviados = 0;
+    for (const to of destinos) {
+      try {
+        await enviarWhatsApp({ to }, texto);
+        enviados++;
+      } catch {
+        // Un destinatario caído no cancela el aviso a los demás.
+      }
+    }
+    return Response.json(Result.parse({
+      caseId: parsed.data.caseId,
+      agent: "whatsapp",
+      summary: enviados ? "Alerta de Bodega enviada por WhatsApp." : "Alerta de Bodega sin envío por WhatsApp.",
+      data: { enviado: enviados > 0, destinatarios: enviados },
+      evidence: ["whatsapp"],
+      humanAction: "none",
+    }), { headers: cors });
   }
   if (pedido === "send_whatsapp" || pedido === "daily_report" || pedido === "report_sent") {
     const texto = String(ctx.texto ?? ctx.pregunta ?? "Informe del día");

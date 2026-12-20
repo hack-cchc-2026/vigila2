@@ -68,15 +68,18 @@ function createSupabaseStore(): ReplyStore {
   return {
     async findPendingQuestion(reference) {
       const prefix = reference.toLowerCase();
+      // `id` is uuid, so PostgREST rejects `id.ilike`. Match the 8-char WhatsApp prefix in code.
       const { data, error } = await sb
         .from("questions")
         .select("id, case_id, zone_id, text, options, answered_at")
         .eq("agent", "inventory")
-        .or(`case_id.ilike.${prefix}%,id.ilike.${prefix}%`)
-        .limit(1)
-        .maybeSingle();
+        .order("created_at", { ascending: false })
+        .limit(100);
       if (error) throw error;
-      return data;
+      return (data ?? []).find((row) =>
+        String(row.id).toLowerCase().startsWith(prefix) ||
+        String(row.case_id ?? "").toLowerCase().startsWith(prefix)
+      ) ?? null;
     },
     async confirmExit({ questionId, caseId, zoneId, material, reference, quantity, destination }) {
       const now = new Date().toISOString();
