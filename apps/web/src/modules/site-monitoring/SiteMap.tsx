@@ -11,7 +11,7 @@ const centro = (p: [number, number][]) => {
   return [(Math.min(...xs) + Math.max(...xs)) / 2, -(Math.min(...ys) + Math.max(...ys)) / 2] as const;
 };
 
-// planta tipo: en el SVG generado, el eje 1 está en x=4.4 y el eje A en y=24.1 (ver scripts/dxf-to-svg.mjs)
+// planta tipo: en el SVG generado, el eje 1 está en x=4.4 y el eje A en y=24.1 (ver scripts/dxf-to-svg.ts)
 const PLANTA = { href: "/drawings/site-a-typical-floor.svg", x: -4.4, y: -24.1, w: 50.3, h: 30 };
 
 export function Mapa({ zonas, piso, preguntas }: { zonas: Zona[]; piso: number; preguntas: Pregunta[] }) {

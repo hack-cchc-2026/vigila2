@@ -6,8 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="Arquitectura agéntica y ubicación de incidencias en obra.">
 <title>Arquitectura agéntica y ubicación de incidencias</title>
-<link rel="stylesheet" href="presentacion.css">
-<script src="presentacion.js" defer></script>
+<link rel="stylesheet" href="presentation.css">
 </head>
 <body>
 <main class="deck" aria-label="Arquitectura agéntica y ubicación de incidencias">
@@ -23,5 +22,50 @@
 <section class="slide" aria-label="Ubicación de incidencias"><header class="slide-head"><strong>Arquitectura agéntica · obra</strong><span>Ubicación de incidencias</span></header><div class="content site-page"><div class="site-heading"><h1>Incidencias en terreno</h1><span>Ejemplo · datos ilustrativos</span></div><div class="site-layout"><figure class="site-model"><svg viewBox="0 0 820 500" role="img" aria-labelledby="site-title site-desc" xmlns="http://www.w3.org/2000/svg"><title id="site-title">Vista axonométrica de la obra, con bodega y dos niveles</title><desc id="site-desc">Marcador 1 en bodega, marcador 2 en nivel 2 sector A y marcador 3 en nivel 2 sector B. El modelo distingue el primer nivel, segundo nivel, sectores y acceso.</desc><defs><marker id="site-arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#60756e" stroke-width="1.5"/></marker></defs><path d="M42 322 390 130 778 333 420 480Z" fill="#f7faf8" stroke="#c2cec8" stroke-width="2"/><path d="M65 345 167 289 246 331 145 389Z" fill="#eaf2ee" stroke="#a7b9b0" stroke-width="2"/><path d="M145 389 246 331 246 389 145 448Z" fill="#dce8e2" stroke="#a7b9b0" stroke-width="2"/><path d="M65 345 145 389 145 448 65 404Z" fill="#edf3ef" stroke="#a7b9b0" stroke-width="2"/><path d="M78 339 169 287 232 320 140 373Z" fill="#fff" stroke="#738b81" stroke-width="2"/><text x="88" y="373" fill="#23352f" font-size="22" font-family="Arial,sans-serif" font-weight="700">BODEGA</text><path d="M254 298 431 198 645 310 465 413Z" fill="#e5eee9" stroke="#6f8d80" stroke-width="2"/><path d="M254 298 465 413 465 450 254 336Z" fill="#cfddd5" stroke="#6f8d80" stroke-width="2"/><path d="M465 413 645 310 645 347 465 450Z" fill="#dce8e2" stroke="#6f8d80" stroke-width="2"/><path d="M254 230 431 130 645 242 465 345Z" fill="#fff" stroke="#426b5e" stroke-width="2.5"/><path d="M254 230 465 345 465 413 254 298Z" fill="#e8f0ec" stroke="#426b5e" stroke-width="2"/><path d="M465 345 645 242 645 310 465 413Z" fill="#dbe7e1" stroke="#426b5e" stroke-width="2"/><path d="M254 230 431 130 431 198 254 298M431 130 645 242 645 310 431 198" fill="none" stroke="#8ba398" stroke-width="2" stroke-dasharray="7 6"/><path d="M286 248 431 166 603 256 460 338Z" fill="#f8fbf9" stroke="#9eafa7" stroke-width="1.5"/><path d="M286 248 460 338M431 166 460 338M603 256 460 338" fill="none" stroke="#c0ccc6" stroke-width="1.5"/><text x="296" y="235" fill="#405950" font-size="22" font-family="Arial,sans-serif" font-weight="700">SECTOR A</text><text x="486" y="322" fill="#405950" font-size="22" font-family="Arial,sans-serif" font-weight="700">SECTOR B</text><text x="497" y="374" fill="#405950" font-size="19" font-family="Arial,sans-serif" font-weight="700">NIVEL 1</text><text x="548" y="222" fill="#405950" font-size="19" font-family="Arial,sans-serif" font-weight="700">NIVEL 2</text><path d="M166 415 275 449" fill="none" stroke="#60756e" stroke-width="2" marker-end="url(#site-arrow)"/><text x="76" y="463" fill="#465853" font-size="18" font-family="Arial,sans-serif">ACCESO A OBRA</text><path d="M151 323 128 275" stroke="#146b5b" stroke-width="2"/><circle cx="151" cy="323" r="23" fill="#146b5b" stroke="#fff" stroke-width="4"/><text x="151" y="332" text-anchor="middle" fill="#fff" font-size="26" font-family="Arial,sans-serif" font-weight="700">1</text><circle cx="402" cy="260" r="23" fill="#146b5b" stroke="#fff" stroke-width="4"/><text x="402" y="269" text-anchor="middle" fill="#fff" font-size="26" font-family="Arial,sans-serif" font-weight="700">2</text><circle cx="548" cy="260" r="23" fill="#146b5b" stroke="#fff" stroke-width="4"/><text x="548" y="269" text-anchor="middle" fill="#fff" font-size="26" font-family="Arial,sans-serif" font-weight="700">3</text></svg></figure><ol class="site-incidents" aria-label="Incidencias de ejemplo"><li><span class="pin" aria-hidden="true">1</span><div><b>Bodega</b><span>Recepción pendiente</span></div></li><li><span class="pin" aria-hidden="true">2</span><div><b>Nivel 2 · sector A</b><span>Falta material</span></div></li><li><span class="pin" aria-hidden="true">3</span><div><b>Nivel 2 · sector B</b><span>Compromiso atrasado</span></div></li></ol></div></div></section>
 </main>
 <nav class="controls" aria-label="Navegación de diapositivas"><button id="prev" type="button" aria-label="Diapositiva anterior">Anterior</button><output class="count" id="count" aria-live="polite">1 / 7</output><button id="next" type="button" aria-label="Diapositiva siguiente">Siguiente</button></nav>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const previous = document.querySelector('#prev');
+  const next = document.querySelector('#next');
+  const count = document.querySelector('#count');
+  if (!slides.length || !previous || !next || !count) return;
+
+  let current = 0;
+  const render = (index, updateHash = true) => {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => {
+      const active = i === current;
+      slide.classList.toggle('active', active);
+      slide.setAttribute('aria-hidden', String(!active));
+    });
+    count.value = `${current + 1} / ${slides.length}`;
+    count.textContent = count.value;
+    previous.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    if (updateHash) history.replaceState(null, '', `#${current + 1}`);
+  };
+
+  previous.addEventListener('click', () => render(current - 1));
+  next.addEventListener('click', () => render(current + 1));
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key) && !(event.target instanceof HTMLButtonElement && event.key === ' ')) {
+      event.preventDefault();
+      render(current + 1);
+    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+      event.preventDefault();
+      render(current - 1);
+    } else if (event.key === 'Home') render(0);
+    else if (event.key === 'End') render(slides.length - 1);
+  });
+  window.addEventListener('hashchange', () => {
+    const requested = Number.parseInt(location.hash.slice(1), 10);
+    if (Number.isFinite(requested)) render(requested - 1, false);
+  });
+
+  const initial = Number.parseInt(location.hash.slice(1), 10);
+  render(Number.isFinite(initial) ? initial - 1 : 0, false);
+})();
+</script>
 </body>
 </html>

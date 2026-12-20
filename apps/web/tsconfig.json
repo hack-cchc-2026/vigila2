@@ -10,5 +10,6 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "plugins", "vite.config.ts"]
+  "include": ["src", "plugins", "vite.config.ts"],
+  "exclude": ["src/sw.ts"]
 }

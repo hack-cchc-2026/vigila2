@@ -4,7 +4,7 @@
 //
 // - Solo redes privadas (10.x, 172.16-31.x, 192.168.x). Sin autenticación: es para una WiFi de confianza.
 // - Basta con que UN notebook acepte conexiones entrantes: los demás se conectan a él y él reenvía.
-// - Sin dependencias de Vite, para poder probarlo solo: node scripts/probar-enlace.mjs
+// - Sin dependencias de Vite, para poder probarlo solo: node tests/camera-link.ts
 import { randomBytes } from "node:crypto";
 import { createSocket, type RemoteInfo, type Socket as SocketUdp } from "node:dgram";
 import { connect, createServer, type Socket } from "node:net";

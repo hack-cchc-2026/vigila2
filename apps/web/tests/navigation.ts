@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,15 +15,20 @@ const vite = process.env.VITE_BIN ?? path.join(root, 'node_modules/vite/bin/vite
 const server = spawn(process.execPath, [vite, 'preview', '--host', '127.0.0.1', '--port', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
 let serverOutput = '';
 server.stdout.setEncoding('utf8'); server.stderr.setEncoding('utf8');
-server.stdout.on('data', chunk => { serverOutput += chunk.replaceAll(/\u001b\[[0-9;]*m/g, ''); });
-server.stderr.on('data', chunk => { serverOutput += chunk.replaceAll(/\u001b\[[0-9;]*m/g, ''); });
-let browser;
-let ws;
-async function waitFor(fn, label, timeout = 30000) {
+server.stdout.on('data', (chunk: string) => { serverOutput += chunk.replaceAll(/\u001b\[[0-9;]*m/g, ''); });
+server.stderr.on('data', (chunk: string) => { serverOutput += chunk.replaceAll(/\u001b\[[0-9;]*m/g, ''); });
+type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void };
+type CdpMessage = { id?: number; result?: unknown; error?: { message: string } };
+type Target = { type: string; webSocketDebuggerUrl: string };
+type RouteState = { query: string; active: string; tabs: string[]; app: string; dashboard: string; mapSvg: boolean; map3dCanvas: boolean };
+
+let browser: ChildProcess | undefined;
+let ws: WebSocket | undefined;
+async function waitFor<T>(fn: () => T | Promise<T>, label: string, timeout = 30000): Promise<NonNullable<T>> {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
     const value = await fn();
-    if (value) return value;
+    if (value) return value as NonNullable<T>;
     if (server.exitCode !== null) throw new Error(`Vite exited: ${serverOutput}`);
     await delay(150);
   }
@@ -34,40 +39,43 @@ try {
   await waitFor(async () => { try { return (await fetch(url)).ok; } catch { return false; } }, 'HTTP server');
   browser = spawn(edge, ['--headless', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--remote-debugging-port=0', `--user-data-dir=${profile}`, url], { stdio: ['ignore', 'ignore', 'pipe'] });
   let browserOutput = '';
-  browser.stderr.setEncoding('utf8'); browser.stderr.on('data', chunk => { browserOutput += chunk; });
+  browser.stderr?.setEncoding('utf8'); browser.stderr?.on('data', (chunk: string) => { browserOutput += chunk; });
   const port = await waitFor(() => browserOutput.match(/DevTools listening on ws:\/\/[^:]+:(\d+)/)?.[1], 'Edge CDP endpoint');
-  const targets = await waitFor(async () => { try { return await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { return null; } }, 'Edge tab');
+  const targets = await waitFor(async () => { try { return (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as Target[]; } catch { return null; } }, 'Edge tab');
   const target = targets.find(item => item.type === 'page'); assert.ok(target, 'Edge page exists');
-  ws = new WebSocket(target.webSocketDebuggerUrl);
-  await Promise.race([new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; }), delay(10000).then(() => { throw new Error('Timeout opening CDP websocket'); })]);
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  ws = socket;
+  await Promise.race([new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; }), delay(10000).then(() => { throw new Error('Timeout opening CDP websocket'); })]);
   let nextId = 0;
-  const pending = new Map();
-  ws.onmessage = event => {
-    const message = JSON.parse(event.data);
+  const pending = new Map<number, Pending>();
+  socket.onmessage = event => {
+    const message = JSON.parse(String(event.data)) as CdpMessage;
     if (message.id && pending.has(message.id)) {
-      const p = pending.get(message.id); pending.delete(message.id);
-      message.error ? p.reject(new Error(message.error.message)) : p.resolve(message.result);
+      const p = pending.get(message.id)!; pending.delete(message.id);
+      if (message.error) p.reject(new Error(message.error.message)); else p.resolve(message.result);
     }
   };
-  const cdp = (method, params = {}) => new Promise((resolve, reject) => {
+  const cdp = <T = unknown>(method: string, params: Record<string, unknown> = {}) => new Promise<T>((resolve, reject) => {
     const id = ++nextId;
     const timer = setTimeout(() => { pending.delete(id); reject(new Error(`CDP timeout: ${method}`)); }, 20000);
-    pending.set(id, { resolve: value => { clearTimeout(timer); resolve(value); }, reject: error => { clearTimeout(timer); reject(error); } });
-    ws.send(JSON.stringify({ id, method, params }));
+    pending.set(id, { resolve: value => { clearTimeout(timer); resolve(value as T); }, reject: error => { clearTimeout(timer); reject(error); } });
+    socket.send(JSON.stringify({ id, method, params }));
   });
   await cdp('Page.enable'); await cdp('Runtime.enable');
-  const evaluate = async expression => (await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
-  const inspect = async query => {
+  const evaluate = async <T = unknown>(expression: string) => (await cdp<{ result: { value: T } }>('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
+  const inspect = async (query: string) => {
     const destination = new URL(url); destination.search = query;
     await cdp('Page.navigate', { url: destination.href });
     await waitFor(async () => evaluate(`location.search === ${JSON.stringify(query)} && document.readyState !== 'loading' && !!document.querySelector('nav.vistas [role="tablist"]') && document.querySelectorAll('nav.vistas [role="tab"]').length === 3`), `render route ${query}`);
     await waitFor(async () => evaluate('!document.querySelector(".cargando")'), `content route ${query}`);
-    const result = await evaluate(`({ query: location.search, active: document.querySelector('nav.vistas [role="tab"].dui-tab-active')?.innerText.trim() || '', tabs: [...document.querySelectorAll('nav.vistas [role="tab"]')].map(el => el.innerText.trim()), app: document.querySelector('.app')?.innerText || '', dashboard: document.querySelector('.dash')?.innerText || '', mapSvg: !!document.querySelector('.app svg.mapa'), map3dCanvas: !!document.querySelector('.m3d canvas.lienzo-3d') })`);
+    const result = await evaluate<RouteState>(`({ query: location.search, active: document.querySelector('nav.vistas [role="tab"].dui-tab-active')?.innerText.trim() || '', tabs: [...document.querySelectorAll('nav.vistas [role="tab"]')].map(el => el.innerText.trim()), app: document.querySelector('.app')?.innerText || '', dashboard: document.querySelector('.dash')?.innerText || '', mapSvg: !!document.querySelector('.app svg.mapa'), map3dCanvas: !!document.querySelector('.m3d canvas.lienzo-3d') })`);
     result.app = result.app.replaceAll(/\s+/g, ' ').trim();
     return result;
   };
   const tabs = await inspect('');
   assert.equal(tabs.tabs.length, 3, `exactly three navigation tabs: ${JSON.stringify(tabs.tabs)}`);
+  const worker = await evaluate<string>(`Promise.race([navigator.serviceWorker.ready.then(r => r.active?.scriptURL ?? ''), new Promise(r => setTimeout(() => r(''), 10000))])`);
+  assert.match(worker, /\/sw\.js$/, `service worker registered and active: ${JSON.stringify(worker)}`);
   assert.match(tabs.tabs[0], /Mapa 2D/); assert.match(tabs.tabs[1], /Mapa 3D/); assert.match(tabs.tabs[2], /Dashboard/);
   for (const retired of ['building', 'architecture', 'modules']) {
     const result = await inspect(`?view=${retired}`);
@@ -87,7 +95,7 @@ try {
   const map3d = await inspect('?view=3d');
   assert.match(map3d.active, /Mapa 3D/);
   assert.ok(map3d.map3dCanvas, 'independent 3D map renders its canvas');
-  console.log('Navegación browser OK: 3 pestañas, 3 rutas retiradas en mapa 2D, mapa 2D/3D y dashboard renderizados.');
+  console.log('Navegación browser OK: service worker activo, 3 pestañas, 3 rutas retiradas en mapa 2D, mapa 2D/3D y dashboard renderizados.');
 } finally {
   ws?.close();
   browser?.kill();

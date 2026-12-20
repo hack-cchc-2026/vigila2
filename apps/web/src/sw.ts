@@ -1,12 +1,15 @@
-// Service worker de Vigila2 (PWA).
+// Service worker de Vigila2 (PWA). Fuente en TypeScript; plugins/service-worker.ts lo sirve y lo emite como /sw.js.
 // Producción: la app, los planos y los modelos YOLO quedan guardados en el equipo (sirve con mala señal en obra).
 // Desarrollo (?mode=dev): solo deja pasar a la red, para no romper la recarga de Vite ni la red de cámaras.
+export {};
+declare const self: ServiceWorkerGlobalScope;
+
 const DEV = new URL(self.location.href).searchParams.get("mode") === "dev";
 const CACHE = "vigila2-v1";
 const GUARDAR = /^\/(assets|models|ort|icons|drawings)\//;
 
 self.addEventListener("install", (e) => {
-  self.skipWaiting();
+  void self.skipWaiting();
   if (!DEV) e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icons/icon-192.png"])));
 });
 
@@ -31,11 +34,11 @@ self.addEventListener("fetch", (e) => {
           // solo se guarda la app: una página de error no debe reemplazarla
           if (r.ok && (r.headers.get("content-type") ?? "").includes("text/html")) {
             const copia = r.clone();
-            caches.open(CACHE).then((c) => c.put("/", copia));
+            void caches.open(CACHE).then((c) => c.put("/", copia));
           }
           return r;
         })
-        .catch(() => caches.match("/")),
+        .catch(async () => (await caches.match("/")) ?? Response.error()),
     );
     return;
   }
@@ -46,10 +49,10 @@ self.addEventListener("fetch", (e) => {
         const guardado = await c.match(req);
         const red = fetch(req)
           .then((r) => {
-            if (r.ok) c.put(req, r.clone());
+            if (r.ok) void c.put(req, r.clone());
             return r;
           })
-          .catch(() => guardado);
+          .catch(() => guardado ?? Response.error());
         return guardado ?? red;
       }),
     );

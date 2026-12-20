@@ -5,8 +5,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-function cargarEnv(ruta) {
-  const out = {};
+type PhoneNumber = { phone_number_id?: string; id?: string; status?: string; display_name?: string; name?: string };
+type WebhookResponse = { data?: { url?: string }; error?: string };
+
+function cargarEnv(ruta: string): Record<string, string> {
+  const out: Record<string, string> = {};
   for (const linea of readFileSync(ruta, "utf8").split("\n")) {
     const t = linea.trim();
     if (!t || t.startsWith("#") || !t.includes("=")) continue;
@@ -16,7 +19,7 @@ function cargarEnv(ruta) {
   return out;
 }
 
-const env = { ...cargarEnv(resolve(".env")), ...process.env };
+const env: Record<string, string | undefined> = { ...cargarEnv(resolve(".env")), ...process.env };
 const apiKey = env.KAPSO_API_KEY;
 const phoneId = env.KAPSO_PHONE_NUMBER_ID;
 const secreto = env.KAPSO_WEBHOOK_SECRET;
@@ -34,7 +37,7 @@ if (!numeros.ok) {
   console.error(`No pude listar números de Kapso (${numeros.status}). Revisa KAPSO_API_KEY.`);
   process.exit(1);
 }
-const lista = await numeros.json();
+const lista = (await numeros.json()) as { data?: PhoneNumber[] };
 const items = lista.data ?? [];
 console.log(`Números conectados: ${items.length}`);
 for (const n of items) {
@@ -70,7 +73,7 @@ const crear = await fetch(`https://api.kapso.ai/platform/v1/whatsapp/phone_numbe
     },
   }),
 });
-const cuerpo = await crear.json().catch(() => ({}));
+const cuerpo = (await crear.json().catch(() => ({}))) as WebhookResponse;
 if (!crear.ok) {
   console.error(`No pude registrar el webhook (${crear.status}): ${cuerpo.error ?? "error"}`);
   process.exit(1);

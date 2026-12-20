@@ -5,7 +5,7 @@
 // Privacidad: la clase "persona" nunca se cuenta ni se identifica; su recuadro se difumina en la imagen.
 import * as ort from "onnxruntime-web/wasm";
 
-// En build se sirve desde public/ort (copiar-ort.mjs). En desarrollo Vite no deja importar
+// En build se sirve desde public/ort (scripts/copy-ort.ts). En desarrollo Vite no deja importar
 // archivos de public desde el código, así que se toma directo de node_modules.
 ort.env.wasm.wasmPaths = import.meta.env.DEV ? "/node_modules/onnxruntime-web/dist/" : "/ort/";
 ort.env.wasm.numThreads = typeof crossOriginIsolated !== "undefined" && crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
