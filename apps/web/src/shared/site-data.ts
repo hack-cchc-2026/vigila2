@@ -1,148 +1,148 @@
-// Datos del mapa: tipos del contrato (supabase/migrations/*_contrato.sql) + modo demo + modo en vivo.
+// Map data: contract types (supabase/migrations/*_contrato.sql) + demo mode + live mode.
 import { useEffect, useState } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-export type Estado = "verde" | "amarillo" | "rojo";
+export type Status = "green" | "yellow" | "red";
 
-export interface Zona {
+export interface Zone {
   id: string;
-  nombre: string;
-  tipo: "acopio" | "bodega" | "frente" | "piso" | "faena";
-  piso: number | null;
-  /** [[x,y], ...] en metros. Origen: cruce eje 1 / eje A. x hacia el este (eje 9), y hacia el norte (eje D). */
-  poligono: [number, number][];
-  estado: Estado;
+  name: string;
+  type: "stockpile" | "warehouse" | "front" | "floor" | "work";
+  floor: number | null;
+  /** [[x,y], ...] in meters. Origin: axis 1 / axis A. x to the east (axis 9), y to the north (axis D). */
+  polygon: [number, number][];
+  status: Status;
 }
 
-export interface Pregunta {
+export interface Question {
   id: string;
-  agente: string;
+  agent: string;
   zone_id: string | null;
-  texto: string;
-  opciones: string[];
-  respuesta: string | null;
+  text: string;
+  options: string[];
+  answer: string | null;
 }
 
-export interface Aprobacion {
+export interface Approval {
   id: string;
   case_id: string;
   summary: string;
-  decision: "aprobada" | "corregida" | "rechazada" | null;
+  decision: "approved" | "corrected" | "rejected" | null;
 }
 
-export interface Inventario {
+export interface InventoryItem {
   material: string;
-  unidad: string;
+  unit: string;
   zone_id: string;
   stock: number;
-  reservado: number;
+  reserved: number;
 }
 
-export interface EstadoObra {
-  zonas: Zona[];
-  preguntas: Pregunta[];
-  aprobaciones: Aprobacion[];
-  inventario: Inventario[];
-  /** Línea de tiempo de lo que pasó (solo demo). */
-  bitacora: { hora: string; agente: string; texto: string }[];
+export interface SiteState {
+  zones: Zone[];
+  questions: Question[];
+  approvals: Approval[];
+  inventory: InventoryItem[];
+  /** Timeline of what happened (demo only). */
+  timeline: { time: string; agent: string; text: string }[];
 }
 
-// ---------- geometría de la Obra A (planta tipo, ejes en metros) ----------
-export const EJES_X = { 1: 0, 2: 8.5, 3: 9.5, 4: 14, 5: 17, 6: 20, 7: 24.5, 8: 25.5, 9: 34 } as const;
-export const EJES_Y = { A: 0, B: 8, C: 10, D: 18 } as const;
+// ---------- Site A geometry (typical floor, axes in meters) ----------
+export const X_AXES = { 1: 0, 2: 8.5, 3: 9.5, 4: 14, 5: 17, 6: 20, 7: 24.5, 8: 25.5, 9: 34 } as const;
+export const Y_AXES = { A: 0, B: 8, C: 10, D: 18 } as const;
 const rect = (x0: number, y0: number, x1: number, y1: number): [number, number][] => [
   [x0, y0], [x1, y0], [x1, y1], [x0, y1],
 ];
-const EDIFICIO = rect(0, 0, 34, 18);
+const BUILDING = rect(0, 0, 34, 18);
 
-/** Departamentos de la planta tipo (frentes de terminaciones). */
-export const DEPTOS: { id: string; poligono: [number, number][] }[] = [
-  { id: "X01", poligono: rect(EJES_X[1], EJES_Y.C, EJES_X[3], EJES_Y.D) },
-  { id: "X02", poligono: rect(EJES_X[3], EJES_Y.C, EJES_X[4], EJES_Y.D) },
-  { id: "X03", poligono: rect(EJES_X[6], EJES_Y.C, EJES_X[7], EJES_Y.D) },
-  { id: "X04", poligono: rect(EJES_X[7], EJES_Y.C, EJES_X[9], EJES_Y.D) },
-  { id: "X05", poligono: rect(EJES_X[8], EJES_Y.A, EJES_X[9], EJES_Y.B) },
-  { id: "X06", poligono: rect(EJES_X[5], EJES_Y.A, EJES_X[8], EJES_Y.B) },
-  { id: "X07", poligono: rect(EJES_X[2], EJES_Y.A, EJES_X[5], EJES_Y.B) },
-  { id: "X08", poligono: rect(EJES_X[1], EJES_Y.A, EJES_X[2], EJES_Y.B) },
+/** Apartments of the typical floor (finishing fronts). */
+export const APARTMENTS: { id: string; polygon: [number, number][] }[] = [
+  { id: "X01", polygon: rect(X_AXES[1], Y_AXES.C, X_AXES[3], Y_AXES.D) },
+  { id: "X02", polygon: rect(X_AXES[3], Y_AXES.C, X_AXES[4], Y_AXES.D) },
+  { id: "X03", polygon: rect(X_AXES[6], Y_AXES.C, X_AXES[7], Y_AXES.D) },
+  { id: "X04", polygon: rect(X_AXES[7], Y_AXES.C, X_AXES[9], Y_AXES.D) },
+  { id: "X05", polygon: rect(X_AXES[8], Y_AXES.A, X_AXES[9], Y_AXES.B) },
+  { id: "X06", polygon: rect(X_AXES[5], Y_AXES.A, X_AXES[8], Y_AXES.B) },
+  { id: "X07", polygon: rect(X_AXES[2], Y_AXES.A, X_AXES[5], Y_AXES.B) },
+  { id: "X08", polygon: rect(X_AXES[1], Y_AXES.A, X_AXES[2], Y_AXES.B) },
 ];
 
-// ---------- modo demo: Obra A, 15-dic-2027 (plan-maestro §10) ----------
-const zonasBase = (): Zona[] => [
-  { id: "acopio-a", nombre: "Acopio A · yeso-cartón", tipo: "acopio", piso: null, poligono: rect(2, -8, 10, -3), estado: "verde" },
-  { id: "acopio-b", nombre: "Acopio B · fierro", tipo: "acopio", piso: null, poligono: rect(12, -8, 20, -3), estado: "verde" },
-  { id: "bodega", nombre: "Bodega", tipo: "bodega", piso: null, poligono: rect(22, -8, 30, -3), estado: "verde" },
-  { id: "grua", nombre: "Grúa torre", tipo: "faena", piso: null, poligono: rect(31, -6, 33, -4), estado: "verde" },
-  ...Array.from({ length: 14 }, (_, i): Zona => ({
+// ---------- demo mode: Site A, 15-Dec-2027 (plan-maestro §10) ----------
+const initialZones = (): Zone[] => [
+  { id: "acopio-a", name: "Acopio A · yeso-cartón", type: "stockpile", floor: null, polygon: rect(2, -8, 10, -3), status: "green" },
+  { id: "acopio-b", name: "Acopio B · fierro", type: "stockpile", floor: null, polygon: rect(12, -8, 20, -3), status: "green" },
+  { id: "bodega", name: "Bodega", type: "warehouse", floor: null, polygon: rect(22, -8, 30, -3), status: "green" },
+  { id: "grua", name: "Grúa torre", type: "work", floor: null, polygon: rect(31, -6, 33, -4), status: "green" },
+  ...Array.from({ length: 14 }, (_, i): Zone => ({
     id: `piso-${i + 1}`,
-    nombre: `Piso ${i + 1}`,
-    tipo: "piso",
-    piso: i + 1,
-    poligono: EDIFICIO,
-    estado: "verde",
+    name: `Piso ${i + 1}`,
+    type: "floor",
+    floor: i + 1,
+    polygon: BUILDING,
+    status: "green",
   })),
 ];
 
-export const DEMO_INICIAL: EstadoObra = {
-  zonas: zonasBase(),
-  preguntas: [],
-  aprobaciones: [],
-  inventario: [
-    { material: "plancha-yeso-carton-15mm", unidad: "un", zone_id: "acopio-a", stock: 130, reservado: 30 },
-    { material: "fierro-a630-12mm", unidad: "kg", zone_id: "acopio-b", stock: 4200, reservado: 0 },
+export const INITIAL_DEMO: SiteState = {
+  zones: initialZones(),
+  questions: [],
+  approvals: [],
+  inventory: [
+    { material: "plancha-yeso-carton-15mm", unit: "un", zone_id: "acopio-a", stock: 130, reserved: 30 },
+    { material: "fierro-a630-12mm", unit: "kg", zone_id: "acopio-b", stock: 4200, reserved: 0 },
   ],
-  bitacora: [],
+  timeline: [],
 };
 
-const conEstado = (o: EstadoObra, cambios: Record<string, Estado>): Zona[] =>
-  o.zonas.map((z) => (cambios[z.id] ? { ...z, estado: cambios[z.id] } : z));
+const withStatus = (o: SiteState, changes: Record<string, Status>): Zone[] =>
+  o.zones.map((z) => (changes[z.id] ? { ...z, status: changes[z.id] } : z));
 
-/** Los pasos de la demo. Cada uno recibe el estado anterior y devuelve el siguiente. */
-export const PASOS_DEMO: { titulo: string; aplicar: (o: EstadoObra) => EstadoObra }[] = [
+/** The demo steps. Each one takes the previous state and returns the next one. */
+export const DEMO_STEPS: { title: string; apply: (o: SiteState) => SiteState }[] = [
   {
-    titulo: "8:05 · Bodega cruza stock con la necesidad del piso 3",
-    aplicar: (o) => ({
+    title: "8:05 · Bodega cruza stock con la necesidad del piso 3",
+    apply: (o) => ({
       ...o,
-      zonas: conEstado(o, { "piso-3": "amarillo", "acopio-a": "amarillo" }),
-      bitacora: [
-        ...o.bitacora,
-        { hora: "8:00", agente: "planning", texto: "Tabiquería piso 3 parte hoy: necesita 120 planchas." },
-        { hora: "8:05", agente: "inventory", texto: "130 en stock − 30 reservadas = 100. Faltan 20 planchas." },
+      zones: withStatus(o, { "piso-3": "yellow", "acopio-a": "yellow" }),
+      timeline: [
+        ...o.timeline,
+        { time: "8:00", agent: "planning", text: "Tabiquería piso 3 parte hoy: necesita 120 planchas." },
+        { time: "8:05", agent: "inventory", text: "130 en stock − 30 reservadas = 100. Faltan 20 planchas." },
       ],
     }),
   },
   {
-    titulo: "11:00 · El conteo del Acopio A muestra un pallet menos",
-    aplicar: (o) => ({
+    title: "11:00 · El conteo del Acopio A muestra un pallet menos",
+    apply: (o) => ({
       ...o,
-      preguntas: [
+      questions: [
         {
           id: "p-demo-1",
-          agente: "case-management",
+          agent: "case-management",
           zone_id: "acopio-a",
-          texto: "Salió 1 pallet de planchas de yeso-cartón del Acopio A y no estaba programado. ¿A dónde fue?",
-          opciones: ["Piso 2", "Piso 3", "Otro"],
-          respuesta: null,
+          text: "Salió 1 pallet de planchas de yeso-cartón del Acopio A y no estaba programado. ¿A dónde fue?",
+          options: ["Piso 2", "Piso 3", "Otro"],
+          answer: null,
         },
       ],
-      bitacora: [...o.bitacora, { hora: "11:00", agente: "inventory", texto: "Conteo Acopio A: salida no programada (1 pallet ≈ 20 planchas)." }],
+      timeline: [...o.timeline, { time: "11:00", agent: "inventory", text: "Conteo Acopio A: salida no programada (1 pallet ≈ 20 planchas)." }],
     }),
   },
 ];
 
-/** Qué pasa cuando el capataz responde la pregunta de la obra (demo). */
-export function responderDemo(o: EstadoObra, id: string, respuesta: string): EstadoObra {
-  const preguntas = o.preguntas.map((p) => (p.id === id ? { ...p, respuesta } : p));
-  const inventario = o.inventario.map((i) =>
+/** What happens when the foreman answers the site question (demo). */
+export function answerDemo(o: SiteState, id: string, answer: string): SiteState {
+  const questions = o.questions.map((p) => (p.id === id ? { ...p, answer } : p));
+  const inventory = o.inventory.map((i) =>
     i.material === "plancha-yeso-carton-15mm" ? { ...i, stock: i.stock - 20 } : i,
   );
-  const rojo = respuesta !== "Piso 3";
+  const red = answer !== "Piso 3";
   return {
     ...o,
-    preguntas,
-    inventario,
-    zonas: conEstado(o, rojo ? { "piso-3": "rojo", "acopio-a": "rojo" } : { "acopio-a": "amarillo" }),
-    aprobaciones: rojo
+    questions,
+    inventory,
+    zones: withStatus(o, red ? { "piso-3": "red", "acopio-a": "red" } : { "acopio-a": "yellow" }),
+    approvals: red
       ? [
           {
             id: "a-demo-1",
@@ -151,91 +151,95 @@ export function responderDemo(o: EstadoObra, id: string, respuesta: string): Est
             decision: null,
           },
         ]
-      : o.aprobaciones,
-    bitacora: [
-      ...o.bitacora,
-      { hora: "11:02", agente: "whatsapp", texto: `Capataz responde con un toque: «${respuesta}».` },
-      ...(rojo ? [{ hora: "11:05", agente: "orquestador", texto: "Piso 3 en rojo. Propuesta lista para firmar." }] : []),
+      : o.approvals,
+    timeline: [
+      ...o.timeline,
+      { time: "11:02", agent: "whatsapp", text: `Capataz responde con un toque: «${answer}».` },
+      ...(red ? [{ time: "11:05", agent: "orchestrator", text: "Piso 3 en rojo. Propuesta lista para firmar." }] : []),
     ],
   };
 }
 
-export function decidirDemo(o: EstadoObra, id: string, decision: Aprobacion["decision"]): EstadoObra {
-  const firmada = decision === "aprobada";
+/** Spanish wording of a decision, as the person reads it in the timeline. */
+const DECISION_LABELS: Record<NonNullable<Approval["decision"]>, string> = { approved: "aprobada", corrected: "corregida", rejected: "rechazada" };
+
+export function decideDemo(o: SiteState, id: string, decision: Approval["decision"]): SiteState {
+  const signed = decision === "approved";
   return {
     ...o,
-    aprobaciones: o.aprobaciones.map((a) => (a.id === id ? { ...a, decision } : a)),
-    zonas: firmada ? conEstado(o, { "piso-3": "amarillo", "acopio-a": "amarillo" }) : o.zonas,
-    bitacora: [
-      ...o.bitacora,
-      { hora: "11:10", agente: "jefe de obra", texto: firmada ? "Firmó. Pedido enviado a compras; piso 3 vuelve a amarillo." : `Decisión: ${decision}.` },
+    approvals: o.approvals.map((a) => (a.id === id ? { ...a, decision } : a)),
+    zones: signed ? withStatus(o, { "piso-3": "yellow", "acopio-a": "yellow" }) : o.zones,
+    timeline: [
+      ...o.timeline,
+      { time: "11:10", agent: "jefe de obra", text: signed ? "Firmó. Pedido enviado a compras; piso 3 vuelve a amarillo." : `Decisión: ${decision && DECISION_LABELS[decision]}.` },
     ],
   };
 }
 
-// ---------- modo en vivo (Supabase + Realtime) ----------
+// ---------- live mode (Supabase + Realtime) ----------
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 export const supabase: SupabaseClient | null = url && anon ? createClient(url, anon) : null;
 
-/** Lee zonas, preguntas, aprobaciones e inventario y se suscribe a sus cambios. */
-export function useObraEnVivo(): EstadoObra | null {
-  const [obra, setObra] = useState<EstadoObra | null>(null);
+/** Reads zones, questions, approvals and inventory and subscribes to their changes. */
+export function useLiveSite(): SiteState | null {
+  const [site, setSite] = useState<SiteState | null>(null);
 
   useEffect(() => {
     if (!supabase) return;
     const sb = supabase;
-    const cargar = async () => {
+    const load = async () => {
       const [z, p, a, i] = await Promise.all([
         sb.from("zones").select("*"),
         sb.from("questions").select("*").is("answer", null).order("created_at", { ascending: false }),
         sb.from("approvals").select("*").is("decision", null).order("created_at", { ascending: false }),
         sb.from("inventory").select("*"),
       ]);
-      const statusToUi: Record<string, Estado> = { green: "verde", yellow: "amarillo", red: "rojo", verde: "verde", amarillo: "amarillo", rojo: "rojo" };
-      const typeToUi: Record<string, Zona["tipo"]> = { stockpile: "acopio", warehouse: "bodega", front: "frente", floor: "piso", work: "faena", acopio: "acopio", bodega: "bodega", frente: "frente", piso: "piso", faena: "faena" };
-      setObra({
-        zonas: ((z.data ?? []) as Record<string, unknown>[]).map((row) => ({
+      const statusToUi: Record<string, Status> = { green: "green", yellow: "yellow", "red": "red", "verde": "green", "amarillo": "yellow", "rojo": "red" };
+      // lang-ok: legacy Spanish DB values
+      const typeToUi: Record<string, Zone["type"]> = { stockpile: "stockpile", warehouse: "warehouse", front: "front", floor: "floor", work: "work", "acopio": "stockpile", "bodega": "warehouse", frente: "front", "piso": "floor", faena: "work" };
+      setSite({
+        zones: ((z.data ?? []) as Record<string, unknown>[]).map((row) => ({
           id: String(row.id),
-          nombre: String(row.name ?? row.nombre),
-          tipo: typeToUi[String(row.type ?? row.tipo)] ?? "piso",
-          piso: (row.floor ?? row.piso ?? null) as number | null,
-          poligono: (row.polygon ?? row.poligono ?? []) as [number, number][],
-          estado: statusToUi[String(row.status ?? row.estado)] ?? "verde",
+          name: String(row.name ?? row["nombre"]),
+          type: typeToUi[String(row.type ?? row["tipo"])] ?? "floor",
+          floor: (row.floor ?? row["piso"] ?? null) as number | null,
+          polygon: (row.polygon ?? row["poligono"] ?? []) as [number, number][],
+          status: statusToUi[String(row.status ?? row["estado"])] ?? "green",
         })),
-        preguntas: ((p.data ?? []) as Record<string, unknown>[]).map((row) => ({
+        questions: ((p.data ?? []) as Record<string, unknown>[]).map((row) => ({
           id: String(row.id),
-          agente: String(row.agent ?? row.agente),
+          agent: String(row.agent ?? row["agente"]),
           zone_id: (row.zone_id as string | null) ?? null,
-          texto: String(row.text ?? row.texto),
-          opciones: (row.options ?? row.opciones ?? []) as string[],
-          respuesta: (row.answer ?? row.respuesta ?? null) as string | null,
+          text: String(row.text ?? row["texto"]),
+          options: (row.options ?? row["opciones"] ?? []) as string[],
+          answer: (row.answer ?? row["respuesta"] ?? null) as string | null,
         })),
-        aprobaciones: ((a.data ?? []) as Record<string, unknown>[]).map((row) => ({
+        approvals: ((a.data ?? []) as Record<string, unknown>[]).map((row) => ({
           id: String(row.id),
           case_id: String(row.case_id),
-          summary: String(row.summary ?? row.resumen),
-          decision: row.decision === "approved" ? "aprobada" : row.decision === "corrected" ? "corregida" : row.decision === "rejected" ? "rechazada" : (row.decision as Aprobacion["decision"]),
+          summary: String(row.summary ?? row.resumen), // lang-ok: legacy column name
+          decision: row.decision === "approved" ? "approved" : row.decision === "corrected" ? "corrected" : row.decision === "rejected" ? "rejected" : (row.decision as Approval["decision"]),
         })),
-        inventario: ((i.data ?? []) as Record<string, unknown>[]).map((row) => ({
+        inventory: ((i.data ?? []) as Record<string, unknown>[]).map((row) => ({
           material: String(row.material),
-          unidad: String(row.unit ?? row.unidad),
+          unit: String(row.unit ?? row["unidad"]),
           zone_id: String(row.zone_id),
           stock: Number(row.stock),
-          reservado: Number(row.reserved ?? row.reservado),
+          reserved: Number(row.reserved ?? row["reservado"]),
         })),
-        bitacora: [],
+        timeline: [],
       });
     };
-    cargar();
-    const canal = sb
+    load();
+    const channel = sb
       .channel("mapa")
-      .on("postgres_changes", { event: "*", schema: "public" }, () => cargar())
+      .on("postgres_changes", { event: "*", schema: "public" }, () => load())
       .subscribe();
     return () => {
-      sb.removeChannel(canal);
+      sb.removeChannel(channel);
     };
   }, []);
 
-  return obra;
+  return site;
 }

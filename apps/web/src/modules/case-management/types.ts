@@ -1,1 +1,1 @@
-export type { Aprobacion, Pregunta } from "../../shared/site-data";
+export type { Approval, Question } from "../../shared/site-data";

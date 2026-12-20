@@ -1,1 +1,1 @@
-export type { Estado, Pregunta, Zona } from "../../shared/site-data";
+export type { Status, Question, Zone } from "../../shared/site-data";

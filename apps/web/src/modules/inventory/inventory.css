@@ -17,39 +17,39 @@
 /* En paneles estrechos la segunda fila de pasos se superponía al nodo de Bodega. */
 /* Mid widths wrap the steps in two rows: the agent card moves down so it does not cover them. */
 @container m3d (min-width: 901px) and (max-width: 1440px) {
-  .m3d .red-agente { top: 96px; }
+  .m3d .agent-network { top: 96px; }
 }
 /* Narrow panels keep a single scrollable row of steps. */
 @container m3d (max-width: 900px) {
-  .m3d .m3d-pasos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-base-300) transparent; }
-  .m3d .m3d-pasos button { flex: none; white-space: nowrap; padding-inline: 8px; }
+  .m3d .m3d-steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--color-base-300) transparent; }
+  .m3d .m3d-steps button { flex: none; white-space: nowrap; padding-inline: 8px; }
 }
 @container m3d (max-width: 900px) {
-  .m3d .red-agente { top: 61px; left: 10px; width: clamp(138px, 24vw, 186px); padding: 6px; }
-  .m3d .red-agente .m3d-kicker { font-size: 9px; text-align: center; }
-  .m3d .red-agente ul { display: none; }
+  .m3d .agent-network { top: 61px; left: 10px; width: clamp(138px, 24vw, 186px); padding: 6px; }
+  .m3d .agent-network .m3d-kicker { font-size: 9px; text-align: center; }
+  .m3d .agent-network ul { display: none; }
   .m3d .m3d-panel { padding: 10px; gap: 8px; }
-  .m3d .asistente { right: 10px; left: 10px; bottom: calc(46% + 21px); }
-  .m3d .asis-barra { max-width: 100%; gap: 4px; padding: 4px; }
-  .m3d .asis-barra form { min-width: 0; }
-  .m3d .asis-barra input { max-width: 100%; }
-  .m3d .asis-mic { flex: none; }
+  .m3d .assistant { right: 10px; left: 10px; bottom: calc(46% + 21px); }
+  .m3d .assistant-bar { max-width: 100%; gap: 4px; padding: 4px; }
+  .m3d .assistant-bar form { min-width: 0; }
+  .m3d .assistant-bar input { max-width: 100%; }
+  .m3d .assistant-mic { flex: none; }
 }
 @media (max-height: 680px) {
   @container m3d (max-width: 900px) {
-    .m3d .red-agente { width: 145px; }
-    .m3d .red-agente .m3d-kicker { display: none; }
+    .m3d .agent-network { width: 145px; }
+    .m3d .agent-network .m3d-kicker { display: none; }
   }
 }
 /* Taller touch targets on phones and tablets: one scrollable row of steps, agent card below it. */
 @media (max-width: 1023px) {
-  .shell .m3d .m3d-pasos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
-  .shell .m3d .m3d-pasos button { flex: none; white-space: nowrap; }
-  .shell .m3d .red-agente { top: 80px; }
+  .shell .m3d .m3d-steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .shell .m3d .m3d-steps button { flex: none; white-space: nowrap; }
+  .shell .m3d .agent-network { top: 80px; }
 }
 @keyframes bod-entrar { from { opacity: 0; transform: translateY(5px); } }
 @keyframes bod-onda { from { transform: scale(.85); opacity: .85; } to { transform: scale(1.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .bod-panel *, .bod-entra, .bod-nodo *, .red-agente .flujo { animation: none; transition: none; }
+  .bod-panel *, .bod-entra, .bod-nodo *, .agent-network .flow { animation: none; transition: none; }
   .bod-onda { display: none; }
 }

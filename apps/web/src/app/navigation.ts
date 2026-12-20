@@ -3,7 +3,7 @@
 // Every view has its own ?view= URL so the MVP screens (twin, operations, God mode)
 // can be opened side by side on different monitors (odd/tasks/agent-mvp.md §5).
 import type { LucideIcon } from "lucide-react";
-import { PASOS } from "../demo/scenarios/libera";
+import { STEPS } from "../demo/scenarios/libera";
 import {
   Box, Bot, CalendarRange, FlaskConical, FolderKanban, LayoutDashboard, Map, Warehouse,
 } from "lucide-react";
@@ -50,7 +50,7 @@ export function viewFromSearch(search: string): ViewId {
 
 export function stepFromSearch(search: string): number {
   const step = Number(new URLSearchParams(search).get("step3d"));
-  return Number.isInteger(step) && step >= 1 && step <= PASOS.length ? step - 1 : 0;
+  return Number.isInteger(step) && step >= 1 && step <= STEPS.length ? step - 1 : 0;
 }
 
 /** Link to a view that keeps the other query parameters (zone, step3d, inventory…). */

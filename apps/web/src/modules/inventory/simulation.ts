@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Accion, EstadoSimulado } from "../../../../../supabase/functions/_shared/modules/inventory/simulation/state";
-import type { Paso } from "../../demo/scenarios/libera";
+import type { Step } from "../../demo/scenarios/libera";
 
 const url = "http://127.0.0.1:8787/inventory";
 export const admiteSimulacion = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -54,16 +54,16 @@ export function indicador(e: EstadoSimulado | null) {
   return { estado, mensaje } as const;
 }
 
-export function escenaBodega(e: EstadoSimulado): Paso {
+export function escenaBodega(e: EstadoSimulado): Step {
   const { mensaje } = indicador(e);
   const recepcion = ["descarga", "parcial", "cubierta"].includes(e.fase);
   return {
-    chip: "Simulación", titulo: "Bodega · Losa P4", ve: "", hace: mensaje,
+    chip: "Simulación", title: "Bodega · Losa P4", observation: "", action: mensaje,
     // Limitar la geometría si se registra un despacho excepcionalmente grande.
     stock: Math.min(e.stock, 120),
-    zonas: ["bod", "acA", "p4"], burbuja: ["acA", mensaje],
-    pines: [["p4", e.faltan ? `Faltan ${e.faltan}` : "Material cubierto", mensaje, e.faltan ? "r" : "g"]],
-    flujos: recepcion ? [["acc", "acA", "Guía confirmada", "#4adea6"]]
+    zones: ["bod", "acA", "p4"], bubble: ["acA", mensaje],
+    pins: [["p4", e.faltan ? `Faltan ${e.faltan}` : "Material cubierto", mensaje, e.faltan ? "r" : "g"]],
+    flows: recepcion ? [["acc", "acA", "Guía confirmada", "#4adea6"]]
       : e.observada ? [["acA", "bod", "Por verificar", "#ffc05a"]]
       : e.borrador ? [["bod", "ofi", "Para firma", "#ffc05a"]] : [],
   };

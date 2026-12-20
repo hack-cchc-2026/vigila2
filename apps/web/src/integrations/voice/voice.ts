@@ -1,7 +1,7 @@
-// Voz en el navegador: dictado (Web Speech API) y lectura en voz alta (speechSynthesis). Sin claves.
-// El dictado funciona en Chrome y Edge (usa el servicio del navegador); en otros, se escribe.
+// Browser voice: dictation (Web Speech API) and read-aloud (speechSynthesis). No keys.
+// Dictation works in Chrome and Edge (it uses the browser service); elsewhere, the person types.
 
-type Reconocedor = {
+type Recognizer = {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
@@ -12,40 +12,40 @@ type Reconocedor = {
   onend: (() => void) | null;
 };
 
-const Clase = (globalThis as unknown as { SpeechRecognition?: new () => Reconocedor; webkitSpeechRecognition?: new () => Reconocedor })
-  .SpeechRecognition ?? (globalThis as unknown as { webkitSpeechRecognition?: new () => Reconocedor }).webkitSpeechRecognition;
+const RecognitionApi = (globalThis as unknown as { SpeechRecognition?: new () => Recognizer; webkitSpeechRecognition?: new () => Recognizer })
+  .SpeechRecognition ?? (globalThis as unknown as { webkitSpeechRecognition?: new () => Recognizer }).webkitSpeechRecognition;
 
-export const hayDictado = !!Clase;
+export const canDictate = !!RecognitionApi;
 
-/** Empieza a escuchar; devuelve una función para terminar. Llama a `parcial` mientras hablas y a `final` al soltar. */
-export function escuchar(parcial: (t: string) => void, final: (t: string) => void, error: (m: string) => void): () => void {
-  if (!Clase) {
+/** Starts listening; returns a function to stop. Calls `partial` while the person speaks and `final` on release. */
+export function listen(partial: (t: string) => void, final: (t: string) => void, error: (m: string) => void): () => void {
+  if (!RecognitionApi) {
     error("Este navegador no dicta. Usa Chrome o Edge, o escribe la pregunta.");
     return () => {};
   }
-  const r = new Clase();
+  const r = new RecognitionApi();
   r.lang = "es-CL";
   r.interimResults = true;
   r.continuous = true;
-  let texto = "";
+  let text = "";
   r.onresult = (e) => {
-    texto = Array.from(e.results).map((x) => x[0].transcript).join(" ").trim();
-    parcial(texto);
+    text = Array.from(e.results).map((x) => x[0].transcript).join(" ").trim();
+    partial(text);
   };
   r.onerror = (e) => error(e.error === "not-allowed" ? "Sin permiso para el micrófono." : `Dictado: ${e.error}`);
-  r.onend = () => final(texto);
+  r.onend = () => final(text);
   r.start();
   return () => r.stop();
 }
 
-export function hablar(texto: string) {
+export function speak(text: string) {
   if (!("speechSynthesis" in globalThis)) return;
   speechSynthesis.cancel();
-  const limpio = texto.replace(/[•📋🟢🟡🔴✅✍️🧱⏸✎✔]/gu, "").replace(/\n+/g, ". ");
-  const u = new SpeechSynthesisUtterance(limpio);
+  const clean = text.replace(/[•📋🟢🟡🔴✅✍️🧱⏸✎✔]/gu, "").replace(/\n+/g, ". ");
+  const u = new SpeechSynthesisUtterance(clean);
   u.lang = "es-CL";
-  const voz = speechSynthesis.getVoices().find((v) => v.lang.startsWith("es"));
-  if (voz) u.voice = voz;
+  const voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith("es"));
+  if (voice) u.voice = voice;
   u.rate = 1.05;
   speechSynthesis.speak(u);
 }
