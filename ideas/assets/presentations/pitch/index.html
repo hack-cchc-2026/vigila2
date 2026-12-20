@@ -30,6 +30,24 @@ p.sub{font-size:clamp(16px,1.9vw,30px);color:var(--mute);max-width:46ch;line-hei
 .wsp h1{font-size:clamp(28px,4vw,66px)}
 .wsp .two{grid-template-columns:1.3fr 1fr}
 .phone{max-height:78vh;width:auto;max-width:100%;justify-self:center;border-radius:8px;border:1px solid var(--base3);box-shadow:0 18px 50px rgba(54,42,238,.18)}
+.cover{background:radial-gradient(60vw 60vw at 88% 12%,rgba(255,255,255,.16),transparent 60%),radial-gradient(40vw 40vw at 5% 100%,rgba(30,27,58,.35),transparent 65%),linear-gradient(135deg,var(--pri),var(--sec));padding-top:5vh;overflow:hidden}
+.cover .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:4vw;align-items:center;flex:1;min-height:0}
+.cover .copy{display:grid;gap:3vh;align-content:center}
+.cover .pill{justify-self:start;font-size:clamp(11px,1.05vw,16px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:.6em 1em}
+.cover h1{font-size:clamp(38px,5.9vw,100px);line-height:1.02;max-width:11ch;letter-spacing:-.03em}
+.cover h1 em{color:#FFD23F;text-decoration:none}
+.cover p.sub{font-size:clamp(16px,1.75vw,28px);max-width:30ch;color:#fff;font-weight:500}
+.cover .steps{display:flex;flex-wrap:wrap;gap:.8vw}
+.cover .steps span{display:flex;align-items:center;gap:.6em;background:#fff;color:var(--ink);font-weight:700;font-size:clamp(13px,1.25vw,20px);border-radius:6px;padding:.6em 1em}
+.cover .steps b{display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--pri);color:#fff;font-size:.8em}
+.cover .foot{font-size:clamp(11px,1vw,15px);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#D9D5FF}
+.cover .hero{position:relative;align-self:center}
+.cover .hero img{width:112%;max-width:none;display:block;border-radius:10px;border:4px solid rgba(255,255,255,.9);box-shadow:0 40px 90px rgba(15,10,60,.55);transform:perspective(1400px) rotateY(-14deg) rotateX(4deg) rotate(1deg);transform-origin:left center}
+.cover .float{position:absolute;background:#fff;color:var(--ink);border-radius:8px;padding:1.4vh 1.2vw;box-shadow:0 18px 40px rgba(15,10,60,.4);font-weight:600;font-size:clamp(11px,1.05vw,16px);line-height:1.25}
+.cover .float strong{display:block;font-size:clamp(18px,2.1vw,34px);font-weight:800;line-height:1.05}
+.cover .alert{left:-3vw;top:-5vh}.cover .alert strong{color:var(--err)}
+.cover .sign{right:-1vw;bottom:-5vh;background:var(--ok);color:#fff}
+@media (max-width:820px){.cover .grid{grid-template-columns:1fr}.cover .hero{display:none}}
 .logo{display:inline-grid;place-items:center;width:clamp(44px,4.4vw,72px);aspect-ratio:1;border-radius:8px;background:#fff;color:var(--pri);font-weight:800;font-size:clamp(18px,1.9vw,30px)}
 .brand{display:flex;align-items:center;gap:1vw;font-size:clamp(20px,2.2vw,36px);font-weight:800}
 figure{margin:0}
@@ -65,10 +83,22 @@ body.on-dark .controls,body.on-dark .controls a{color:#fff}
 <body>
 <main>
 
-<section class="slide dark active" aria-label="Portada">
+<section class="slide dark cover active" aria-label="Portada">
   <div class="brand"><span class="logo">V2</span>Vigila2</div>
-  <h1>Las obras no se atrasan por falta de datos. Se atrasan porque <em>nadie los cruza a tiempo.</em></h1>
-  <p class="sub">Agentes de IA para la obra · Hack CChC 2026 · Track 02</p>
+  <div class="grid">
+    <div class="copy">
+      <span class="pill">Agentes de IA para la obra</span>
+      <h1>Tu obra te avisa <em>antes de detenerse.</em></h1>
+      <p class="sub">Cruza bodega, programa y avisos, y te deja la decisión lista para firmar.</p>
+      <div class="steps"><span><b>1</b>Habla</span><span><b>2</b>Saca una foto</span><span><b>3</b>Firma</span></div>
+    </div>
+    <div class="hero" aria-hidden="true">
+      <img src="../../screenshots/view-3d.png" alt="">
+      <div class="float alert"><strong>Faltan 20 planchas</strong>Tabiquería piso 3 · hay 100 de 120</div>
+      <div class="float sign"><strong>Propuesta lista</strong>Solo falta tu firma</div>
+    </div>
+  </div>
+  <p class="foot">Hack CChC 2026 · Track 02 · datos de demostración ficticios</p>
 </section>
 
 <section class="slide" aria-label="La curva de MacLeamy">
