@@ -83,7 +83,7 @@ aside { display: flex; flex-direction: column; gap: 14px; }
 .lucide { width: 1.2em; height: 1.2em; stroke-width: 1.75; vertical-align: -0.22em; flex-shrink: 0; }
 .lucide.punto { width: .7em; height: .7em; fill: currentColor; stroke: none; vertical-align: 0; }
 .tono-ok { color: var(--color-success); }
-.tono-riesgo { color: var(--color-warning); }
+.tono-riesgo { color: color-mix(in oklab, var(--color-warning) 70%, black); }
 .tono-error { color: var(--color-error); }
 .tono-apagado { color: color-mix(in oklab, var(--color-base-content) 40%, transparent); }
 .mapa .icono { width: 1.4px; height: 1.4px; stroke-width: 2; color: var(--ink); }

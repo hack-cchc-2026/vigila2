@@ -43,7 +43,7 @@ export function WhatsApp({ paso, firmados }: { paso: number; firmados: Record<nu
           <div key={i} className={`dui-chat ${m.de === "yo" ? "dui-chat-end" : "dui-chat-start"}`}>
             {m.voz && <span className="wa-voz"><Mic /> nota de voz · transcrita</span>}
             <p className={`dui-chat-bubble ${m.de === "yo" ? "dui-chat-bubble-primary" : ""}`}>{m.texto}</p>
-            <small className="dui-chat-footer">{m.hora}{m.de === "yo" && <> <CheckCheck /></>}</small>
+            <small className="dui-chat-footer">{m.hora}{m.de === "yo" && <> <CheckCheck /><span className="sr-only">entregado</span></>}</small>
           </div>
         ))}
         {oyendo && <div className="dui-chat dui-chat-end wa-grabando"><span className="wa-voz"><Mic /> grabando…</span><p className="dui-chat-bubble dui-chat-bubble-primary">{parcial || "…"}</p></div>}

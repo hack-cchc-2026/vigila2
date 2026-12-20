@@ -96,7 +96,7 @@ El **apoyo** revisa los PR del módulo y lo cubre si el principal no está.
 | Ajustar | `_shared/contracts/mission.ts` | Quitar los dos agentes del enum y del mapa de rutas (§5.4) |
 | Ajustar | `_shared/modules/case-management/orchestration/router.ts` | `stockpile_photo` → `inventory` (o retirar el disparador) |
 | Ajustar | `.../orchestration/graph_test.ts` | «Una pregunta no abre aprobación» con una pregunta de `inventory` o `case-management` |
-| Ajustar | `AGENTS.md` · `REMATCH.md` · `.skills/` · `.agents/roles/` · `ideas/` | Tres módulos, cinco rutas, sin `?sender` ni `?scanner` |
+| Ajustar | `AGENTS.md` · `REMATCH.md` · `.skills/` · `.agents/roles/` · `ideas/` | Tres módulos, seis rutas, sin `?sender` ni `?scanner` |
 
 Migraciones y `seed.sql` no nombran a los agentes retirados: no requieren cambio.
 
