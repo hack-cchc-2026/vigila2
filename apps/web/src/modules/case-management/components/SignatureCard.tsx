@@ -1,3 +1,4 @@
+import { PenLine } from "lucide-react";
 import type { Aprobacion } from "../types";
 
 export function SignatureCard({
@@ -12,7 +13,7 @@ export function SignatureCard({
   return (
     <div className="dui-card tarjeta firma bg-base-100 shadow-sm">
       <div className="dui-card-body">
-      <div className="kicker">✍️ Para firmar · jefe de obra</div>
+      <div className="kicker"><PenLine /> Para firmar · jefe de obra</div>
       <p className="texto">{approval.summary}</p>
       <div className="opciones">
         <button className="dui-btn dui-btn-success" onClick={() => onDecide("aprobada")} disabled={live}>Firmar</button>

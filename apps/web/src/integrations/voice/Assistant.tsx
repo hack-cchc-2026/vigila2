@@ -1,5 +1,6 @@
 // Botón mágico de voz: mantén presionado, habla, suelta. El agente responde en texto y en voz alta.
 import { useRef, useState } from "react";
+import { Mic, Volume2, VolumeX, X } from "lucide-react";
 import { escuchar, hablar, hayDictado } from "./voice";
 import "./voice.css";
 
@@ -33,10 +34,10 @@ export function Asistente({ responder }: { responder: (pregunta: string) => stri
     <div className="asistente">
       {(pregunta || respuesta || error) && (
         <div className="asis-globo">
-          {pregunta && <p className="asis-q">🎙 {pregunta}</p>}
+          {pregunta && <p className="asis-q"><Mic /> {pregunta}</p>}
           {respuesta && !oyendo && <p className="asis-r">{respuesta}</p>}
           {error && <p className="asis-err">{error}</p>}
-          <button className="asis-x" onClick={() => { setPregunta(""); setRespuesta(""); setError(""); speechSynthesis?.cancel(); }} aria-label="Cerrar">✕</button>
+          <button className="asis-x" onClick={() => { setPregunta(""); setRespuesta(""); setError(""); speechSynthesis?.cancel(); }} aria-label="Cerrar"><X /></button>
         </div>
       )}
       <div className="asis-barra">
@@ -48,12 +49,12 @@ export function Asistente({ responder }: { responder: (pregunta: string) => stri
           disabled={!hayDictado}
           title={hayDictado ? "Mantén presionado y habla" : "Dictado no disponible en este navegador"}
         >
-          {oyendo ? "Escuchando… suelta para preguntar" : "🎙 Mantén y pregunta"}
+          {oyendo ? "Escuchando… suelta para preguntar" : <><Mic /> Mantén y pregunta</>}
         </button>
         <form onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); contestar(String(f.get("q") ?? "")); e.currentTarget.reset(); }}>
           <input name="q" placeholder="o escribe: ¿cómo vamos?" autoComplete="off" />
         </form>
-        <button className={`asis-voz ${enVoz ? "on" : ""}`} onClick={() => setEnVoz(!enVoz)} title="Leer la respuesta en voz alta">{enVoz ? "🔊" : "🔇"}</button>
+        <button className={`asis-voz ${enVoz ? "on" : ""}`} onClick={() => setEnVoz(!enVoz)} title="Leer la respuesta en voz alta" aria-label="Leer la respuesta en voz alta" aria-pressed={enVoz}>{enVoz ? <Volume2 /> : <VolumeX />}</button>
       </div>
     </div>
   );

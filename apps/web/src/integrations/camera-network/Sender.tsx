@@ -2,6 +2,7 @@
 // YOLO corre en este equipo; lo que sale ya va anotado y con las personas difuminadas.
 // La cámara en sí vive en emisora.ts (la misma que usa el notebook desde el mapa).
 import { useEffect, useRef } from "react";
+import { EyeOff } from "lucide-react";
 import { PUNTOS, redDisponible, type CamaraId } from "./cameras";
 import { anunciarse, apagarLocal, encenderLocal, lienzoLocal, NOMBRE, useCamaraLocal, type CamaraLocal } from "./sender-client";
 import "./network.css";
@@ -86,7 +87,7 @@ function Transmision({ local }: { local: CamaraLocal }) {
         {local.conteo.map(([n, c]) => (
           <p key={n}><span>{n}</span><b>{c}</b></p>
         ))}
-        {local.personas > 0 && <p className="em-priv">👤 Hay personas en el cuadro: van difuminadas y no se cuentan</p>}
+        {local.personas > 0 && <p className="em-priv"><EyeOff /> Hay personas en el cuadro: van difuminadas y no se cuentan</p>}
       </div>
       {local.fase === "error" && (
         <button className="em-encender" onClick={() => void encenderLocal(punto.id)}>Encender la cámara</button>

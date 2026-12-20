@@ -1,5 +1,6 @@
 // Dashboard de la semana (historia de Libera, datos ficticios) + WhatsApp de la obra simulado.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { CircleCheck, CirclePause, OctagonX, PenLine, TriangleAlert, Volume2 } from "lucide-react";
 import { PASOS, PEDIDO_CEMENTO, SEMANA, ZONAS, parosHasta } from "../demo/scenarios/libera";
 import type { EstadoHistoria } from "../modules/site-monitoring";
 import { informeDelDia } from "../modules/case-management";
@@ -49,16 +50,16 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
             <select className="dui-select" value={paso} onChange={(e) => setPaso(Number(e.target.value))} aria-label="Momento de la semana">
               {PASOS.map((q, i) => <option key={q.chip} value={i}>{i + 1} · {q.chip}</option>)}
             </select>
-            <button className="dui-btn dui-btn-primary" onClick={() => hablar(informeDelDia(paso, firmados))}>🔊 Escuchar informe</button>
+            <button className="dui-btn dui-btn-primary" onClick={() => hablar(informeDelDia(paso, firmados))}><Volume2 /> Escuchar informe</button>
           </div>
         </header>
 
         <section className="dui-stats dash-kpis shadow">
           <Kpi valor={`${r.liberadas}/${r.total}`} etiqueta="restricciones liberadas" detalle={`${Math.round((r.liberadas / r.total) * 100)} %`} />
-          <Kpi valor={String(r.vencidas)} etiqueta="vencidas" estado={r.vencidas ? "⛔" : "✅"} />
-          <Kpi valor={`${hhAbiertas}`} etiqueta="HH detenidas abiertas" detalle={`${hhTotal} HH en la semana`} estado={hhAbiertas ? "⏸" : "✅"} />
-          <Kpi valor={`${bodega.pendiente ? "≈" : ""}${p.consumido ? PEDIDO_CEMENTO : p.stock}/${PEDIDO_CEMENTO}`} etiqueta="sacos cemento losa P4" estado={bodega.faltan ? "⚠️" : "✅"} detalle={bodega.mensaje} />
-          <Kpi valor={String(pendientes)} etiqueta="por firmar" estado={pendientes ? "✍️" : "✅"} />
+          <Kpi valor={String(r.vencidas)} etiqueta="vencidas" estado={r.vencidas ? <OctagonX className="tono-error" /> : OK} />
+          <Kpi valor={`${hhAbiertas}`} etiqueta="HH detenidas abiertas" detalle={`${hhTotal} HH en la semana`} estado={hhAbiertas ? <CirclePause className="tono-riesgo" /> : OK} />
+          <Kpi valor={`${bodega.pendiente ? "≈" : ""}${p.consumido ? PEDIDO_CEMENTO : p.stock}/${PEDIDO_CEMENTO}`} etiqueta="sacos cemento losa P4" estado={bodega.faltan ? <TriangleAlert className="tono-riesgo" /> : OK} detalle={bodega.mensaje} />
+          <Kpi valor={String(pendientes)} etiqueta="por firmar" estado={pendientes ? <PenLine className="tono-riesgo" /> : OK} />
           <Kpi valor={cerrada ? `${SEMANA.ppcCierre.valor} %` : "en curso"} etiqueta="PPC de la semana" detalle={cerrada ? `+${SEMANA.ppcCierre.valor - SEMANA.ppc[SEMANA.ppc.length - 1].valor} pts vs S22` : "se calcula al cierre"} />
         </section>
 
@@ -103,7 +104,7 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
                     <span className="hb-nom">{x.zona.nombre.split(" · ")[0]}</span>
                     <span className="hb-pista"><i style={{ width: `${(x.hh / maxHH) * 100}%`, background: SERIE }} /></span>
                     <b>{x.hh}</b>
-                    <em className={x.abierto ? "abierto" : ""}>{x.abierto ? "⏸ abierto" : "✔ resuelto"}</em>
+                    <em className={x.abierto ? "abierto" : ""}>{x.abierto ? <><CirclePause /> abierto</> : <><CircleCheck /> resuelto</>}</em>
                   </div>
                 ))}
                 <p className="dash-nota">El paro de la losa P4 no aparece: es el que el agente evitó.</p>
@@ -121,17 +122,17 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
             ) : (
               <>
                 <div className="dash-seg">
-                  {([["liberadas", "✔ Liberadas", r.liberadas], ["enRiesgo", "⚠ En riesgo", r.enRiesgo], ["vencidas", "⛔ Vencidas", r.vencidas]] as const).map(([k, et, n]) =>
+                  {([["liberadas", "Liberadas", r.liberadas], ["enRiesgo", "En riesgo", r.enRiesgo], ["vencidas", "Vencidas", r.vencidas]] as const).map(([k, et, n]) =>
                     n > 0 && (
-                      <i key={k} style={{ flex: n, background: ESTADO[k] }} onMouseMove={(e) => mover(e, `${et.slice(2)}: ${n}`)} onMouseLeave={() => setTip(null)}>
+                      <i key={k} style={{ flex: n, background: ESTADO[k] }} onMouseMove={(e) => mover(e, `${et}: ${n}`)} onMouseLeave={() => setTip(null)}>
                         <span style={{ color: k === "enRiesgo" ? "#0b0b0b" : "#fff" }}>{n}</span>
                       </i>
                     ))}
                 </div>
                 <div className="dash-leyenda">
-                  <span><i style={{ background: ESTADO.liberadas }} />✔ Liberadas</span>
-                  <span><i style={{ background: ESTADO.enRiesgo }} />⚠ En riesgo</span>
-                  <span><i style={{ background: ESTADO.vencidas }} />⛔ Vencidas</span>
+                  <span><i style={{ background: ESTADO.liberadas }} /><CircleCheck /> Liberadas</span>
+                  <span><i style={{ background: ESTADO.enRiesgo }} /><TriangleAlert /> En riesgo</span>
+                  <span><i style={{ background: ESTADO.vencidas }} /><OctagonX /> Vencidas</span>
                 </div>
               </>
             )}
@@ -145,7 +146,9 @@ export function Dashboard({ paso, setPaso, firmados }: EstadoHistoria) {
   );
 }
 
-function Kpi({ valor, etiqueta, detalle, estado }: { valor: string; etiqueta: string; detalle?: string; estado?: string }) {
+const OK = <CircleCheck className="tono-ok" />;
+
+function Kpi({ valor, etiqueta, detalle, estado }: { valor: string; etiqueta: string; detalle?: string; estado?: ReactNode }) {
   return (
     <div className="dui-stat kpi">
       <div className="dui-stat-value">{estado && <span>{estado}</span>}{valor}</div>

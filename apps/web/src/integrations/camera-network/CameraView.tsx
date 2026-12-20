@@ -1,6 +1,7 @@
 // Vista previa de una cámara de la red (al hacer clic en su miniatura del mapa) y muro con todas.
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+import { Camera, Check, Circle, Hourglass, Laptop, Lock, Radar, Square, TriangleAlert, Video, Wifi, X } from "lucide-react";
 import { apagar, encender, enlazar, material, PUNTOS, type CamaraId, type Cuadro, type Equipo, type EstadoRed } from "./cameras";
 import { apagarLocal, encenderLocal, idEquipo, lienzoLocal, useCamaraLocal } from "./sender-client";
 import "../../modules/site-monitoring/cameras/camera.css";
@@ -67,17 +68,17 @@ function CamaraPropia({ id }: { id: CamaraId }) {
   if (aqui && local.fase === "transmitiendo") {
     return (
       <>
-        <p className="red-propia vivo">🔴 Este equipo transmite aquí. Sigue en vivo en el mapa aunque cierres esta ventana.</p>
-        <button className="sec3d" onClick={apagarLocal}>⏹ Apagar la cámara de este equipo</button>
+        <p className="red-propia vivo"><Circle className="punto tono-error" /> Este equipo transmite aquí. Sigue en vivo en el mapa aunque cierres esta ventana.</p>
+        <button className="sec3d" onClick={apagarLocal}><Square /> Apagar la cámara de este equipo</button>
       </>
     );
   }
-  if (aqui && (local.fase === "permiso" || local.fase === "cargando")) return <p className="red-propia">⏳ {local.mensaje}</p>;
+  if (aqui && (local.fase === "permiso" || local.fase === "cargando")) return <p className="red-propia"><Hourglass /> {local.mensaje}</p>;
   return (
     <>
-      {aqui && local.fase === "error" && <p className="red-propia error">⚠️ {local.mensaje}</p>}
+      {aqui && local.fase === "error" && <p className="red-propia error"><TriangleAlert /> {local.mensaje}</p>}
       <button className="sec3d" onClick={() => void encenderLocal(id)}>
-        🎥 {local.fase === "transmitiendo" ? `Traer aquí la cámara de este equipo (está en ${titulo(local.cam!)})` : "Usar la cámara de este equipo"}
+        <Video /> {local.fase === "transmitiendo" ? `Traer aquí la cámara de este equipo (está en ${titulo(local.cam!)})` : "Usar la cámara de este equipo"}
       </button>
     </>
   );
@@ -98,9 +99,9 @@ export function VistaCamara({ id, red, cerrar, probar }: { id: CamaraId; red: Re
         <header>
           <div>
             <div className="m3d-kicker">{vivo ? "● EN VIVO" : c ? `Sin señal · último cuadro ${hace(c.t)}` : "Sin cámara conectada"}</div>
-            <b>📷 {punto.titulo}</b>
+            <b><Camera /> {punto.titulo}</b>
           </div>
-          <button className="cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="cerrar" onClick={cerrar} aria-label="Cerrar"><X /></button>
         </header>
         <div className="red-vista">
           <div className="img">
@@ -128,14 +129,14 @@ export function VistaCamara({ id, red, cerrar, probar }: { id: CamaraId; red: Re
                 const k = vistos.get(n) ?? 0;
                 return (
                   <div key={n} className={`m ${k ? "visto" : ""}`}>
-                    <b><span>{k ? "✔" : "○"} {n}</span><span>{k ? `${k} a la vista` : "—"}</span></b>
+                    <b><span>{k ? <Check /> : <Circle />} {n}</span><span>{k ? `${k} a la vista` : "—"}</span></b>
                     {m?.item && <small>Presupuesto {m.item}{m.estimado ? ` · obra completa: ${m.estimado}` : ""}</small>}
                   </div>
                 );
               })}
               {extra.map((n) => (
                 <div key={n} className="m visto">
-                  <b><span>✔ {n}</span><span>{vistos.get(n)} a la vista</span></b>
+                  <b><span><Check /> {n}</span><span>{vistos.get(n)} a la vista</span></b>
                   <small>No se esperaba en este punto</small>
                 </div>
               ))}
@@ -161,7 +162,7 @@ function EsteEquipo({ red }: { red: Red }) {
   return (
     <div className="fila propia">
       <div>
-        <b>{encendida ? "🔴" : "💻"} Este equipo</b>
+        <b>{encendida ? <Circle className="punto tono-error" /> : <Laptop />} Este equipo</b>
         <span>{local.fase === "transmitiendo" ? `transmitiendo en ${titulo(local.cam!)}` : local.fase === "apagada" ? "cámara apagada" : local.mensaje}</span>
       </div>
       <select value={punto} onChange={(ev) => setEleccion(ev.target.value as CamaraId)} aria-label="Punto para la cámara de este equipo">
@@ -186,12 +187,12 @@ function Equipos({ red }: { red: Red }) {
   const punto = (e: Equipo) => eleccion[e.id] ?? e.cam ?? libre();
   return (
     <div className="equipos">
-      <h4>📡 Equipos en la WiFi · {otros.length + 1}</h4>
+      <h4><Radar /> Equipos en la WiFi · {otros.length + 1}</h4>
       <EsteEquipo red={red} />
       {otros.map((e) => (
         <div key={`${e.sede ?? ""}/${e.id}`} className="fila">
           <div>
-            <b>{e.cam ? "🔴" : "🟢"} {e.nombre}</b>
+            <b><Circle className={`punto ${e.cam ? "tono-error" : "tono-ok"}`} /><span className="sr-only">{e.cam ? "Transmitiendo:" : "Conectado:"}</span> {e.nombre}</b>
             <span>
               {origen(e)} · {e.cam ? `transmitiendo en ${titulo(e.cam)}` : "en espera"}
               {!e.cam && !e.permiso && " · la primera vez pide permiso en ese equipo"}
@@ -221,7 +222,7 @@ function Notebooks({ red }: { red: Red }) {
   if (!red.abierta) {
     return (
       <div className="notebooks aviso">
-        <h4>🔒 Esta red de cámaras es solo de este notebook</h4>
+        <h4><Lock /> Esta red de cámaras es solo de este notebook</h4>
         <p>El servidor corre con <code>npm run dev</code>: nadie más en la WiFi puede entrar ni ver tus cámaras, y tú no ves las de ellos. Ciérralo y corre <code>npm run camaras</code>. Cada notebook que haga lo mismo en esta WiFi se enlaza solo.</p>
       </div>
     );
@@ -229,11 +230,11 @@ function Notebooks({ red }: { red: Red }) {
   const enlazados = red.notebooks.filter((n) => n.enlazado).length;
   return (
     <div className="notebooks">
-      <h4>🛜 Notebooks enlazados en esta WiFi · {enlazados + 1}</h4>
-      <p>💻 <b>{red.notebook}</b> · este</p>
+      <h4><Wifi /> Notebooks enlazados en esta WiFi · {enlazados + 1}</h4>
+      <p><Laptop /> <b>{red.notebook}</b> · este</p>
       {red.notebooks.map((n) => (
         <p key={n.id}>
-          {n.enlazado ? "🟢" : "🟡"} <b>{n.nombre}</b>{n.direccion ? ` · ${n.direccion}` : ""} ·{" "}
+          <Circle className={`punto ${n.enlazado ? "tono-ok" : "tono-riesgo"}`} /><span className="sr-only">{n.enlazado ? "Enlazado:" : "Sin enlazar:"}</span> <b>{n.nombre}</b>{n.direccion ? ` · ${n.direccion}` : ""} ·{" "}
           {n.enlazado ? `enlazado · ${n.equipos} equipo${n.equipos === 1 ? "" : "s"}${n.direccion ? "" : " · a través de otro notebook"}` : "lo veo pero no logro conectar: su firewall no deja entrar a Node"}
         </p>
       ))}
@@ -255,9 +256,9 @@ export function MuroCamaras({ red, cerrar, abrir }: { red: Red; cerrar: () => vo
         <header>
           <div>
             <div className="m3d-kicker">{conectadas} de {PUNTOS.length} en vivo</div>
-            <b>🎥 Cámaras de la obra</b>
+            <b><Video /> Cámaras de la obra</b>
           </div>
-          <button className="cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="cerrar" onClick={cerrar} aria-label="Cerrar"><X /></button>
         </header>
         <div className="muro">
           {PUNTOS.map((p) => {
@@ -267,7 +268,7 @@ export function MuroCamaras({ red, cerrar, abrir }: { red: Red; cerrar: () => vo
               <button key={p.id} className="celda" onClick={() => abrir(p.id)}>
                 <div className="mini" style={c ? { backgroundImage: `url(${c.img})` } : undefined}>{!c && "sin señal"}</div>
                 <div className="pie">
-                  <b>{vivo ? "🔴" : "⚪"} {p.titulo}</b>
+                  <b><Circle className={`punto ${vivo ? "tono-error" : "tono-apagado"}`} /><span className="sr-only">{vivo ? "En vivo:" : "Sin señal:"}</span> {p.titulo}</b>
                   <span>{c ? `${c.equipo} · ${origen(c)} · ${c.conteo.map(([n, k]) => `${k} ${n}`).join(", ") || "sin materiales"}` : "sin equipo conectado"}</span>
                 </div>
               </button>

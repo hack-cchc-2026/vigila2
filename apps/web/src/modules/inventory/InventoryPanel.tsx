@@ -1,17 +1,10 @@
 import { useEffect, useState } from "react";
+import { Warehouse } from "lucide-react";
 import { supabase } from "../../shared/site-data";
 import { BodegaObra } from "./SiteInventory";
 import type { EstadoBodega } from "./availability";
 import { PEDIDO_CEMENTO } from "../../demo/scenarios/libera";
 import "./inventory.css";
-
-function IconoBodega() {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
-      <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4" />
-    </svg>
-  );
-}
 
 type Props = { b: EstadoBodega; consumido?: boolean; confirmar: () => void; abrir?: () => void };
 
@@ -48,7 +41,7 @@ export function PanelBodega({ b, consumido, confirmar, abrir }: Props) {
   const estado = b.pendiente ? `Faltarían ${b.faltan} sacos` : b.faltan ? `Faltan ${b.faltan} sacos` : "Meta cubierta";
   const titulo = (
     <span className="bod-fila">
-      <span className="bod-titulo"><IconoBodega /> Bodega <small>{verObra ? "Obra" : "Demo"}</small></span>
+      <span className="bod-titulo"><Warehouse /> Bodega <small>{verObra ? "Obra" : "Demo"}</small></span>
       {abrir && <span className="bod-enlace">Detalle <span aria-hidden="true">→</span></span>}
     </span>
   );

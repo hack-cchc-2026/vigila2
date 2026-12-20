@@ -1,5 +1,6 @@
 // Ventana de cámara en vivo con YOLO: webcam (o un video/foto subido) → detecciones en tiempo real.
 import { useEffect, useRef, useState } from "react";
+import { Camera, EyeOff, Send, Upload, Video, X } from "lucide-react";
 import { cargarModelo, contar, detectar, dibujar, esPersona, type Deteccion } from "./yolo";
 import "./camera.css";
 
@@ -88,10 +89,10 @@ export function CamaraYolo({ titulo, cerrar, fuenteInicial }: { titulo: string; 
       <div className="modal cam" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={titulo}>
         <header>
           <div>
-            <div className="m3d-kicker">📷 {titulo}</div>
+            <div className="m3d-kicker"><Camera /> {titulo}</div>
             <b>Detección YOLO en tiempo real</b>
           </div>
-          <button className="dui-btn dui-btn-ghost dui-btn-sm cerrar" onClick={cerrar} aria-label="Cerrar">✕</button>
+          <button className="dui-btn dui-btn-ghost dui-btn-sm cerrar" onClick={cerrar} aria-label="Cerrar"><X /></button>
         </header>
 
         <div className="cam-cuerpo">
@@ -112,12 +113,12 @@ export function CamaraYolo({ titulo, cerrar, fuenteInicial }: { titulo: string; 
               <div className="m3d-kicker">Lo que ve</div>
               {conteo.length === 0 && <p className="gris3d">Nada detectado todavía.</p>}
               {conteo.map(([n, c]) => <p key={n}><span>{n}</span><b>{c}</b></p>)}
-              {personas > 0 && <p className="privado">👤 Hay personas en el cuadro: van difuminadas y no se cuentan</p>}
+              {personas > 0 && <p className="privado"><EyeOff /> Hay personas en el cuadro: van difuminadas y no se cuentan</p>}
             </div>
             <div className="cam-acciones">
-              <button className="dui-btn" onClick={() => setFuente({ tipo: "camara" })}>🎥 Cámara en vivo</button>
-              <label className="boton-sec">⬆ Subir foto o video<input type="file" accept="image/*,video/*" hidden onChange={(e) => subir(e.target.files?.[0])} /></label>
-              <button className="dui-btn dui-btn-success ok" onClick={() => setEnviado(true)} disabled={!dets.length}>📸 Enviar al Vigía</button>
+              <button className="dui-btn" onClick={() => setFuente({ tipo: "camara" })}><Video /> Cámara en vivo</button>
+              <label className="boton-sec"><Upload /> Subir foto o video<input type="file" accept="image/*,video/*" hidden onChange={(e) => subir(e.target.files?.[0])} /></label>
+              <button className="dui-btn dui-btn-success ok" onClick={() => setEnviado(true)} disabled={!dets.length}><Send /> Enviar al Vigía</button>
               {enviado && <p className="nota3d">Listo: queda como evento <code>foto_acopio</code> con el conteo y la foto de evidencia (en demo no se guarda).</p>}
             </div>
             <p className="nota3d">Modelo genérico YOLOv8n (80 clases COCO). Para sacos, pallets y fierro se entrena un YOLO propio con fotos de la obra. La cámara encuadra material: las personas se difuminan.</p>

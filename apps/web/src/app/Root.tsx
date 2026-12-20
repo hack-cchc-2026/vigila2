@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from "react";
+import { Box, LayoutDashboard, Map } from "lucide-react";
 import App from "./SiteView";
 import { IndicadorCamara } from "../integrations/camera-network/CameraIndicator";
 
@@ -27,9 +28,9 @@ export default function Raiz() {
       <nav className="vistas" data-theme="vigila2-noche">
         <div role="tablist" className="dui-tabs dui-tabs-box">
           {([
-            ["2d", "🗺️ Mapa 2D · Vigía"],
-            ["3d", "🧊 Mapa 3D · Libera"],
-            ["dashboard", "📊 Dashboard + WhatsApp"],
+            ["2d", <><Map /> Mapa 2D · Vigía</>],
+            ["3d", <><Box /> Mapa 3D · Libera</>],
+            ["dashboard", <><LayoutDashboard /> Dashboard + WhatsApp</>],
           ] as const).map(([id, texto]) => (
             <button key={id} role="tab" className={`dui-tab ${vista === id ? "dui-tab-active" : ""}`} onClick={() => cambiar(id)}>{texto}</button>
           ))}
