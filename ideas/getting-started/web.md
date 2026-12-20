@@ -6,7 +6,7 @@ npm install
 npm run dev            # http://localhost:5173
 ```
 
-Flujos de usuario de cada vista y módulo: [`ideas/ux/`](../ux/index.md).
+Se navega desde el sidebar; además de las vistas de abajo están `?view=cases`, `inventory`, `planning`, `operations` y `simulation`. Flujos de usuario de cada vista y módulo: [`ideas/ux/`](../ux/index.md).
 
 | Modo | Cómo |
 |---|---|

@@ -48,7 +48,7 @@ Detalle de pantallas: [`views/map-2d.md`](views/map-2d.md).
 
 **Tarea:** hormigonar el jueves sin paro aunque falten sacos.
 **Roles:** bodeguero (confirma la salida), jefe de obra (firma tres veces).
-**Entrada:** `?view=3d`; el dashboard muestra el mismo paso.
+**Entrada:** `?view=3d`; el dashboard, los tres módulos y «Modo Dios» muestran el mismo paso.
 **Salida esperada al completar la secuencia:** paso 9 «Hormigonado»; el indicador «por firmar» del dashboard queda en 0.
 **Decisiones humanas:** confirmar la salida (paso 5 o 6) y firmar en los pasos 2, 7 y 8.
 
@@ -85,7 +85,7 @@ Todo el tramo es propuesto. Además, `field-reports` responde una frase fija de 
 
 ## Criterios de aceptación
 
-- [ ] Flujo A en demo: 100 utilizables, faltan 20; tras «Piso 2», una sola aprobación; tras «Firmar», piso 3 en amarillo.
+- [x] Flujo A en demo: 100 utilizables, faltan 20; tras «Piso 2», una sola aprobación; tras «Firmar», piso 3 en amarillo.
 - [ ] Flujo A en vivo: «Enterado» guarda la respuesta y deja las aprobaciones sin cambios. Un error debe mostrarse y permitir reintentar (pendiente, B2).
-- [ ] Flujo B: no se llega al paso 9 sin las tres firmas y la confirmación del conteo (hoy los chips lo permiten, B10).
+- [ ] Flujo B: no se llega al paso 9 sin las tres firmas y la confirmación del conteo (se cumple con chips, teclado, selector y Modo Dios; la URL directa todavía lo permite, B10).
 - [ ] Flujo C: un aviso nunca identifica personas y describe hechos.

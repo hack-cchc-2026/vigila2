@@ -6,13 +6,14 @@ Planificación registra, recuerda e insiste; **no libera faenas**. Ficha técnic
 
 | Pieza | Qué es | Uso |
 |---|---|---|
-| `components/RestrictionsPanel.tsx` | `dui-stats` con «restricciones liberadas» y una barra de avance | no se monta |
-| `hooks/useSlack.ts` → `slackOf` | Devuelve los conteos de restricciones de la historia de Libera por paso (no calcula holgura) | no se monta |
+| `PlanningView.tsx` | Restricciones por estado, pines del paso, paros y PPC (demo) | `?view=planning` |
+| `components/RestrictionsPanel.tsx` | `dui-stats` con «restricciones liberadas» y una barra de avance | montado en `PlanningView` |
+| `hooks/useSlack.ts` → `slackOf` | Devuelve los conteos de restricciones de la historia de Libera por paso (no calcula holgura) | usado en `PlanningView` |
 | `api/client.ts` → `askPlanning` | POST a `functions/v1/planning` | no se llama; además no envía `Authorization` ni `apikey` |
 
-Lo que la persona ve hoy de planificación sale de la historia de Libera, no del agente: pines «Restricciones en el mapa» y la firma «liberar la restricción del cemento» en el [3D](../views/map-3d.md), y los KPIs y el gráfico de restricciones en el [dashboard](../views/dashboard.md).
+La pantalla es de solo lectura: no muestra Gantt, lookahead, dependencias ni holguras, y lo dice. Lo que la persona ve hoy de planificación sale de la historia de Libera, no del agente: pines «Restricciones en el mapa» y la firma «liberar la restricción del cemento» en el [3D](../views/map-3d.md), y los KPIs y el gráfico de restricciones en el [dashboard](../views/dashboard.md).
 
-**Entrada en la consola:** ninguna hasta que exista la pantalla (B4).
+**Entrada en la consola:** sidebar → «Planificación» (M3). El flujo de liberación de abajo sigue sin construir (B4).
 
 ## Flujo propuesto: liberar una restricción
 
@@ -65,7 +66,7 @@ flowchart TD
 
 ### Criterios de aceptación
 
-- [ ] La planilla muestra solo roles, nunca nombres.
+- [x] La pantalla muestra solo roles, nunca nombres.
 - [ ] Sin evidencia, el flujo abre una pregunta y no una aprobación.
 - [ ] Liberar solo ocurre después de una firma guardada en `approvals`.
-- [ ] La holgura y los conteos vienen del agente o del código, no del modelo.
+- [ ] La holgura y los conteos vienen del agente o del código, no del modelo (hoy conteos de la demo; no se muestra holgura).

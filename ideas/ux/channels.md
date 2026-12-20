@@ -65,7 +65,7 @@ Responde siempre con las reglas de la demo (`responder` de `report.ts`), tambié
 
 ## Criterios de aceptación
 
-- [ ] «¿Qué tengo por firmar?» nombra, en demo, todas las firmas pendientes hasta el paso actual (B11).
+- [x] «¿Qué tengo por firmar?» nombra, en demo, todas las firmas y confirmaciones pendientes hasta el paso actual.
 - [ ] Una respuesta que no vino de `reporting` se marca como local (pendiente, B3).
-- [ ] Sin dictado, ambos canales permiten escribir.
+- [x] Sin dictado, ambos canales permiten escribir.
 - [ ] Ninguna respuesta nombra personas.

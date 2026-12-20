@@ -2,7 +2,9 @@
 
 Coordina el caso: abre preguntas, junta las propuestas y espera la firma. No recalcula inventario ni holgura. Ficha técnica: [`ideas/modules/case-management.md`](../../modules/case-management.md). Código web: `apps/web/src/modules/case-management/`; servidor: `supabase/functions/_shared/modules/case-management/`.
 
-**Entrada en la consola:** Casos → `?view=2d`, tarjeta superior del `aside`. Muestra una cosa a la vez: la pregunta abierta más reciente; si no hay, la aprobación sin decidir; si no hay, «Nada que hacer…».
+**Entrada en la consola:** «Gestión de casos» (M5) → `?view=cases`: firmas y confirmación pendientes o hechas de la semana de Libera, informe del día y trazabilidad. Cada pendiente tiene «Revisar en el gemelo». **No muestra preguntas.**
+
+Las preguntas y la firma del caso de planchas siguen en `?view=2d`, tarjeta superior del `aside`. Muestra una cosa a la vez: la pregunta abierta más reciente; si no hay, la aprobación sin decidir; si no hay, «Nada que hacer…».
 
 ## Regla
 
@@ -58,8 +60,9 @@ Unificar en un solo par de tarjetas (las de `modules/case-management`) y usarlas
 
 ## Criterios de aceptación
 
-- [ ] Una pregunta muestra sus opciones y ningún botón de firma.
+- [ ] `?view=cases` muestra las preguntas abiertas además de las firmas (hoy no).
+- [x] Una pregunta muestra sus opciones y ningún botón de firma.
 - [ ] Responder en vivo muestra «Enviando…», y un error se ve con `role="alert"` y «Reintentar».
 - [ ] Firmar en vivo guarda la decisión en `approvals` y la tarjeta desaparece por Realtime.
 - [ ] «Corregir» deja editar la propuesta antes de enviarla.
-- [ ] Ninguna tarjeta muestra nombres de personas: solo roles.
+- [x] Ninguna tarjeta muestra nombres de personas: solo roles.

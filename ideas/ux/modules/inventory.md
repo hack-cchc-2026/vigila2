@@ -4,15 +4,18 @@ Bodega cuenta, cruza y avisa. **No cambia stock oficial, no compra y no firma**:
 
 | Entrada en la consola | Destino hoy |
 |---|---|
-| Bodega | `?view=3d&zone=bod` (panel de Bodega en el 3D) |
-| Bodega · Simulación | `?view=3d&inventory=simulation` (solo `localhost` o `127.0.0.1`) |
+| Inventario (M2) | `?view=inventory`: saldo, salida por confirmar, faltante, movimientos del Acopio A y panel de Bodega (solo demo) |
+| Bodega en el gemelo | `?view=3d&zone=bod` |
+| Bodega · Simulación | `?view=3d&inventory=simulation`, también desde «Modo Dios» (solo `localhost` o `127.0.0.1`) |
 | Stock del Acopio A | tarjeta «Acopio A · planchas yeso-cartón» en `?view=2d` (solo lectura) |
+
+La pantalla de Inventario no ofrece «Consultar obra» (`PanelBodega demoOnly`): la consulta en vivo sigue solo en el 3D.
 
 ## Flujo 1 · Confirmar una salida observada (historia 3D)
 
 **Tarea:** validar que salieron los 15 sacos que el conteo no encuentra.
 **Rol:** bodeguero.
-**Entrada:** pasos 5 «Consumo» o 6 «Conteo» del 3D: el resumen de Bodega del panel ya trae el botón de confirmar. En el paso 6 el botón principal dice «Revisar salida»: queda deshabilitado en la pestaña Paso y, desde una zona, vuelve al paso.
+**Entrada:** pasos 5 «Consumo» o 6 «Conteo», en `?view=inventory` o en el 3D: el panel de Bodega trae el botón de confirmar. En el paso 6 del 3D el botón principal «Revisar salida» abre ese panel. «Gestión de casos» la lista como pendiente.
 **Salida:** el saldo pasa de «≈» a confirmado y se desbloquean los pasos 7-9.
 **Decisión humana:** confirmación de la salida.
 **Gestos:** 1 («Confirmar salida de 15 sacos · Demo»).
@@ -88,8 +91,10 @@ Estados de red (`simulation.ts:20-46`): sin servidor, «Sin conexión al simulad
 
 ## Criterios de aceptación
 
-- [ ] Paso 6 del 3D: no se avanza sin «Confirmar salida de 15 sacos · Demo».
+- [x] Paso 6 del 3D: no se avanza sin «Confirmar salida de 15 sacos · Demo».
 - [ ] «Consultar obra» muestra los cuatro estados (procesando, resultado, vacío, error) y nunca mezcla datos de Libera.
 - [ ] Simulación: una observación no descuenta stock hasta confirmarla; rechazar deja el faltante abierto.
 - [ ] Con reserva 0 y salida 15: 45 de 80, faltan 35 (`ideas/modules/inventory.md`).
-- [ ] Ninguna pantalla de Bodega compra ni cambia stock oficial.
+- [x] Ninguna pantalla de Bodega compra ni cambia stock oficial.
+
+Comprobado el 20-dic-2026 en el navegador: los marcados. «Consultar obra» (requiere Supabase) y la simulación (requiere el servidor local) no se volvieron a probar.

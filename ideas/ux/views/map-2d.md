@@ -6,7 +6,7 @@ Obra A · Edificio Mirador Los Aromos, corte 15-dic-2027. Código: `apps/web/src
 
 **Tarea:** saber si la tabiquería del piso 3 tiene material y decidir qué hacer con el faltante.
 **Rol:** jefe de obra (firma) y capataz (responde la pregunta).
-**Entrada:** pestaña «Mapa 2D · Obra», URL sin `view`, o `?step=1..4` para saltar a un momento.
+**Entrada:** sidebar → «Mapa 2D», URL sin `view`, o `?step=1..4` para saltar a un momento.
 **Salida en demo:** el panel vuelve a «Nada que hacer. Los agentes avisan si algo cambia.» y «Qué pasó» registra la decisión.
 **Decisión humana:** indicar el destino del pallet y, si se desvió, decidir sobre el pedido en borrador de 40 planchas.
 **Gestos hasta la decisión:** los dos primeros toques avanzan el reloj de la demo. El tercero responde y, si hay una propuesta, el cuarto decide. En vivo basta un toque para reconocer el aviso; la firma está deshabilitada.
@@ -60,17 +60,18 @@ Tras responder, el stock baja 20 (130 → 110, disponible 80) en las tres opcion
 
 ### Variaciones
 
+- **Ancho:** las columnas se adaptan al ancho que deja el sidebar (`app/styles.css`).
 - **Demo:** insignia «demo» (`dui-badge-warning`), botón ▶ y ↺. Al salir y volver se reconstruye el paso inicial de la URL. Se pierden las respuestas y decisiones posteriores (B6).
 - **En vivo:** insignia «en vivo» (`dui-badge-success`), sin ▶; las tarjetas salen de la base.
 
 ### Criterios de aceptación
 
-- [ ] `?step=1` muestra 100 disponibles, 120 necesarias y el disponible en rojo.
-- [ ] `?step=2` muestra la pregunta con «Piso 2», «Piso 3» y «Otro», y ninguna tarjeta de firma.
-- [ ] Responder «Piso 3» no crea una aprobación; «Piso 2» u «Otro» crea una sola.
-- [ ] «Firmar» deja el piso 3 en amarillo; «Corregir» y «Rechazar» lo dejan en rojo. En todos los casos la tarjeta vuelve a «Nada que hacer».
-- [ ] `?step=4` llega con la aprobación firmada.
+- [x] `?step=1` muestra 100 disponibles, 120 necesarias y el disponible en rojo.
+- [x] `?step=2` muestra la pregunta con «Piso 2», «Piso 3» y «Otro», y ninguna tarjeta de firma.
+- [x] Responder «Piso 3» no crea una aprobación; «Piso 2» u «Otro» crea una sola.
+- [x] «Firmar» deja el piso 3 en amarillo; «Corregir» y «Rechazar» lo dejan en rojo. En todos los casos la tarjeta vuelve a «Nada que hacer».
+- [x] `?step=4` llega con la aprobación firmada.
 - [ ] En vivo, un error al responder se muestra con `role="alert"` y «Reintentar», y la opción elegida se conserva (pendiente, B2).
 - [ ] En vivo, firmar guarda la decisión en `approvals` y la tarjeta desaparece por Realtime (pendiente, B1).
 
-Comprobado el 20-dic-2026 con `demoHasta`, `responderDemo` y `decidirDemo` ejecutados en Node: las tres respuestas y las tres decisiones dan lo descrito arriba.
+Comprobado el 20-dic-2026 en el navegador (preguntas, aprobaciones y cierre) y con `demoHasta`, `responderDemo` y `decidirDemo` ejecutados en Node: las tres respuestas y las tres decisiones dan lo descrito arriba.

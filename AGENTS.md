@@ -75,6 +75,7 @@ Toda la interfaz de `apps/web` se construye así. Detalle y ejemplos: `.skills/d
 - Excepciones: mapa SVG, planos (`public/drawings`) y canvas 3D (Three.js) mantienen su render; sus controles y paneles sí usan daisyUI.
 - No actives Preflight de Tailwind. No instales otra librería de UI ni otra fuente.
 - Navegación: sidebar global (`app/AppShell.tsx`, `dui-drawer` + `dui-menu`). Las vistas se declaran solo en `app/navigation.ts`; cada módulo expone su página desde su `index.ts` (`CasesView`, `InventoryView`, `PlanningView`). Dentro de una vista, adapta el diseño con consultas de contenedor, no de viewport: el sidebar ocupa parte de la pantalla.
+- Todo cambio de interfaz o de flujo lee primero su ficha en `ideas/ux/` (índice `ideas/ux/index.md`) y la actualiza en el mismo PR: pasos, criterios de aceptación, brechas y `verified_at`.
 - Antes de entregar: `npm --prefix apps/web run build` y `node apps/web/tests/navigation.ts`; recorre `?view=2d`, `?view=3d`, `?view=dashboard`, `?view=cases`, `?view=inventory`, `?view=planning`, `?view=operations` y `?view=simulation`.
 
 ## Límites (no negociables)
