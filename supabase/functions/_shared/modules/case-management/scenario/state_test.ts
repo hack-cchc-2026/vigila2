@@ -50,6 +50,38 @@ Deno.test("receipt keys reject whitespace padding and valid duplicate receipts a
   assertEquals(receive(receive(state, validReceipt), { ...validReceipt, eventId: "event-2" }).movements.length, 1);
 });
 
+Deno.test("receipt identities reject conflicts atomically and camera events cannot become receipts", () => {
+  const initial = createScenario("identity");
+  const first = receive(initial, validReceipt);
+  for (const conflicting of [
+    { ...validReceipt, receiptId: "another" },
+    { ...validReceipt, eventId: "event-2", quantity: 22 },
+  ]) {
+    assertThrows(() => receive(first, conflicting));
+    assertEquals(first, receive(initial, validReceipt));
+  }
+  const observed = observe(initial, { eventId: "camera-1", description: "Material observado", at });
+  assertThrows(() => receive(observed, { ...validReceipt, eventId: "camera-1" }));
+  assertEquals(observed.movements.length, 0);
+  assertEquals(observed.receipts.length, 0);
+});
+
+Deno.test("receipt event IDs and timestamps are canonical, real, and after inventory cutoffs", () => {
+  const initial = createScenario("dates");
+  for (const bad of [
+    { ...validReceipt, eventId: " event-1" },
+    { ...validReceipt, eventId: "" },
+    { ...validReceipt, at: "2027-02-30T10:00:00.000Z" },
+    { ...validReceipt, at: "2027-11-30T23:59:59.000Z" },
+  ]) {
+    assertThrows(() => receive(initial, bad));
+    assertEquals(initial.movements.length, 0);
+    assertEquals(initial.receipts.length, 0);
+  }
+  assertThrows(() => observe(initial, { eventId: " event-1", description: "camera", at }));
+  assertEquals(initial.observations.length, 0);
+});
+
 Deno.test("scenario projection matches direct inventory math for multiple receipt quantities", () => {
   for (const quantity of [1, 8, 12, 20, 100]) {
     const state = receive(createScenario(`diff-${quantity}`), { ...validReceipt, receiptId: `diff-${quantity}`, quantity });
