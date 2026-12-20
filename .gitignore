@@ -25,6 +25,10 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Configuración local de Cursor y Grok Build (MCP de cada equipo)
+.cursor/
+.grok/
+
 # Configuración local de Claude Code
 .claude/settings.local.json
 CLAUDE.local.md
@@ -32,6 +36,9 @@ CLAUDE.local.md
 # Estado local de Pi y Gentle Shell (también en invocaciones anidadas)
 .pi
 .atl
+
+# Estado local de Supabase CLI (supabase link)
+supabase/.temp/
 
 # runtime de onnxruntime-web, se copia en dev/build
 /apps/web/public/ort/

@@ -93,8 +93,22 @@ Caso: tabiquería piso 3 necesita 120 planchas; 130 en stock − 30 reservadas =
 - Sin datos personales reales. `_laboratorio/` es local y no se sube.
 - `scripts/connect-kapso.mjs` cambia Kapso real: solo con permiso de Matías.
 
+### Commits
+
+- Por defecto, [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) **en inglés**: `<type>(<scope>): <description>`.
+- Tipos: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- Scope opcional, recomendado: el módulo o la ruta (`planning`, `inventory`, `web`, `whatsapp`…).
+- Descripción en imperativo, minúscula y sin punto final. Cambio incompatible: `!` tras el tipo o pie `BREAKING CHANGE:`.
+
+```text
+feat(planning): add weekly lookahead import
+fix(inventory): exclude reserved stock from available quantity
+docs: update architecture overview
+```
+
 ## Estilo
 
 - Inglés en archivos, carpetas, identificadores, comentarios, SQL, eventos y rutas.
-- Español en textos para la persona, commits y respuestas al equipo.
+- Inglés en los mensajes de commit (Conventional Commits).
+- Español en textos para la persona y respuestas al equipo.
 - Respuestas cortas, directas y visuales (tablas, listas).

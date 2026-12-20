@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Corte, Mapa, COLOR } from "../modules/site-monitoring";
+import { askCaseManagement } from "../modules/case-management";
 import {
   DEMO_INICIAL, PASOS_DEMO, decidirDemo, responderDemo, supabase, useObraEnVivo,
   type Aprobacion, type EstadoObra, type Pregunta,
@@ -23,6 +24,15 @@ export default function App() {
   const pregunta = obra.preguntas.find((p) => !p.respuesta);
   const aprobacion = obra.aprobaciones.find((a) => !a.decision);
   const yeso = obra.inventario.find((i) => i.material === "plancha-yeso-carton-15mm");
+
+  useEffect(() => {
+    if (!supabase) return;
+    void askCaseManagement({ request: "notify_shortages" }).catch(() => undefined);
+    const timer = window.setInterval(() => {
+      void askCaseManagement({ request: "notify_shortages" }).catch(() => undefined);
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const avanzar = () => {
     if (paso >= PASOS_DEMO.length) return;
@@ -67,7 +77,17 @@ export default function App() {
 
         <aside>
           {pregunta ? (
-            <TarjetaPregunta p={pregunta} responder={(r) => setDemo(responderDemo(demo, pregunta.id, r))} enVivo={!!supabase} />
+            <TarjetaPregunta
+              p={pregunta}
+              responder={(r) => {
+                if (!supabase) {
+                  setDemo(responderDemo(demo, pregunta.id, r));
+                  return;
+                }
+                void askCaseManagement({ request: "answer_question", id: pregunta.id, answer: r }).catch(() => undefined);
+              }}
+              enVivo={!!supabase}
+            />
           ) : aprobacion ? (
             <TarjetaFirma a={aprobacion} decidir={(d) => setDemo(decidirDemo(demo, aprobacion.id, d))} enVivo={!!supabase} />
           ) : (
@@ -115,18 +135,20 @@ function demoHasta(n: number): { obra: EstadoObra; paso: number } {
 }
 
 function TarjetaPregunta({ p, responder, enVivo }: { p: Pregunta; responder: (r: string) => void; enVivo: boolean }) {
+  const bodega = p.agente === "inventory" || p.agente === "bodega";
   return (
     <div className="dui-card tarjeta pregunta bg-base-100 shadow-sm">
       <div className="dui-card-body">
-      <div className="kicker" style={{ color: COLOR_AGENTE.vigia }}>📷 El Vigía pregunta</div>
+      <div className="kicker" style={{ color: bodega ? COLOR_AGENTE.bodega : COLOR_AGENTE.vigia }}>
+        {bodega ? "Bodega avisa" : "📷 El Vigía pregunta"}
+      </div>
       <p className="texto">{p.texto}</p>
       <div className="opciones">
         {p.opciones.map((o) => (
-          // TODO(Exequiel): en vivo, la respuesta va al orquestador como evento (salida_confirmada).
-          <button key={o} className="dui-btn dui-btn-primary" onClick={() => responder(o)} disabled={enVivo} title={enVivo ? "Pendiente: conectar con el orquestador" : ""}>{o}</button>
+          <button key={o} className="dui-btn dui-btn-primary" onClick={() => responder(o)}>{o}</button>
         ))}
       </div>
-      <p className="nota">Un toque. También llega por WhatsApp al capataz.</p>
+      <p className="nota">{enVivo ? "Un toque. El aviso también puede salir por WhatsApp." : "Un toque. También llega por WhatsApp al capataz."}</p>
       </div>
     </div>
   );
